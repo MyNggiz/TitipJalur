@@ -101,15 +101,15 @@ class AppTextField extends StatelessWidget {
         prefixIcon: _resolveIcon(prefixIcon, context),
         suffixIcon: _resolveIcon(suffixIcon, context),
         filled: true,
-        fillColor: fillColor ?? const Color(0xFFF8FAFC),
+        fillColor: fillColor ?? const Color(0xFFFAFAFA),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(borderRadius),
-          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+          borderSide: const BorderSide(color: Color(0xFFE4E4E7)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(borderRadius),
-          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+          borderSide: const BorderSide(color: Color(0xFFE4E4E7)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(borderRadius),

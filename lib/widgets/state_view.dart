@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'bento_motion.dart';
 
 class LoadingStateView extends StatelessWidget {
   final String? message;
@@ -22,18 +23,18 @@ class LoadingStateView extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              padding: const EdgeInsets.all(18),
+              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: effectiveColor.withValues(alpha: 0.08),
+                color: Colors.white,
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: effectiveColor.withValues(alpha: 0.18),
-                  width: 1.5,
+                  color: const Color(0xFFE4E4E7),
+                  width: 1,
                 ),
               ),
               child: CircularProgressIndicator(
                 valueColor: AlwaysStoppedAnimation<Color>(effectiveColor),
-                strokeWidth: 3.2,
+                strokeWidth: 2.8,
               ),
             ),
             if (message != null && message!.isNotEmpty) ...[
@@ -42,8 +43,8 @@ class LoadingStateView extends StatelessWidget {
                 message!,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  fontSize: 14,
-                  color: Color(0xFF475569),
+                  fontSize: 13.5,
+                  color: Color(0xFF52525B),
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -51,8 +52,8 @@ class LoadingStateView extends StatelessWidget {
             const SizedBox(height: 20),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 340),
-              child: Column(
-                children: const [
+              child: const Column(
+                children: [
                   _SkeletonPreviewCard(opacity: 0.9),
                   SizedBox(height: 10),
                   _SkeletonPreviewCard(opacity: 0.55),
@@ -78,8 +79,8 @@ class _SkeletonPreviewCard extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0xFFE4E4E7)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -90,7 +91,7 @@ class _SkeletonPreviewCard extends StatelessWidget {
                   width: 64,
                   height: 18,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE2E8F0),
+                    color: const Color(0xFFF4F4F5),
                     borderRadius: BorderRadius.circular(6),
                   ),
                 ),
@@ -110,7 +111,7 @@ class _SkeletonPreviewCard extends StatelessWidget {
               width: 210,
               height: 14,
               decoration: BoxDecoration(
-                color: const Color(0xFFF1F5F9),
+                color: const Color(0xFFF4F4F5),
                 borderRadius: BorderRadius.circular(6),
               ),
             ),
@@ -119,7 +120,7 @@ class _SkeletonPreviewCard extends StatelessWidget {
               width: 150,
               height: 12,
               decoration: BoxDecoration(
-                color: const Color(0xFFF1F5F9),
+                color: const Color(0xFFF4F4F5),
                 borderRadius: BorderRadius.circular(6),
               ),
             ),
@@ -157,45 +158,47 @@ class EmptyStateView extends StatelessWidget {
           children: [
             if (showIllustration)
               Container(
-                width: 148,
-                height: 148,
+                width: 140,
+                height: 140,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFECFDF5).withValues(alpha: 0.65),
-                  shape: BoxShape.circle,
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: const Color(0xFFE4E4E7)),
                 ),
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.all(12),
                 child: Image.asset(
                   'assets/images/empty_errand.png',
                   fit: BoxFit.contain,
                   errorBuilder: (_, __, ___) => Icon(
                     icon ?? Icons.inbox_outlined,
-                    size: 52,
-                    color: const Color(0xFF059669),
+                    size: 48,
+                    color: const Color(0xFF18181B),
                   ),
                 ),
               )
             else
               Container(
                 padding: const EdgeInsets.all(20),
-                decoration: const BoxDecoration(
-                  color: Color(0xFFF1F5F9),
+                decoration: BoxDecoration(
+                  color: Colors.white,
                   shape: BoxShape.circle,
+                  border: Border.all(color: const Color(0xFFE4E4E7)),
                 ),
                 child: Icon(
                   icon ?? Icons.inbox_outlined,
-                  size: 48,
-                  color: const Color(0xFF94A3B8),
+                  size: 44,
+                  color: const Color(0xFF71717A),
                 ),
               ),
             const SizedBox(height: 20),
-            Text(
-              title,
+            KineticTextReveal(
+              text: title,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                fontSize: 18,
+                fontSize: 17,
                 fontWeight: FontWeight.w800,
-                color: Color(0xFF0F172A),
-                letterSpacing: -0.2,
+                color: Color(0xFF09090B),
+                letterSpacing: -0.3,
               ),
             ),
             const SizedBox(height: 8),
@@ -204,7 +207,7 @@ class EmptyStateView extends StatelessWidget {
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 13.5,
-                color: Color(0xFF64748B),
+                color: Color(0xFF71717A),
                 height: 1.45,
               ),
             ),
@@ -245,16 +248,16 @@ class ErrorStateView extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: const Color(0xFFFEE2E2),
+                color: const Color(0xFFFEF2F2),
                 shape: BoxShape.circle,
                 border: Border.all(
                   color: const Color(0xFFFECACA),
-                  width: 1.5,
+                  width: 1,
                 ),
               ),
               child: Icon(
                 icon ?? Icons.error_outline_rounded,
-                size: 48,
+                size: 44,
                 color: const Color(0xFFDC2626),
               ),
             ),
@@ -263,10 +266,10 @@ class ErrorStateView extends StatelessWidget {
               title,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                fontSize: 18,
+                fontSize: 17,
                 fontWeight: FontWeight.w800,
-                color: Color(0xFF0F172A),
-                letterSpacing: -0.2,
+                color: Color(0xFF09090B),
+                letterSpacing: -0.3,
               ),
             ),
             const SizedBox(height: 8),
@@ -275,7 +278,7 @@ class ErrorStateView extends StatelessWidget {
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 13.5,
-                color: Color(0xFF64748B),
+                color: Color(0xFF71717A),
                 height: 1.45,
               ),
             ),
@@ -286,12 +289,13 @@ class ErrorStateView extends StatelessWidget {
                 icon: const Icon(Icons.refresh_rounded, size: 18),
                 label: const Text('Coba Lagi'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Theme.of(context).colorScheme.primary,
+                  backgroundColor: const Color(0xFF18181B),
                   foregroundColor: Colors.white,
                   elevation: 0,
+                  shadowColor: Colors.transparent,
                   padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                 ),
               ),

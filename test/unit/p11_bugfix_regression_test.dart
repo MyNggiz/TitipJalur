@@ -7,10 +7,15 @@ import 'package:titip_jalur/models/errand_model.dart';
 import 'package:titip_jalur/models/user_model.dart';
 import 'package:titip_jalur/repositories/errand_repository.dart';
 import 'package:titip_jalur/routes/app_routes.dart';
+import 'package:titip_jalur/screens/create_errand_screen.dart';
+import 'package:titip_jalur/screens/dashboard_screen.dart';
 import 'package:titip_jalur/screens/errand_orders_page.dart';
+import 'package:titip_jalur/screens/login_screen.dart';
 import 'package:titip_jalur/services/auth_service.dart';
 import 'package:titip_jalur/services/errand_local_storage_service.dart';
 import 'package:titip_jalur/controllers/errand_feed_notifier.dart';
+import 'package:titip_jalur/widgets/bento_icons.dart';
+import 'package:titip_jalur/widgets/bento_motion.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -967,6 +972,99 @@ void main() {
       expect(find.text('Order Belum Diklaim'), findsNothing);
       expect(find.text('Belum Ada Tugas Belanja'), findsOneWidget);
       AuthService.instance.resetForTest();
+    });
+  });
+
+  group('Hairline Precision Bento & Ready-to-Use UI Regression', () {
+    testWidgets('6.1 LoginScreen removes demo wording and renders BentoLaunchStage & KineticTextReveal', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      AuthService.instance.resetForTest();
+
+      await tester.pumpWidget(
+        const ProviderScope(
+          child: MaterialApp(home: LoginScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(BentoLaunchStage), findsOneWidget);
+      expect(find.byType(KineticTextReveal), findsOneWidget);
+      expect(find.textContaining('Demo P3'), findsNothing);
+      expect(find.text('ATAU MODE DEMO'), findsNothing);
+      expect(find.text('Masuk Instan (Akses Mahasiswa)'), findsOneWidget);
+    });
+
+    testWidgets('6.2 DashboardScreen removes Demo P4 menu and exposes Muat Ulang Feed', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final repo = ErrandRepositoryImpl(initialErrands: []);
+      final notifier = ErrandFeedNotifier(repo);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            errandRepositoryProvider.overrideWithValue(repo),
+            errandFeedNotifierProvider.overrideWith((ref) => notifier),
+          ],
+          child: const MaterialApp(home: DashboardScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Demo P4'), findsNothing);
+      expect(find.byTooltip('Muat Ulang Feed'), findsOneWidget);
+    });
+
+    testWidgets('6.3 CreateErrandScreen removes Simulasi Error Submit (Demo P4) switch', (tester) async {
+      await tester.pumpWidget(
+        const ProviderScope(
+          child: MaterialApp(home: CreateErrandScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Simulasi Error Submit'), findsNothing);
+      expect(find.textContaining('Demo P4'), findsNothing);
+    });
+
+    testWidgets('6.4 BentoGlyphIcon maps all errand categories cleanly without fallback crash', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Row(
+              children: [
+                BentoGlyphIcon.forCategory('Kantin'),
+                BentoGlyphIcon.forCategory('ATK'),
+                BentoGlyphIcon.forCategory('Kafe'),
+                BentoGlyphIcon.forCategory('Obat'),
+                BentoGlyphIcon.forCategory('Logistik'),
+                const BentoGlyphIcon(kind: BentoGlyphKind.leaf),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(BentoGlyphIcon), findsNWidgets(6));
+    });
+
+    testWidgets('6.5 KineticTextReveal renders animating words during motion and full Text when settled', (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: KineticTextReveal(
+              text: 'Titip Jalur Kampus',
+              style: TextStyle(fontSize: 18, color: Color(0xFF09090B)),
+            ),
+          ),
+        ),
+      );
+
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(find.text('Titip'), findsOneWidget);
+
+      await tester.pumpAndSettle();
+      expect(find.text('Titip Jalur Kampus'), findsOneWidget);
     });
   });
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'bento_motion.dart';
 
-class PrimaryButton extends StatelessWidget {
+class PrimaryButton extends StatefulWidget {
   final String label;
   final VoidCallback? onPressed;
   final bool isLoading;
@@ -27,19 +28,27 @@ class PrimaryButton extends StatelessWidget {
   });
 
   @override
+  State<PrimaryButton> createState() => _PrimaryButtonState();
+}
+
+class _PrimaryButtonState extends State<PrimaryButton> {
+  bool _isPressed = false;
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final effectiveColor = color ?? theme.colorScheme.primary;
-    final effectiveOnPressed = isLoading ? null : onPressed;
+    final effectiveColor = widget.color ?? theme.colorScheme.primary;
+    final effectiveOnPressed = widget.isLoading ? null : widget.onPressed;
+    final enabled = effectiveOnPressed != null;
 
-    final content = isLoading
+    final content = widget.isLoading
         ? SizedBox(
             height: 20,
             width: 20,
             child: CircularProgressIndicator(
               strokeWidth: 2.2,
               valueColor: AlwaysStoppedAnimation<Color>(
-                isOutlined ? effectiveColor : Colors.white,
+                widget.isOutlined ? effectiveColor : Colors.white,
               ),
             ),
           )
@@ -47,46 +56,54 @@ class PrimaryButton extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              if (icon != null) ...[
-                Icon(icon, size: 20),
+              if (widget.icon != null) ...[
+                Icon(widget.icon, size: 19),
                 const SizedBox(width: 8),
               ],
               Flexible(
                 child: Text(
-                  label,
+                  widget.label,
                   overflow: TextOverflow.ellipsis,
                   maxLines: 1,
-                  style: textStyle ??
+                  style: widget.textStyle ??
                       const TextStyle(
                         fontFamily: 'Roboto',
-                        fontSize: 15,
+                        fontSize: 14.5,
                         fontWeight: FontWeight.w600,
+                        letterSpacing: -0.1,
                       ),
                 ),
               ),
             ],
           );
 
-    final buttonStyle = isOutlined
+    final buttonStyle = widget.isOutlined
         ? OutlinedButton.styleFrom(
+            backgroundColor: Colors.white,
             foregroundColor: effectiveColor,
-            side: BorderSide(color: effectiveColor, width: 1.5),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(borderRadius),
+            elevation: 0,
+            shadowColor: Colors.transparent,
+            side: BorderSide(
+              color: enabled ? const Color(0xFFE4E4E7) : const Color(0xFFF4F4F5),
+              width: 1.0,
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(widget.borderRadius),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
           )
         : ElevatedButton.styleFrom(
             backgroundColor: effectiveColor,
             foregroundColor: Colors.white,
             elevation: 0,
+            shadowColor: Colors.transparent,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(borderRadius),
+              borderRadius: BorderRadius.circular(widget.borderRadius),
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
           );
 
-    final Widget buttonWidget = isOutlined
+    final Widget buttonWidget = widget.isOutlined
         ? OutlinedButton(
             onPressed: effectiveOnPressed,
             style: buttonStyle,
@@ -98,19 +115,27 @@ class PrimaryButton extends StatelessWidget {
             child: content,
           );
 
-    final effectiveHeight = height >= 48.0 ? height : 48.0;
-
-    final sized = SizedBox(
-      width: width,
-      height: effectiveHeight,
-      child: buttonWidget,
-    );
+    final effectiveHeight = widget.height >= 48.0 ? widget.height : 48.0;
 
     return Semantics(
       button: true,
-      enabled: effectiveOnPressed != null,
-      label: isLoading ? '$label, sedang memproses' : label,
-      child: sized,
+      enabled: enabled,
+      label: widget.isLoading ? '${widget.label}, sedang memproses' : widget.label,
+      child: Listener(
+        onPointerDown: enabled ? (_) => setState(() => _isPressed = true) : null,
+        onPointerUp: enabled ? (_) => setState(() => _isPressed = false) : null,
+        onPointerCancel: enabled ? (_) => setState(() => _isPressed = false) : null,
+        child: AnimatedScale(
+          scale: _isPressed ? 0.97 : 1.0,
+          duration: Duration(milliseconds: _isPressed ? 85 : 210),
+          curve: _isPressed ? Curves.easeOut : BentoCurves.premiumBackOut,
+          child: SizedBox(
+            width: widget.width,
+            height: effectiveHeight,
+            child: buttonWidget,
+          ),
+        ),
+      ),
     );
   }
 }

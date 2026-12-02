@@ -168,11 +168,11 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
     final isStep3Active = status == OrderStatus.completed;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
-        scrolledUnderElevation: 1,
+        scrolledUnderElevation: 0,
         title: const Text(
           'Detail Permintaan Titipan',
           style: TextStyle(
@@ -225,15 +225,8 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF0F172A).withValues(alpha: 0.04),
-                    blurRadius: 14,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: const Color(0xFFE4E4E7)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

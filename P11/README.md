@@ -14,7 +14,7 @@
 | Minimal 10 issues di GitHub/JIRA (min. 5 bug found + fitur) | **Selesai** | [GitHub Issues #1–#10](https://github.com/MyNggiz/TitipJalur/issues?q=is%3Aissue) (`#1`–`#5` Bug Closed, `#6`–`#10` Fitur) |
 | Branch `v1.0` sebagai Release OK | **Selesai** | Branch `v1.0` di commit `8d8c81c` (`1.0.0+1`) |
 | Branch `v1.0_dev` fokus perbaikan bug tertentu | **Selesai** | Branch `v1.0_dev` (commit `8a3e4b9` Red → `1598c2f` Green) |
-| Menjalankan 200+ Unit Test (passed/failed) | **Selesai** | **213/213** unit & widget test lulus (`flutter test`) |
+| Menjalankan 200+ Unit Test (passed/failed) | **Selesai** | **218/218** unit & widget test lulus (`flutter test`) |
 | Efek Unit Test Failed + Screenshot | **Selesai** | [Run #45826310244](https://github.com/MyNggiz/TitipJalur/actions/runs/45826310244) & [Screenshot Red](screenshots/01_ci_cd_failed_ut_blocked_deploy.png) |
 | All Passed Hijau → Auto Build → Deploy → Live + Screenshot | **Selesai** | [Run #45827630262](https://github.com/MyNggiz/TitipJalur/actions/runs/45827630262) & [Screenshot Green](screenshots/02_ci_cd_passed_207_ut_auto_build.png) |
 | Branch `V1.1` & Live Release | **Selesai** | Branch `V1.1` (`version: 1.1.0+2`) & [GitHub Release V1.1](https://github.com/MyNggiz/TitipJalur/releases) |
@@ -129,11 +129,13 @@ Pipeline CI/CD (`.github/workflows/ci_cd.yml`) memiliki dua job berurutan:
 
 ---
 
-## 6. Pembaruan UI/UX Modern & Aset Visual Google Flow
+## 6. Pembaruan UI/UX Hairline Precision Bento, Aset Google Flow & Motion Craft
 
-- **Logo & Android Launcher Icon (`assets/images/logo_titipjalur.png`, `mipmap-*/ic_launcher.png`):** Ikon 3D squircle bertema rute-daun-paket dipasang pada `LoginScreen`, AppBar `HomepageScreen`, dan seluruh densitas ikon aplikasi Android.
-- **Animasi & Transisi (`FadeSlideEntry`, `AnimatedSize`, `AnimatedSwitcher`, `Hero`, `FadeForwardsPageTransitionsBuilder`):** Staggered entrance tanpa timer leak (`Interval` pada `AnimationController`), transisi `Hero` logo, animasi ekspansi langkah tutorial, indikator pill gradient pada `InteractiveBottomNav`, serta skeleton card pada `LoadingStateView`.
-- **Ilustrasi Hero Banner & Empty State (`assets/images/hero_commuter.png`, `assets/images/empty_errand.png`):** Hero Banner berpadu gradien emerald pada `HomepageScreen`, ilustrasi kotak paket 3D pada `EmptyStateView`, serta badge kategori berwarna pada `ErrandCard`.
+- **Genre Desain — Hairline Precision Bento (Tanpa Shadow & Tanpa Gradient):** Seluruh layar (`LoginScreen`, `HomepageScreen`, `DashboardScreen`, `CreateErrandScreen`, `DetailScreen`, `ErrandOrdersPage`, `ProfileScreen`, `AccountSettingsScreen`) menggunakan permukaan datar `#FAFAFA` / `#FFFFFF` dengan border hairline `1px solid #E4E4E7`, **nol `BoxShadow`**, dan **nol `LinearGradient`**.
+- **Siap Pakai (Zero Demo UI):** Seluruh tombol/label demo (`Demo P4`, `Simulasi Error Submit (Demo P4)`, `ATAU MODE DEMO`, `Masuk sebagai Tamu Kampus (Demo P3)`) telah dihapus dan digantikan alur produksi bersih (`Masuk Instan (Akses Mahasiswa)` & tombol `Muat Ulang Feed`).
+- **Ikon Monoline Geometris Custom (`lib/widgets/bento_icons.dart`):** Mengganti ikon kotak pastel template dengan ikon vektor monoline `1.6px` custom (`BentoGlyphIcon`: makanan, dokumen/ATK, kopi, obat, paket, rute, daun).
+- **Animasi Terinspirasi `/hyperframes` (`lib/widgets/bento_motion.dart`):** Menerapkan kurva `expoOut` (`Cubic(0.16, 1, 0.3, 1)`), pegas taktil `premiumBackOut` (`BentoPressScale`), koreografi garis rute ke logo saat peluncuran (`BentoLaunchStage`), serta animasi teks kata-demi-kata (`KineticTextReveal`).
+- **Aset Visual Google Flow:** `logo_titipjalur.png`, `hero_commuter.png`, `empty_errand.png`, ikon launcher Android (`mipmap-*/ic_launcher.png`), dan video promo `docs/promo/titipjalur_logo_motion.mp4`.
 
 | LoginScreen Redesign | Homepage Hero Banner | Feed Rute & Floating Nav | Empty State 3D |
 | :---: | :---: | :---: | :---: |

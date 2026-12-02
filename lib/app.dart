@@ -14,8 +14,9 @@ class TitipJalurApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const primaryEmerald = Color(0xFF059669);
-    const secondaryTeal = Color(0xFF0D9488);
-    const scaffoldBg = Color(0xFFF8FAFC);
+    const inkBlack = Color(0xFF09090B);
+    const scaffoldBg = Color(0xFFFAFAFA);
+    const hairlineBorder = Color(0xFFE4E4E7);
 
     return MaterialApp(
       title: 'TitipJalur',
@@ -28,7 +29,7 @@ class TitipJalurApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(
           seedColor: primaryEmerald,
           primary: primaryEmerald,
-          secondary: secondaryTeal,
+          secondary: inkBlack,
           surface: Colors.white,
           brightness: Brightness.light,
         ),
@@ -42,22 +43,37 @@ class TitipJalurApp extends StatelessWidget {
         ),
         appBarTheme: const AppBarTheme(
           backgroundColor: Colors.white,
-          foregroundColor: Color(0xFF0F172A),
+          foregroundColor: inkBlack,
           elevation: 0,
-          scrolledUnderElevation: 1,
+          scrolledUnderElevation: 0,
+          shadowColor: Colors.transparent,
           surfaceTintColor: Colors.transparent,
           centerTitle: false,
         ),
         cardTheme: CardThemeData(
           color: Colors.white,
           elevation: 0,
+          shadowColor: Colors.transparent,
+          surfaceTintColor: Colors.transparent,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-            side: const BorderSide(color: Color(0xFFE2E8F0)),
+            borderRadius: BorderRadius.circular(14),
+            side: const BorderSide(color: hairlineBorder, width: 1),
           ),
         ),
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            elevation: 0,
+            shadowColor: Colors.transparent,
+          ),
+        ),
+        floatingActionButtonTheme: const FloatingActionButtonThemeData(
+          elevation: 0,
+          highlightElevation: 0,
+          hoverElevation: 0,
+          focusElevation: 0,
+        ),
         dividerTheme: const DividerThemeData(
-          color: Color(0xFFE2E8F0),
+          color: hairlineBorder,
           thickness: 1,
         ),
       ),

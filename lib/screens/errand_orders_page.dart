@@ -748,14 +748,14 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
     final currentUserName = currentUser?.name ?? 'Muhammad Naufal Fahrel';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
         title: const Text(
           'Manajemen Pesanan',
           style: TextStyle(
             fontFamily: 'Roboto',
             fontWeight: FontWeight.bold,
-            color: Color(0xFF0F172A),
+            color: Color(0xFF09090B),
             fontSize: 18,
           ),
         ),
@@ -771,8 +771,9 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
                 margin: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
                 padding: const EdgeInsets.all(3),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF1F5F9),
-                  borderRadius: BorderRadius.circular(20),
+                  color: const Color(0xFFF4F4F5),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFE4E4E7)),
                 ),
                 child: SizedBox(
                   height: 44,
@@ -780,18 +781,11 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
                     controller: _tabController,
                     indicatorSize: TabBarIndicatorSize.tab,
                     indicator: BoxDecoration(
-                      color: const Color(0xFF059669),
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFF059669).withValues(alpha: 0.25),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
+                      color: const Color(0xFF18181B),
+                      borderRadius: BorderRadius.circular(9),
                     ),
                     labelColor: Colors.white,
-                    unselectedLabelColor: const Color(0xFF64748B),
+                    unselectedLabelColor: const Color(0xFF71717A),
                     dividerColor: Colors.transparent,
                     labelPadding: const EdgeInsets.symmetric(horizontal: 8),
                     labelStyle: const TextStyle(

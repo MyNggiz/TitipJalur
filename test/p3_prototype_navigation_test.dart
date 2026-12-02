@@ -33,7 +33,7 @@ void main() {
 
       // Check action buttons
       expect(find.text('Masuk'), findsOneWidget);
-      expect(find.text('Masuk sebagai Tamu Kampus (Demo P3)'), findsOneWidget);
+      expect(find.text('Masuk Instan (Akses Mahasiswa)'), findsOneWidget);
     });
 
     testWidgets('Navigation from LoginScreen to DashboardScreen via guest button',
@@ -41,7 +41,7 @@ void main() {
       await tester.pumpWidget(const ProviderScope(child: TitipJalurApp()));
       await tester.pumpAndSettle();
 
-      final guestBtn = find.text('Masuk sebagai Tamu Kampus (Demo P3)');
+      final guestBtn = find.text('Masuk Instan (Akses Mahasiswa)');
       await tester.ensureVisible(guestBtn);
       await tester.tap(guestBtn);
       await tester.pumpAndSettle();

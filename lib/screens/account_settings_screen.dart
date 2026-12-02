@@ -216,18 +216,18 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
     final userInitial = userName.isNotEmpty ? userName[0].toUpperCase() : 'M';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
-        scrolledUnderElevation: 1,
+        scrolledUnderElevation: 0,
         title: const Text(
           'Pengaturan Akun & Komuter',
           style: TextStyle(
             fontFamily: 'Roboto',
             fontSize: 17,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF0F172A),
+            color: Color(0xFF09090B),
           ),
         ),
       ),
@@ -245,15 +245,8 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(22),
-                    border: Border.all(color: const Color(0xFFE2E8F0)),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF0F172A).withValues(alpha: 0.04),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: const Color(0xFFE4E4E7)),
                   ),
                   child: Row(
                   children: [
@@ -325,19 +318,9 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
               child: Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF065F46), Color(0xFF059669)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(22),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF059669).withValues(alpha: 0.28),
-                      blurRadius: 14,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
+                  color: const Color(0xFF064E3B),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: const Color(0xFF047857)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

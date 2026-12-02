@@ -20,8 +20,8 @@ void main() {
       await tester.pumpWidget(const ProviderScope(child: TitipJalurApp()));
       await tester.pumpAndSettle();
 
-      // Tap guest login
-      final guestBtn = find.text('Masuk sebagai Tamu Kampus (Demo P3)');
+      // Tap instant student access
+      final guestBtn = find.text('Masuk Instan (Akses Mahasiswa)');
       await tester.ensureVisible(guestBtn);
       await tester.tap(guestBtn);
       await tester.pumpAndSettle();

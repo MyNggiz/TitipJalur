@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'bento_motion.dart';
 
 class FadeSlideEntry extends StatefulWidget {
   final Widget child;
@@ -12,10 +13,10 @@ class FadeSlideEntry extends StatefulWidget {
     super.key,
     required this.child,
     this.delay = Duration.zero,
-    this.duration = const Duration(milliseconds: 480),
-    this.slideOffset = const Offset(0, 0.06),
-    this.curve = Curves.easeOutCubic,
-    this.initialScale = 0.97,
+    this.duration = const Duration(milliseconds: 420),
+    this.slideOffset = const Offset(0, 0.05),
+    this.curve = BentoCurves.expoOut,
+    this.initialScale = 0.985,
   });
 
   factory FadeSlideEntry.staggered({
@@ -23,9 +24,9 @@ class FadeSlideEntry extends StatefulWidget {
     required int index,
     required Widget child,
     int baseDelayMs = 45,
-    Duration duration = const Duration(milliseconds: 460),
-    Offset slideOffset = const Offset(0, 0.06),
-    Curve curve = Curves.easeOutCubic,
+    Duration duration = const Duration(milliseconds: 420),
+    Offset slideOffset = const Offset(0, 0.05),
+    Curve curve = BentoCurves.expoOut,
   }) {
     final cappedIndex = index.clamp(0, 6);
     return FadeSlideEntry(

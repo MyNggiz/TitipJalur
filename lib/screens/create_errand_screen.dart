@@ -21,8 +21,6 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
   late final TextEditingController _dropoffController;
   late final TextEditingController _tipController;
 
-  bool _simulateSubmitError = false;
-
   final List<String> _categoryOptions = const [
     'Kantin',
     'ATK',
@@ -81,7 +79,6 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
     final success = await formNotifier.submit(
       repository,
       requesterName: requesterName,
-      simulateError: _simulateSubmitError,
     );
 
     if (!mounted) return;
@@ -417,48 +414,6 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
                 ],
               ),
               const SizedBox(height: 24),
-
-              // Demo Testing Controls (For P4 Lecturer Demo)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFFBEB),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFFDE68A)),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.science_outlined,
-                      color: Color(0xFFD97706),
-                      size: 20,
-                    ),
-                    const SizedBox(width: 10),
-                    const Expanded(
-                      child: Text(
-                        'Simulasi Error Submit (Demo P4)',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF92400E),
-                        ),
-                      ),
-                    ),
-                    Switch(
-                      value: _simulateSubmitError,
-                      activeColor: const Color(0xFFD97706),
-                      onChanged: formState.isSubmitting
-                          ? null
-                          : (val) {
-                              setState(() {
-                                _simulateSubmitError = val;
-                              });
-                            },
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
 
               // Submit Error Banner
               if (formState.submitError != null) ...[

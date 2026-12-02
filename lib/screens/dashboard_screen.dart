@@ -4,6 +4,7 @@ import '../controllers/errand_feed_notifier.dart';
 import '../models/errand_model.dart';
 import '../routes/app_routes.dart';
 import '../services/auth_service.dart';
+import '../widgets/bento_motion.dart';
 import '../widgets/errand_card.dart';
 import '../widgets/fade_slide_entry.dart';
 import '../widgets/primary_button.dart';
@@ -145,11 +146,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final feedState = ref.watch(errandFeedNotifierProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
-        scrolledUnderElevation: 1,
+        scrolledUnderElevation: 0,
         titleSpacing: 16,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -157,24 +158,28 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             Row(
               children: [
                 Flexible(
-                  child: Text(
-                    'Halo, $userName',
+                  child: KineticTextReveal(
+                    text: 'Halo, $userName',
                     overflow: TextOverflow.ellipsis,
                     maxLines: 1,
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF0F172A),
+                      color: Color(0xFF09090B),
+                      letterSpacing: -0.2,
                     ),
                   ),
                 ),
                 const SizedBox(width: 6),
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF059669).withValues(alpha: 0.12),
+                    color: const Color(0xFFECFDF5),
                     borderRadius: BorderRadius.circular(6),
+                    border: Border.all(
+                      color: const Color(0xFF059669).withValues(alpha: 0.28),
+                    ),
                   ),
                   child: const Text(
                     'Komuter Aktif',
@@ -190,115 +195,33 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             const Text(
               'Rute Searah Kampus Bersama',
               style: TextStyle(
-                fontSize: 12,
-                color: Color(0xFF64748B),
+                fontSize: 11.5,
+                color: Color(0xFF71717A),
                 fontWeight: FontWeight.w400,
               ),
             ),
           ],
         ),
         actions: [
-          // Demo P4 Menu for interactive verification of the 6 UI states
-          PopupMenuButton<String>(
-            tooltip: 'Simulasi Kondisi UI (Demo P4)',
-            icon: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-              decoration: BoxDecoration(
-                color: const Color(0xFFEFF6FF),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: const Color(0xFFBFDBFE)),
-              ),
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.science_outlined,
-                    size: 16,
-                    color: Color(0xFF2563EB),
-                  ),
-                  SizedBox(width: 4),
-                  Text(
-                    'Demo P4',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF2563EB),
-                    ),
-                  ),
-                ],
-              ),
+          Container(
+            margin: const EdgeInsets.only(right: 6),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFAFAFA),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: const Color(0xFFE4E4E7)),
             ),
-            onSelected: (value) {
-              final notifier = ref.read(errandFeedNotifierProvider.notifier);
-              if (value == 'normal') {
-                notifier.loadErrands();
-              } else if (value == 'empty') {
-                notifier.loadErrands(forceEmpty: true);
-              } else if (value == 'error') {
-                notifier.loadErrands(forceError: true);
-              } else if (value == 'create') {
-                _openCreateErrandScreen();
-              }
-            },
-            itemBuilder: (context) => [
-              const PopupMenuItem(
-                value: 'normal',
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.refresh_rounded,
-                      size: 18,
-                      color: Color(0xFF059669),
-                    ),
-                    SizedBox(width: 8),
-                    Text('1 & 2. Muat Normal (Data Berhasil)'),
-                  ],
-                ),
+            child: IconButton(
+              tooltip: 'Muat Ulang Feed',
+              constraints: const BoxConstraints(minWidth: 38, minHeight: 38),
+              icon: const Icon(
+                Icons.refresh_rounded,
+                size: 18,
+                color: Color(0xFF18181B),
               ),
-              const PopupMenuItem(
-                value: 'empty',
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.inbox_outlined,
-                      size: 18,
-                      color: Color(0xFFD97706),
-                    ),
-                    SizedBox(width: 8),
-                    Text('3. Simulasi Empty State'),
-                  ],
-                ),
-              ),
-              const PopupMenuItem(
-                value: 'error',
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.error_outline_rounded,
-                      size: 18,
-                      color: Color(0xFFDC2626),
-                    ),
-                    SizedBox(width: 8),
-                    Text('4. Simulasi Error State + Retry'),
-                  ],
-                ),
-              ),
-              const PopupMenuDivider(),
-              const PopupMenuItem(
-                value: 'create',
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.edit_note_rounded,
-                      size: 18,
-                      color: Color(0xFF2563EB),
-                    ),
-                    SizedBox(width: 8),
-                    Text('5 & 6. Buka Form & Validasi'),
-                  ],
-                ),
-              ),
-            ],
+              onPressed: () {
+                ref.read(errandFeedNotifierProvider.notifier).loadErrands();
+              },
+            ),
           ),
           IconButton(
             tooltip: 'Profil Saya',
@@ -306,12 +229,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               padding: const EdgeInsets.all(2),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: const Color(0xFF059669), width: 1.5),
+                border: Border.all(color: const Color(0xFFE4E4E7), width: 1.5),
               ),
               child: const CircleAvatar(
                 radius: 14,
-                backgroundColor: Color(0xFF059669),
-                child: Icon(Icons.person, size: 18, color: Colors.white),
+                backgroundColor: Color(0xFF18181B),
+                child: Icon(Icons.person_outline_rounded, size: 17, color: Colors.white),
               ),
             ),
             onPressed: () {
@@ -323,20 +246,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       ),
       body: Column(
         children: [
-          // Pinned Compact Filter Panel (Radius Slider + Category Chips)
+          // Pinned Hairline Bento Filter Panel (Radius Slider + Category Chips)
           Container(
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               color: Colors.white,
-              border: const Border(
-                bottom: BorderSide(color: Color(0xFFE2E8F0)),
+              border: Border(
+                top: BorderSide(color: Color(0xFFE4E4E7)),
+                bottom: BorderSide(color: Color(0xFFE4E4E7)),
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.03),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
-                ),
-              ],
             ),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             child: ResponsiveContainer(
@@ -454,18 +371,18 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                   : FontWeight.w500,
                               color: isSelected
                                   ? Colors.white
-                                  : const Color(0xFF475569),
+                                  : const Color(0xFF52525B),
                             ),
-                            backgroundColor: const Color(0xFFF1F5F9),
-                            selectedColor: const Color(0xFF059669),
+                            backgroundColor: const Color(0xFFFAFAFA),
+                            selectedColor: const Color(0xFF18181B),
                             checkmarkColor: Colors.white,
                             showCheckmark: false,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: BorderRadius.circular(8),
                               side: BorderSide(
                                 color: isSelected
-                                    ? const Color(0xFF059669)
-                                    : Colors.transparent,
+                                    ? const Color(0xFF18181B)
+                                    : const Color(0xFFE4E4E7),
                               ),
                             ),
                             onSelected: (selected) {
@@ -659,18 +576,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           ),
         ],
       ),
-      floatingActionButton: Container(
-        height: 46,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF059669).withValues(alpha: 0.30),
-              blurRadius: 16,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
+      floatingActionButton: BentoPressScale(
+        pressedScale: 0.96,
         child: FloatingActionButton.extended(
           tooltip: 'Buat pesanan titipan baru',
           onPressed: _openCreateErrandScreen,
@@ -679,7 +586,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           elevation: 0,
           highlightElevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(14),
+            side: const BorderSide(color: Color(0xFF047857), width: 1),
           ),
           icon: const Icon(Icons.add_rounded, size: 19),
           label: const Text(
