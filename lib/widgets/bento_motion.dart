@@ -1,17 +1,15 @@
 import 'package:flutter/material.dart';
 
-/// HyperFrames-inspired motion curves and durations calibrated for
-/// Hairline Precision Bento UI: slow, crisp expo-out arrivals,
-/// tactile spring rebounds (damping ~0.78), and fast clean exits.
+/// Smooth motion curves calibrated for clean consumer mobile UI:
+/// long-tailed expo-out arrivals, subtle tactile spring rebounds, and clean exits.
 abstract final class BentoCurves {
   static const Curve expoOut = Cubic(0.16, 1.0, 0.30, 1.0);
-  static const Curve premiumBackOut = Cubic(0.34, 1.28, 0.64, 1.0);
+  static const Curve premiumBackOut = Cubic(0.34, 1.24, 0.64, 1.0);
   static const Curve cleanExit = Cubic(0.55, 0.055, 0.675, 0.19);
 }
 
-/// Word-by-word kinetic typography reveal inspired by HyperFrames title craft:
-/// each word transitions from muted zinc to high-contrast ink with a subtle
-/// upward settle and holds dead still once landed.
+/// Word-by-word kinetic typography reveal that transitions smoothly from
+/// muted gray to crisp ink and settles into a clean static [Text] widget.
 class KineticTextReveal extends StatefulWidget {
   final String text;
   final TextStyle style;
@@ -26,10 +24,10 @@ class KineticTextReveal extends StatefulWidget {
     super.key,
     required this.text,
     required this.style,
-    this.mutedColor = const Color(0xFFA1A1AA),
+    this.mutedColor = const Color(0xFF9CA3AF),
     this.textAlign = TextAlign.start,
-    this.wordDuration = const Duration(milliseconds: 280),
-    this.stagger = const Duration(milliseconds: 55),
+    this.wordDuration = const Duration(milliseconds: 260),
+    this.stagger = const Duration(milliseconds: 50),
     this.maxLines,
     this.overflow,
   });
@@ -55,7 +53,7 @@ class _KineticTextRevealState extends State<KineticTextReveal>
     final words = _splitWords(widget.text);
     final totalMs = widget.wordDuration.inMilliseconds +
         (words.length > 1 ? (words.length - 1) * widget.stagger.inMilliseconds : 0);
-    return Duration(milliseconds: totalMs.clamp(180, 900));
+    return Duration(milliseconds: totalMs.clamp(180, 800));
   }
 
   List<String> _splitWords(String input) {
@@ -92,7 +90,7 @@ class _KineticTextRevealState extends State<KineticTextReveal>
     }
 
     final totalMs = _controller.duration!.inMilliseconds;
-    final targetColor = widget.style.color ?? const Color(0xFF09090B);
+    final targetColor = widget.style.color ?? const Color(0xFF111827);
 
     return AnimatedBuilder(
       animation: _controller,
@@ -123,10 +121,10 @@ class _KineticTextRevealState extends State<KineticTextReveal>
               ((_controller.value - start) / (end - start)).clamp(0.0, 1.0),
             );
             final color = Color.lerp(widget.mutedColor, targetColor, t) ?? targetColor;
-            final dy = (1.0 - t) * 5.0;
+            final dy = (1.0 - t) * 4.0;
 
             return Opacity(
-              opacity: 0.25 + (0.75 * t),
+              opacity: 0.3 + (0.7 * t),
               child: Transform.translate(
                 offset: Offset(0, dy),
                 child: Text(
@@ -144,8 +142,7 @@ class _KineticTextRevealState extends State<KineticTextReveal>
   }
 }
 
-/// Tactile button/card wrapper with HyperFrames spring rebound micro-physics
-/// (`0.965 -> 1.0` with `BentoCurves.premiumBackOut`) and zero drop shadows.
+/// Tactile button/card scale micro-interaction (`0.97 -> 1.0` rebound).
 class BentoPressScale extends StatefulWidget {
   final Widget child;
   final VoidCallback? onTap;
@@ -156,7 +153,7 @@ class BentoPressScale extends StatefulWidget {
     super.key,
     required this.child,
     this.onTap,
-    this.pressedScale = 0.965,
+    this.pressedScale = 0.97,
     this.hoverScale = 1.01,
   });
 
@@ -197,7 +194,7 @@ class _BentoPressScaleState extends State<BentoPressScale> {
         onTapCancel: enabled ? () => setState(() => _pressed = false) : null,
         child: AnimatedScale(
           scale: scale,
-          duration: Duration(milliseconds: _pressed ? 90 : 210),
+          duration: Duration(milliseconds: _pressed ? 85 : 200),
           curve: _pressed ? Curves.easeOut : BentoCurves.premiumBackOut,
           child: widget.child,
         ),
@@ -206,9 +203,8 @@ class _BentoPressScaleState extends State<BentoPressScale> {
   }
 }
 
-/// Launch stage choreography inspired by HyperFrames:
-/// Beat 1 draws an emerald precision route trace across a hairline grid,
-/// Beat 2 snaps into the squircle emblem with a spring rebound.
+/// Clean brand launch stage: softly expands an emerald tonal halo ring while
+/// springing the app emblem into focus, then settles completely clean.
 class BentoLaunchStage extends StatefulWidget {
   final Widget logo;
   final double size;
@@ -216,7 +212,7 @@ class BentoLaunchStage extends StatefulWidget {
   const BentoLaunchStage({
     super.key,
     required this.logo,
-    this.size = 88,
+    this.size = 84,
   });
 
   @override
@@ -232,7 +228,7 @@ class _BentoLaunchStageState extends State<BentoLaunchStage>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 620),
+      duration: const Duration(milliseconds: 560),
     )..forward();
   }
 
@@ -247,94 +243,49 @@ class _BentoLaunchStageState extends State<BentoLaunchStage>
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, _) {
-        final traceT = BentoCurves.expoOut.transform(
-          (_controller.value / 0.55).clamp(0.0, 1.0),
-        );
         final logoT = BentoCurves.premiumBackOut.transform(
-          ((_controller.value - 0.25) / 0.75).clamp(0.0, 1.0),
+          _controller.value.clamp(0.0, 1.0),
         );
-        final logoOpacity = (_controller.value / 0.35).clamp(0.0, 1.0);
+        final haloOpacity = (1.0 - _controller.value).clamp(0.0, 1.0) * 0.25;
+        final haloScale = 0.9 + (_controller.value * 0.45);
 
         return SizedBox(
-          height: widget.size + 28,
-          width: double.infinity,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              CustomPaint(
-                size: Size(240, widget.size + 24),
-                painter: _LaunchRouteTracePainter(progress: traceT),
-              ),
-              Opacity(
-                opacity: logoOpacity,
-                child: Transform.scale(
-                  scale: 0.78 + (0.22 * logoT),
-                  child: SizedBox(
-                    width: widget.size,
-                    height: widget.size,
-                    child: widget.logo,
+          height: widget.size + 16,
+          child: Center(
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                if (haloOpacity > 0.01)
+                  Transform.scale(
+                    scale: haloScale,
+                    child: Container(
+                      width: widget.size,
+                      height: widget.size,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(24),
+                        border: Border.all(
+                          color: const Color(0xFF059669).withValues(alpha: haloOpacity),
+                          width: 2,
+                        ),
+                      ),
+                    ),
+                  ),
+                Opacity(
+                  opacity: (_controller.value / 0.45).clamp(0.0, 1.0),
+                  child: Transform.scale(
+                    scale: 0.84 + (0.16 * logoT),
+                    child: SizedBox(
+                      width: widget.size,
+                      height: widget.size,
+                      child: widget.logo,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
     );
   }
-}
-
-class _LaunchRouteTracePainter extends CustomPainter {
-  final double progress;
-  const _LaunchRouteTracePainter({required this.progress});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final gridPaint = Paint()
-      ..color = const Color(0xFFE4E4E7).withValues(alpha: 0.85)
-      ..strokeWidth = 1.0;
-
-    final cy = size.height / 2;
-    // Subtle precision crosshairs
-    canvas.drawLine(Offset(0, cy), Offset(size.width, cy), gridPaint);
-    canvas.drawLine(
-      Offset(size.width * 0.2, cy - 18),
-      Offset(size.width * 0.2, cy + 18),
-      gridPaint,
-    );
-    canvas.drawLine(
-      Offset(size.width * 0.8, cy - 18),
-      Offset(size.width * 0.8, cy + 18),
-      gridPaint,
-    );
-
-    // Animated emerald route trace converging into logo center
-    final tracePaint = Paint()
-      ..color = const Color(0xFF059669)
-      ..strokeWidth = 2.0
-      ..strokeCap = StrokeCap.round
-      ..style = PaintingStyle.stroke;
-
-    final leftSpan = (size.width * 0.34) * progress;
-    canvas.drawLine(
-      Offset(size.width * 0.10, cy),
-      Offset(size.width * 0.10 + leftSpan, cy),
-      tracePaint,
-    );
-    canvas.drawLine(
-      Offset(size.width * 0.90, cy),
-      Offset(size.width * 0.90 - leftSpan, cy),
-      tracePaint,
-    );
-
-    if (progress > 0.1) {
-      final dotPaint = Paint()..color = const Color(0xFF059669);
-      canvas.drawCircle(Offset(size.width * 0.10, cy), 3.0, dotPaint);
-      canvas.drawCircle(Offset(size.width * 0.90, cy), 3.0, dotPaint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _LaunchRouteTracePainter oldDelegate) =>
-      oldDelegate.progress != progress;
 }

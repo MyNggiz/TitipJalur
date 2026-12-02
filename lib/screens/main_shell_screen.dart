@@ -68,7 +68,7 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
     ];
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: const Color(0xFFF6F7F9),
       extendBody: false,
       body: IndexedStack(
         index: _currentIndex,

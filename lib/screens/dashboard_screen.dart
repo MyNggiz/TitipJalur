@@ -146,7 +146,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final feedState = ref.watch(errandFeedNotifierProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: const Color(0xFFF6F7F9),
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -165,7 +165,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF09090B),
+                      color: Color(0xFF111827),
                       letterSpacing: -0.2,
                     ),
                   ),
@@ -176,10 +176,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                   decoration: BoxDecoration(
                     color: const Color(0xFFECFDF5),
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(
-                      color: const Color(0xFF059669).withValues(alpha: 0.28),
-                    ),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Text(
                     'Komuter Aktif',
@@ -196,46 +193,36 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               'Rute Searah Kampus Bersama',
               style: TextStyle(
                 fontSize: 11.5,
-                color: Color(0xFF71717A),
+                color: Color(0xFF6B7280),
                 fontWeight: FontWeight.w400,
               ),
             ),
           ],
         ),
         actions: [
-          Container(
-            margin: const EdgeInsets.only(right: 6),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFAFAFA),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFFE4E4E7)),
-            ),
+          CircleAvatar(
+            radius: 18,
+            backgroundColor: const Color(0xFFF3F4F6),
             child: IconButton(
               tooltip: 'Muat Ulang Feed',
-              constraints: const BoxConstraints(minWidth: 38, minHeight: 38),
+              padding: EdgeInsets.zero,
               icon: const Icon(
                 Icons.refresh_rounded,
                 size: 18,
-                color: Color(0xFF18181B),
+                color: Color(0xFF111827),
               ),
               onPressed: () {
                 ref.read(errandFeedNotifierProvider.notifier).loadErrands();
               },
             ),
           ),
+          const SizedBox(width: 4),
           IconButton(
             tooltip: 'Profil Saya',
-            icon: Container(
-              padding: const EdgeInsets.all(2),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: const Color(0xFFE4E4E7), width: 1.5),
-              ),
-              child: const CircleAvatar(
-                radius: 14,
-                backgroundColor: Color(0xFF18181B),
-                child: Icon(Icons.person_outline_rounded, size: 17, color: Colors.white),
-              ),
+            icon: const CircleAvatar(
+              radius: 17,
+              backgroundColor: Color(0xFFECFDF5),
+              child: Icon(Icons.person_outline_rounded, size: 18, color: Color(0xFF059669)),
             ),
             onPressed: () {
               Navigator.pushNamed(context, AppRoutes.profile);
@@ -246,13 +233,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       ),
       body: Column(
         children: [
-          // Pinned Hairline Bento Filter Panel (Radius Slider + Category Chips)
+          // Pinned Clean Filter Panel (Radius Slider + Category Chips)
           Container(
             decoration: const BoxDecoration(
               color: Colors.white,
               border: Border(
-                top: BorderSide(color: Color(0xFFE4E4E7)),
-                bottom: BorderSide(color: Color(0xFFE4E4E7)),
+                top: BorderSide(color: Color(0xFFECEEF2)),
+                bottom: BorderSide(color: Color(0xFFECEEF2)),
               ),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -371,19 +358,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                   : FontWeight.w500,
                               color: isSelected
                                   ? Colors.white
-                                  : const Color(0xFF52525B),
+                                  : const Color(0xFF4B5563),
                             ),
-                            backgroundColor: const Color(0xFFFAFAFA),
-                            selectedColor: const Color(0xFF18181B),
+                            backgroundColor: const Color(0xFFF3F4F6),
+                            selectedColor: const Color(0xFF059669),
                             checkmarkColor: Colors.white,
                             showCheckmark: false,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                              side: BorderSide(
-                                color: isSelected
-                                    ? const Color(0xFF18181B)
-                                    : const Color(0xFFE4E4E7),
-                              ),
+                              borderRadius: BorderRadius.circular(20),
+                              side: BorderSide.none,
                             ),
                             onSelected: (selected) {
                               setState(() {
@@ -586,8 +569,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           elevation: 0,
           highlightElevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-            side: const BorderSide(color: Color(0xFF047857), width: 1),
+            borderRadius: BorderRadius.circular(24),
           ),
           icon: const Icon(Icons.add_rounded, size: 19),
           label: const Text(

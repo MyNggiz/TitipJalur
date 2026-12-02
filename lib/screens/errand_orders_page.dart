@@ -748,14 +748,14 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
     final currentUserName = currentUser?.name ?? 'Muhammad Naufal Fahrel';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: const Color(0xFFF6F7F9),
       appBar: AppBar(
         title: const Text(
           'Manajemen Pesanan',
           style: TextStyle(
             fontFamily: 'Roboto',
             fontWeight: FontWeight.bold,
-            color: Color(0xFF09090B),
+            color: Color(0xFF111827),
             fontSize: 18,
           ),
         ),
@@ -771,9 +771,8 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
                 margin: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
                 padding: const EdgeInsets.all(3),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF4F4F5),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFE4E4E7)),
+                  color: const Color(0xFFF3F4F6),
+                  borderRadius: BorderRadius.circular(14),
                 ),
                 child: SizedBox(
                   height: 44,
@@ -781,11 +780,11 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
                     controller: _tabController,
                     indicatorSize: TabBarIndicatorSize.tab,
                     indicator: BoxDecoration(
-                      color: const Color(0xFF18181B),
-                      borderRadius: BorderRadius.circular(9),
+                      color: const Color(0xFF059669),
+                      borderRadius: BorderRadius.circular(11),
                     ),
                     labelColor: Colors.white,
-                    unselectedLabelColor: const Color(0xFF71717A),
+                    unselectedLabelColor: const Color(0xFF6B7280),
                     dividerColor: Colors.transparent,
                     labelPadding: const EdgeInsets.symmetric(horizontal: 8),
                     labelStyle: const TextStyle(

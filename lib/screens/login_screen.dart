@@ -59,111 +59,89 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final primaryColor = theme.colorScheme.primary;
+    const primaryEmerald = Color(0xFF059669);
 
     return Scaffold(
       resizeToAvoidBottomInset: true,
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: Colors.white,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 440),
+              constraints: const BoxConstraints(maxWidth: 420),
               child: Form(
                 key: _formKey,
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // HyperFrames-style launch route trace -> emblem choreography
+                    // Clean launch logo stage (no crosshair lines)
                     BentoLaunchStage(
-                      size: 86,
+                      size: 82,
                       logo: Hero(
                         tag: 'titipjalur_logo',
-                        child: Container(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(22),
-                            border: Border.all(
-                              color: const Color(0xFFE4E4E7),
-                              width: 1,
-                            ),
-                          ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(21),
-                            child: Image.asset(
-                              'assets/images/logo_titipjalur.png',
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => Container(
-                                color: const Color(0xFF064E3B),
-                                child: const Icon(
-                                  Icons.route_rounded,
-                                  size: 40,
-                                  color: Colors.white,
-                                ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(20),
+                          child: Image.asset(
+                            'assets/images/logo_titipjalur.png',
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => Container(
+                              color: const Color(0xFF065F46),
+                              child: const Icon(
+                                Icons.directions_bike_rounded,
+                                size: 38,
+                                color: Colors.white,
                               ),
                             ),
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 16),
                     Center(
                       child: KineticTextReveal(
                         text: 'TitipJalur',
                         textAlign: TextAlign.center,
                         style: theme.textTheme.headlineMedium?.copyWith(
                               fontWeight: FontWeight.w800,
-                              color: const Color(0xFF09090B),
-                              letterSpacing: -0.7,
+                              color: const Color(0xFF111827),
+                              letterSpacing: -0.6,
                             ) ??
                             const TextStyle(
                               fontSize: 28,
                               fontWeight: FontWeight.w800,
-                              color: Color(0xFF09090B),
-                              letterSpacing: -0.7,
+                              color: Color(0xFF111827),
+                              letterSpacing: -0.6,
                             ),
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 6),
                     FadeSlideEntry.staggered(
                       index: 1,
-                      child: Center(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: const Color(0xFFE4E4E7)),
-                          ),
-                          child: Text(
-                            'P2P Micro-Errand & Commuter Delivery Kampus',
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: const Color(0xFF52525B),
-                              fontWeight: FontWeight.w600,
-                              fontSize: 11.5,
-                            ),
-                          ),
+                      child: Text(
+                        'P2P Micro-Errand & Commuter Delivery Kampus',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: const Color(0xFF6B7280),
+                          fontWeight: FontWeight.w500,
+                          fontSize: 13,
                         ),
                       ),
                     ),
-                    const SizedBox(height: 28),
+                    const SizedBox(height: 32),
 
-                    // Hairline Bento Login Container
+                    // Clean CollectUI-style borderless soft-fill form
                     FadeSlideEntry.staggered(
                       index: 2,
                       child: Container(
-                        padding: const EdgeInsets.all(24),
+                        padding: const EdgeInsets.all(22),
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(18),
+                          color: const Color(0xFFFAFAFC),
+                          borderRadius: BorderRadius.circular(20),
                           border: Border.all(
-                            color: const Color(0xFFE4E4E7),
+                            color: const Color(0xFFECEEF2),
                             width: 1.0,
                           ),
                         ),
@@ -174,21 +152,20 @@ class _LoginScreenState extends State<LoginScreen> {
                               'Masuk Akun',
                               style: TextStyle(
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF09090B),
+                                color: Color(0xFF111827),
                                 fontSize: 17,
-                                letterSpacing: -0.3,
+                                letterSpacing: -0.2,
                               ),
                             ),
                             const SizedBox(height: 4),
                             const Text(
-                              'Gunakan email institusi kampus untuk mulai menitip atau mengantar.',
+                              'Gunakan email institusi kampus untuk mulai.',
                               style: TextStyle(
-                                fontSize: 12,
-                                color: Color(0xFF71717A),
-                                height: 1.4,
+                                fontSize: 12.5,
+                                color: Color(0xFF6B7280),
                               ),
                             ),
-                            const SizedBox(height: 20),
+                            const SizedBox(height: 18),
                             AppTextField(
                               label: 'Email Kampus',
                               hint: 'nama@kampus.ac.id',
@@ -196,9 +173,10 @@ class _LoginScreenState extends State<LoginScreen> {
                               keyboardType: TextInputType.emailAddress,
                               prefixIcon: Icons.alternate_email_rounded,
                               textInputAction: TextInputAction.next,
+                              borderRadius: 14,
                               validator: ProfileValidator.validateEmail,
                             ),
-                            const SizedBox(height: 16),
+                            const SizedBox(height: 14),
                             AppTextField(
                               label: 'Kata Sandi',
                               hint: 'Minimal 6 karakter',
@@ -207,6 +185,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               textInputAction: TextInputAction.done,
                               onFieldSubmitted: (_) => _handleLogin(),
                               prefixIcon: Icons.lock_outline_rounded,
+                              borderRadius: 14,
                               suffixIcon: IconButton(
                                 tooltip: _obscurePassword
                                     ? 'Tampilkan kata sandi'
@@ -215,7 +194,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   _obscurePassword
                                       ? Icons.visibility_off_outlined
                                       : Icons.visibility_outlined,
-                                  color: const Color(0xFF71717A),
+                                  color: const Color(0xFF6B7280),
                                   size: 20,
                                 ),
                                 onPressed: () {
@@ -232,12 +211,13 @@ class _LoginScreenState extends State<LoginScreen> {
                                 return null;
                               },
                             ),
-                            const SizedBox(height: 22),
+                            const SizedBox(height: 20),
                             PrimaryButton(
                               label: 'Masuk',
                               height: 50,
-                              color: const Color(0xFF18181B),
-                              icon: Icons.arrow_forward_rounded,
+                              borderRadius: 14,
+                              color: primaryEmerald,
+                              icon: Icons.login_rounded,
                               isLoading: _isLoading,
                               onPressed: _handleLogin,
                             ),
@@ -245,9 +225,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 22),
 
-                    // Quick Access Option (Ready-to-use, non-demo wording)
+                    // Subtle secondary quick-access option
                     FadeSlideEntry.staggered(
                       index: 3,
                       child: Column(
@@ -255,29 +235,30 @@ class _LoginScreenState extends State<LoginScreen> {
                         children: [
                           Row(
                             children: [
-                              const Expanded(child: Divider(color: Color(0xFFE4E4E7))),
+                              const Expanded(child: Divider(color: Color(0xFFECEEF2))),
                               Padding(
                                 padding: const EdgeInsets.symmetric(horizontal: 14),
                                 child: Text(
                                   'ATAU',
                                   style: theme.textTheme.labelSmall?.copyWith(
-                                    color: const Color(0xFFA1A1AA),
+                                    color: const Color(0xFF9CA3AF),
                                     fontWeight: FontWeight.w600,
                                     letterSpacing: 1.0,
                                   ),
                                 ),
                               ),
-                              const Expanded(child: Divider(color: Color(0xFFE4E4E7))),
+                              const Expanded(child: Divider(color: Color(0xFFECEEF2))),
                             ],
                           ),
-                          const SizedBox(height: 18),
+                          const SizedBox(height: 16),
                           PrimaryButton(
                             label: 'Masuk Instan (Akses Mahasiswa)',
-                            height: 50,
+                            height: 48,
+                            borderRadius: 14,
                             icon: Icons.school_outlined,
                             isOutlined: true,
                             isLoading: _isQuickLoginLoading,
-                            color: primaryColor,
+                            color: primaryEmerald,
                             onPressed: _handleQuickAccess,
                           ),
                         ],
@@ -291,7 +272,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         'TitipJalur • Komunitas Komuter Kampus',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: Color(0xFFA1A1AA),
+                          color: Color(0xFF9CA3AF),
                           fontSize: 11.5,
                           fontWeight: FontWeight.w500,
                         ),

@@ -84,7 +84,7 @@ class _PrimaryButtonState extends State<PrimaryButton> {
             elevation: 0,
             shadowColor: Colors.transparent,
             side: BorderSide(
-              color: enabled ? const Color(0xFFE4E4E7) : const Color(0xFFF4F4F5),
+              color: enabled ? const Color(0xFFE5E7EB) : const Color(0xFFF3F4F6),
               width: 1.0,
             ),
             shape: RoundedRectangleBorder(

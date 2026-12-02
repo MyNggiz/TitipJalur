@@ -129,13 +129,12 @@ Pipeline CI/CD (`.github/workflows/ci_cd.yml`) memiliki dua job berurutan:
 
 ---
 
-## 6. Pembaruan UI/UX Hairline Precision Bento, Aset Google Flow & Motion Craft
+## 6. Pembaruan UI/UX Clean Minimalist (Referensi CollectUI), Aset Google Flow & Motion Craft
 
-- **Genre Desain — Hairline Precision Bento (Tanpa Shadow & Tanpa Gradient):** Seluruh layar (`LoginScreen`, `HomepageScreen`, `DashboardScreen`, `CreateErrandScreen`, `DetailScreen`, `ErrandOrdersPage`, `ProfileScreen`, `AccountSettingsScreen`) menggunakan permukaan datar `#FAFAFA` / `#FFFFFF` dengan border hairline `1px solid #E4E4E7`, **nol `BoxShadow`**, dan **nol `LinearGradient`**.
+- **Desain Bersih Terinspirasi CollectUI (Aturan 60–30–10, Nol Shadow Gelap, Nol Gradient Warna-Warni):** Kanvas `#F6F7F9` lembut memisahkan kartu putih `#FFFFFF` (`border: 1px #ECEEF2`), tipografi charcoal `#111827`, input *borderless soft-fill* `#F3F4F6`, satu warna aksen konsisten Emerald `#059669` + tonal `#ECFDF5` pada tombol, tab bottom bar, pill filter, dan ikon seragam.
 - **Siap Pakai (Zero Demo UI):** Seluruh tombol/label demo (`Demo P4`, `Simulasi Error Submit (Demo P4)`, `ATAU MODE DEMO`, `Masuk sebagai Tamu Kampus (Demo P3)`) telah dihapus dan digantikan alur produksi bersih (`Masuk Instan (Akses Mahasiswa)` & tombol `Muat Ulang Feed`).
-- **Ikon Monoline Geometris Custom (`lib/widgets/bento_icons.dart`):** Mengganti ikon kotak pastel template dengan ikon vektor monoline `1.6px` custom (`BentoGlyphIcon`: makanan, dokumen/ATK, kopi, obat, paket, rute, daun).
-- **Animasi Terinspirasi `/hyperframes` (`lib/widgets/bento_motion.dart`):** Menerapkan kurva `expoOut` (`Cubic(0.16, 1, 0.3, 1)`), pegas taktil `premiumBackOut` (`BentoPressScale`), koreografi garis rute ke logo saat peluncuran (`BentoLaunchStage`), serta animasi teks kata-demi-kata (`KineticTextReveal`).
-- **Aset Visual Google Flow:** `logo_titipjalur.png`, `hero_commuter.png`, `empty_errand.png`, ikon launcher Android (`mipmap-*/ic_launcher.png`), dan video promo `docs/promo/titipjalur_logo_motion.mp4`.
+- **Animasi Terinspirasi `/hyperframes` (`lib/widgets/bento_motion.dart`):** Menerapkan kurva `expoOut` (`Cubic(0.16, 1, 0.3, 1)`), pegas taktil `premiumBackOut` (`BentoPressScale`), animasi halo logo saat peluncuran (`BentoLaunchStage`), serta animasi teks kata-demi-kata (`KineticTextReveal`).
+- **Aset Visual Google Flow:** `logo_titipjalur.png`, `hero_commuter.png` (dengan *same-hue tonal fade* mulus), `empty_errand.png`, ikon launcher Android (`mipmap-*/ic_launcher.png`), dan video promo `docs/promo/titipjalur_logo_motion.mp4`.
 
 | LoginScreen Redesign | Homepage Hero Banner | Feed Rute & Floating Nav | Empty State 3D |
 | :---: | :---: | :---: | :---: |

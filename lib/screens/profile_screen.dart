@@ -176,7 +176,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final userNim = user?.nim ?? '22051204001';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: const Color(0xFFF6F7F9),
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -217,7 +217,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     width: 76,
                     height: 76,
                     decoration: const BoxDecoration(
-                      color: Color(0xFF18181B),
+                      color: Color(0xFF059669),
                       shape: BoxShape.circle,
                     ),
                     child: Center(

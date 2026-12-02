@@ -28,7 +28,7 @@ class LoadingStateView extends StatelessWidget {
                 color: Colors.white,
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: const Color(0xFFE4E4E7),
+                  color: const Color(0xFFECEEF2),
                   width: 1,
                 ),
               ),
@@ -158,21 +158,21 @@ class EmptyStateView extends StatelessWidget {
           children: [
             if (showIllustration)
               Container(
-                width: 140,
-                height: 140,
+                width: 148,
+                height: 148,
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: const Color(0xFFE4E4E7)),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: const Color(0xFFECEEF2)),
                 ),
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(14),
                 child: Image.asset(
                   'assets/images/empty_errand.png',
                   fit: BoxFit.contain,
                   errorBuilder: (_, __, ___) => Icon(
                     icon ?? Icons.inbox_outlined,
                     size: 48,
-                    color: const Color(0xFF18181B),
+                    color: const Color(0xFF059669),
                   ),
                 ),
               )
@@ -182,12 +182,12 @@ class EmptyStateView extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   shape: BoxShape.circle,
-                  border: Border.all(color: const Color(0xFFE4E4E7)),
+                  border: Border.all(color: const Color(0xFFECEEF2)),
                 ),
                 child: Icon(
                   icon ?? Icons.inbox_outlined,
                   size: 44,
-                  color: const Color(0xFF71717A),
+                  color: const Color(0xFF9CA3AF),
                 ),
               ),
             const SizedBox(height: 20),
@@ -197,7 +197,7 @@ class EmptyStateView extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w800,
-                color: Color(0xFF09090B),
+                color: Color(0xFF111827),
                 letterSpacing: -0.3,
               ),
             ),
@@ -207,7 +207,7 @@ class EmptyStateView extends StatelessWidget {
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 13.5,
-                color: Color(0xFF71717A),
+                color: Color(0xFF6B7280),
                 height: 1.45,
               ),
             ),

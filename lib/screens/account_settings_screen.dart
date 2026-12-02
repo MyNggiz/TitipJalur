@@ -216,7 +216,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
     final userInitial = userName.isNotEmpty ? userName[0].toUpperCase() : 'M';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: const Color(0xFFF6F7F9),
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,

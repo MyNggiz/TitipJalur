@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../models/errand_model.dart';
-import 'bento_icons.dart';
 import 'bento_motion.dart';
 
 class ErrandCard extends StatelessWidget {
@@ -19,6 +18,27 @@ class ErrandCard extends StatelessWidget {
     this.margin,
   });
 
+  IconData _categoryIcon(String category) {
+    final lower = category.toLowerCase();
+    if (lower.contains('kantin') || lower.contains('makan')) {
+      return Icons.restaurant_rounded;
+    }
+    if (lower.contains('atk') ||
+        lower.contains('dokumen') ||
+        lower.contains('print')) {
+      return Icons.description_rounded;
+    }
+    if (lower.contains('kafe') ||
+        lower.contains('minuman') ||
+        lower.contains('kopi')) {
+      return Icons.local_cafe_rounded;
+    }
+    if (lower.contains('obat') || lower.contains('apotek')) {
+      return Icons.medical_services_rounded;
+    }
+    return Icons.shopping_bag_rounded;
+  }
+
   @override
   Widget build(BuildContext context) {
     final cardWidget = BentoPressScale(
@@ -26,41 +46,40 @@ class ErrandCard extends StatelessWidget {
       hoverScale: 1.0,
       onTap: onTap,
       child: Container(
-        margin: margin ?? const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+        margin: margin ?? const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFFE4E4E7), width: 1),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: const Color(0xFFECEEF2), width: 1),
         ),
         child: Material(
           color: Colors.transparent,
           child: InkWell(
             onTap: onTap,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(18),
             splashColor: const Color(0xFF059669).withValues(alpha: 0.06),
-            highlightColor: const Color(0xFFF4F4F5),
+            highlightColor: const Color(0xFFF6F7F9),
             child: Padding(
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Top row: Hairline geometric category pill & requester on left, status badge on right
+                  // Header row: Clean tonal category + requester, soft status pill
                   Row(
                     children: [
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFAFAFA),
-                          borderRadius: BorderRadius.circular(7),
-                          border: Border.all(color: const Color(0xFFE4E4E7)),
+                          color: const Color(0xFFF3F4F6),
+                          borderRadius: BorderRadius.circular(8),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            BentoGlyphIcon.forCategory(
-                              errand.category,
+                            Icon(
+                              _categoryIcon(errand.category),
                               size: 13,
-                              color: const Color(0xFF18181B),
+                              color: const Color(0xFF4B5563),
                             ),
                             const SizedBox(width: 5),
                             Text(
@@ -68,8 +87,7 @@ class ErrandCard extends StatelessWidget {
                               style: const TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
-                                color: Color(0xFF18181B),
-                                letterSpacing: -0.1,
+                                color: Color(0xFF374151),
                               ),
                             ),
                           ],
@@ -81,7 +99,7 @@ class ErrandCard extends StatelessWidget {
                           'Oleh ${errand.requester}',
                           style: const TextStyle(
                             fontSize: 12,
-                            color: Color(0xFF71717A),
+                            color: Color(0xFF6B7280),
                             fontWeight: FontWeight.w500,
                           ),
                           maxLines: 1,
@@ -89,14 +107,10 @@ class ErrandCard extends StatelessWidget {
                         ),
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
+                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                         decoration: BoxDecoration(
                           color: errand.status.backgroundColor,
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color: errand.status.color.withValues(alpha: 0.28),
-                            width: 1,
-                          ),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -123,54 +137,49 @@ class ErrandCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 11),
+                  const SizedBox(height: 12),
 
-                  // Item title
+                  // Title
                   Text(
                     errand.item,
                     style: const TextStyle(
-                      fontSize: 15,
+                      fontSize: 15.5,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF09090B),
+                      color: Color(0xFF111827),
                       letterSpacing: -0.2,
                       height: 1.3,
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 12),
 
-                  // Hairline Route Bento Tile
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFAFAFA),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: const Color(0xFFE4E4E7)),
-                    ),
+                  // Direct uncluttered route indicator (no nested box)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 2),
                     child: Column(
                       children: [
                         Row(
                           children: [
                             Container(
-                              width: 7,
-                              height: 7,
+                              width: 7.5,
+                              height: 7.5,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                  color: const Color(0xFF52525B),
+                                  color: const Color(0xFF9CA3AF),
                                   width: 1.8,
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 9),
+                            const SizedBox(width: 10),
                             Expanded(
                               child: Text(
                                 errand.pickup,
                                 style: const TextStyle(
                                   fontFamily: 'Roboto',
-                                  fontSize: 11.5,
-                                  color: Color(0xFF3F3F46),
+                                  fontSize: 12.5,
+                                  color: Color(0xFF4B5563),
                                   fontWeight: FontWeight.w500,
                                 ),
                                 maxLines: 1,
@@ -180,15 +189,15 @@ class ErrandCard extends StatelessWidget {
                           ],
                         ),
                         const Padding(
-                          padding: EdgeInsets.only(left: 3),
+                          padding: EdgeInsets.only(left: 3.2),
                           child: Align(
                             alignment: Alignment.centerLeft,
                             child: SizedBox(
-                              height: 8,
+                              height: 10,
                               child: VerticalDivider(
-                                color: Color(0xFFD4D4D8),
-                                thickness: 1,
-                                width: 1,
+                                color: Color(0xFFE5E7EB),
+                                thickness: 1.5,
+                                width: 1.5,
                               ),
                             ),
                           ),
@@ -196,21 +205,21 @@ class ErrandCard extends StatelessWidget {
                         Row(
                           children: [
                             Container(
-                              width: 7,
-                              height: 7,
+                              width: 7.5,
+                              height: 7.5,
                               decoration: const BoxDecoration(
                                 color: Color(0xFF059669),
                                 shape: BoxShape.circle,
                               ),
                             ),
-                            const SizedBox(width: 9),
+                            const SizedBox(width: 10),
                             Expanded(
                               child: Text(
                                 errand.dropoff,
                                 style: const TextStyle(
                                   fontFamily: 'Roboto',
-                                  fontSize: 11.5,
-                                  color: Color(0xFF09090B),
+                                  fontSize: 12.5,
+                                  color: Color(0xFF111827),
                                   fontWeight: FontWeight.w600,
                                 ),
                                 maxLines: 1,
@@ -222,9 +231,11 @@ class ErrandCard extends StatelessWidget {
                       ],
                     ),
                   ),
+                  const SizedBox(height: 14),
+                  const Divider(height: 1, color: Color(0xFFF3F4F6)),
                   const SizedBox(height: 12),
 
-                  // Footer: tip, distance, and solid crisp action button
+                  // Footer: tip, distance, and consistent emerald action pill
                   Row(
                     children: [
                       Column(
@@ -233,7 +244,7 @@ class ErrandCard extends StatelessWidget {
                           Text(
                             errand.formattedTip,
                             style: const TextStyle(
-                              fontSize: 15,
+                              fontSize: 16,
                               fontWeight: FontWeight.w800,
                               color: Color(0xFF059669),
                               letterSpacing: -0.2,
@@ -244,17 +255,17 @@ class ErrandCard extends StatelessWidget {
                           Row(
                             children: [
                               const Icon(
-                                Icons.north_east_rounded,
-                                size: 11,
-                                color: Color(0xFF71717A),
+                                Icons.near_me_outlined,
+                                size: 12,
+                                color: Color(0xFF9CA3AF),
                               ),
-                              const SizedBox(width: 3),
+                              const SizedBox(width: 4),
                               Text(
                                 '${errand.distanceKm.toStringAsFixed(1)} km',
                                 style: const TextStyle(
                                   fontFamily: 'Roboto',
-                                  fontSize: 11,
-                                  color: Color(0xFF71717A),
+                                  fontSize: 11.5,
+                                  color: Color(0xFF6B7280),
                                   fontWeight: FontWeight.w500,
                                   fontFeatures: [FontFeature.tabularFigures()],
                                 ),
@@ -269,28 +280,27 @@ class ErrandCard extends StatelessWidget {
                           button: true,
                           label: 'Ambil titipan ${errand.item}',
                           child: SizedBox(
-                            height: 34,
-                            child: ElevatedButton.icon(
+                            height: 36,
+                            child: ElevatedButton(
                               onPressed: onAccept,
-                              icon: const Icon(Icons.arrow_forward_rounded, size: 14),
-                              label: const Text('Ambil Titipan'),
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF18181B),
+                                backgroundColor: const Color(0xFF059669),
                                 foregroundColor: Colors.white,
                                 elevation: 0,
                                 shadowColor: Colors.transparent,
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                                 minimumSize: Size.zero,
                                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 textStyle: const TextStyle(
                                   fontFamily: 'Roboto',
-                                  fontSize: 11.5,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                 ),
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
+                                  borderRadius: BorderRadius.circular(20),
                                 ),
                               ),
+                              child: const Text('Ambil Titipan'),
                             ),
                           ),
                         )
@@ -299,25 +309,25 @@ class ErrandCard extends StatelessWidget {
                           button: true,
                           label: 'Lihat detail titipan ${errand.item}',
                           child: SizedBox(
-                            height: 34,
-                            child: OutlinedButton.icon(
+                            height: 36,
+                            child: TextButton.icon(
                               onPressed: onTap,
-                              icon: const Icon(Icons.arrow_forward_rounded, size: 13),
+                              icon: const Icon(Icons.arrow_forward_rounded, size: 14),
                               label: const Text('Detail'),
                               iconAlignment: IconAlignment.end,
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: const Color(0xFF18181B),
-                                side: const BorderSide(color: Color(0xFFE4E4E7)),
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                              style: TextButton.styleFrom(
+                                backgroundColor: const Color(0xFFECFDF5),
+                                foregroundColor: const Color(0xFF059669),
+                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                                 minimumSize: Size.zero,
                                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
                                 textStyle: const TextStyle(
                                   fontFamily: 'Roboto',
-                                  fontSize: 11.5,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w600,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
                                 ),
                               ),
                             ),

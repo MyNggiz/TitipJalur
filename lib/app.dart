@@ -14,9 +14,9 @@ class TitipJalurApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const primaryEmerald = Color(0xFF059669);
-    const inkBlack = Color(0xFF09090B);
-    const scaffoldBg = Color(0xFFFAFAFA);
-    const hairlineBorder = Color(0xFFE4E4E7);
+    const charcoalInk = Color(0xFF111827);
+    const scaffoldBg = Color(0xFFF6F7F9);
+    const hairlineBorder = Color(0xFFECEEF2);
 
     return MaterialApp(
       title: 'TitipJalur',
@@ -29,7 +29,7 @@ class TitipJalurApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(
           seedColor: primaryEmerald,
           primary: primaryEmerald,
-          secondary: inkBlack,
+          secondary: primaryEmerald,
           surface: Colors.white,
           brightness: Brightness.light,
         ),
@@ -43,7 +43,7 @@ class TitipJalurApp extends StatelessWidget {
         ),
         appBarTheme: const AppBarTheme(
           backgroundColor: Colors.white,
-          foregroundColor: inkBlack,
+          foregroundColor: charcoalInk,
           elevation: 0,
           scrolledUnderElevation: 0,
           shadowColor: Colors.transparent,
@@ -56,7 +56,7 @@ class TitipJalurApp extends StatelessWidget {
           shadowColor: Colors.transparent,
           surfaceTintColor: Colors.transparent,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(18),
             side: const BorderSide(color: hairlineBorder, width: 1),
           ),
         ),

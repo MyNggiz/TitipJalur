@@ -32,9 +32,10 @@ class InteractiveBottomNav extends StatefulWidget {
 }
 
 class _InteractiveBottomNavState extends State<InteractiveBottomNav> {
-  static const Color _inkBlack = Color(0xFF18181B);
-  static const Color _inactiveZinc = Color(0xFF71717A);
-  static const Color _hairlineBorder = Color(0xFFE4E4E7);
+  static const Color _primaryEmerald = Color(0xFF059669);
+  static const Color _tonalMint = Color(0xFFECFDF5);
+  static const Color _inactiveGray = Color(0xFF9CA3AF);
+  static const Color _hairlineBorder = Color(0xFFECEEF2);
 
   int? _hoveredIndex;
   int? _pressedIndex;
@@ -44,14 +45,11 @@ class _InteractiveBottomNavState extends State<InteractiveBottomNav> {
     return SafeArea(
       top: false,
       child: Container(
-        margin: const EdgeInsets.fromLTRB(16, 6, 16, 12),
-        padding: const EdgeInsets.all(5),
-        decoration: BoxDecoration(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        decoration: const BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: _hairlineBorder,
-            width: 1,
+          border: Border(
+            top: BorderSide(color: _hairlineBorder, width: 1),
           ),
         ),
         child: Row(
@@ -70,9 +68,10 @@ class _InteractiveBottomNavState extends State<InteractiveBottomNav> {
             }
 
             final Color backgroundColor = isSelected
-                ? _inkBlack
-                : (isHovered ? const Color(0xFFF4F4F5) : Colors.transparent);
-            final Color foregroundColor = isSelected ? Colors.white : _inactiveZinc;
+                ? _tonalMint
+                : (isHovered ? const Color(0xFFF3F4F6) : Colors.transparent);
+            final Color foregroundColor =
+                isSelected ? _primaryEmerald : _inactiveGray;
             final IconData currentIcon = isSelected ? item.activeIcon : item.icon;
 
             return Expanded(
@@ -98,13 +97,14 @@ class _InteractiveBottomNavState extends State<InteractiveBottomNav> {
                     onTapCancel: () => setState(() => _pressedIndex = null),
                     child: AnimatedScale(
                       scale: targetScale,
-                      duration: Duration(milliseconds: isPressed ? 90 : 200),
+                      duration: Duration(milliseconds: isPressed ? 85 : 200),
                       curve: isPressed ? Curves.easeOut : BentoCurves.premiumBackOut,
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 220),
                         curve: BentoCurves.expoOut,
                         constraints: const BoxConstraints(minHeight: 48),
-                        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+                        margin: const EdgeInsets.symmetric(horizontal: 3),
+                        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
                         decoration: BoxDecoration(
                           color: backgroundColor,
                           borderRadius: BorderRadius.circular(14),
@@ -123,7 +123,7 @@ class _InteractiveBottomNavState extends State<InteractiveBottomNav> {
                                   child: Icon(
                                     currentIcon,
                                     key: ValueKey('${item.label}_$isSelected'),
-                                    size: 19,
+                                    size: 20,
                                     color: foregroundColor,
                                   ),
                                 ),
@@ -149,9 +149,7 @@ class _InteractiveBottomNavState extends State<InteractiveBottomNav> {
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                                   decoration: BoxDecoration(
-                                    color: isSelected
-                                        ? const Color(0xFF059669)
-                                        : const Color(0xFFEF4444),
+                                    color: const Color(0xFFEF4444),
                                     borderRadius: BorderRadius.circular(10),
                                   ),
                                   constraints: const BoxConstraints(
