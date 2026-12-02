@@ -6,28 +6,31 @@ class FadeSlideEntry extends StatefulWidget {
   final Duration duration;
   final Offset slideOffset;
   final Curve curve;
+  final double initialScale;
 
   const FadeSlideEntry({
     super.key,
     required this.child,
     this.delay = Duration.zero,
-    this.duration = const Duration(milliseconds: 500),
-    this.slideOffset = const Offset(0, 0.08),
+    this.duration = const Duration(milliseconds: 480),
+    this.slideOffset = const Offset(0, 0.06),
     this.curve = Curves.easeOutCubic,
+    this.initialScale = 0.97,
   });
 
   factory FadeSlideEntry.staggered({
     Key? key,
     required int index,
     required Widget child,
-    int baseDelayMs = 0,
-    Duration duration = const Duration(milliseconds: 500),
-    Offset slideOffset = const Offset(0, 0.08),
+    int baseDelayMs = 45,
+    Duration duration = const Duration(milliseconds: 460),
+    Offset slideOffset = const Offset(0, 0.06),
     Curve curve = Curves.easeOutCubic,
   }) {
+    final cappedIndex = index.clamp(0, 6);
     return FadeSlideEntry(
       key: key,
-      delay: Duration(milliseconds: baseDelayMs * index),
+      delay: Duration(milliseconds: baseDelayMs * cappedIndex),
       duration: duration,
       slideOffset: slideOffset,
       curve: curve,
@@ -44,18 +47,24 @@ class _FadeSlideEntryState extends State<FadeSlideEntry>
   late final AnimationController _controller;
   late final Animation<double> _fadeAnimation;
   late final Animation<Offset> _slideAnimation;
+  late final Animation<double> _scaleAnimation;
 
   @override
   void initState() {
     super.initState();
+    final totalMs = widget.duration.inMilliseconds + widget.delay.inMilliseconds;
+    final startFraction = totalMs > 0
+        ? (widget.delay.inMilliseconds / totalMs).clamp(0.0, 0.85)
+        : 0.0;
+
     _controller = AnimationController(
       vsync: this,
-      duration: widget.duration,
+      duration: Duration(milliseconds: totalMs > 0 ? totalMs : 1),
     );
 
     final curvedAnimation = CurvedAnimation(
       parent: _controller,
-      curve: widget.curve,
+      curve: Interval(startFraction, 1.0, curve: widget.curve),
     );
 
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(curvedAnimation);
@@ -63,19 +72,12 @@ class _FadeSlideEntryState extends State<FadeSlideEntry>
       begin: widget.slideOffset,
       end: Offset.zero,
     ).animate(curvedAnimation);
+    _scaleAnimation = Tween<double>(
+      begin: widget.initialScale,
+      end: 1.0,
+    ).animate(curvedAnimation);
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      if (widget.delay == Duration.zero) {
-        _controller.forward();
-      } else {
-        Future.delayed(widget.delay, () {
-          if (mounted) {
-            _controller.forward();
-          }
-        });
-      }
-    });
+    _controller.forward();
   }
 
   @override
@@ -90,7 +92,10 @@ class _FadeSlideEntryState extends State<FadeSlideEntry>
       opacity: _fadeAnimation,
       child: SlideTransition(
         position: _slideAnimation,
-        child: widget.child,
+        child: ScaleTransition(
+          scale: _scaleAnimation,
+          child: widget.child,
+        ),
       ),
     );
   }

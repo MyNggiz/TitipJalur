@@ -9,10 +9,23 @@ import 'package:titip_jalur/controllers/errand_feed_notifier.dart';
 import 'package:titip_jalur/models/errand_model.dart';
 import 'package:titip_jalur/models/user_model.dart';
 import 'package:titip_jalur/repositories/errand_repository.dart';
+import 'package:titip_jalur/screens/dashboard_screen.dart';
 import 'package:titip_jalur/screens/errand_orders_page.dart';
+import 'package:titip_jalur/screens/login_screen.dart';
+import 'package:titip_jalur/screens/main_shell_screen.dart';
 import 'package:titip_jalur/services/auth_service.dart';
 import 'font_loader_helper.dart';
 import 'test_theme_helper.dart';
+
+Future<void> _precacheAppImages(WidgetTester tester, GlobalKey key) async {
+  await tester.runAsync(() async {
+    final context = key.currentContext!;
+    await precacheImage(const AssetImage('assets/images/logo_titipjalur.png'), context);
+    await precacheImage(const AssetImage('assets/images/hero_commuter.png'), context);
+    await precacheImage(const AssetImage('assets/images/empty_errand.png'), context);
+  });
+  await tester.pumpAndSettle();
+}
 
 Future<void> _captureScreenshot(
   WidgetTester tester,
@@ -186,6 +199,147 @@ void main() {
 
       await _captureScreenshot(tester, key, '07_ui_tugas_runner_fixed.png');
       AuthService.instance.resetForTest();
+    });
+
+    testWidgets('3. Redesign UI: LoginScreen dengan Logo Google Flow', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      AuthService.instance.resetForTest();
+      final key = GlobalKey();
+
+      tester.view.physicalSize = const Size(540, 1140);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          child: RepaintBoundary(
+            key: key,
+            child: MaterialApp(
+              debugShowCheckedModeBanner: false,
+              theme: getTitipJalurTheme(),
+              home: const LoginScreen(),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _precacheAppImages(tester, key);
+
+      await _captureScreenshot(tester, key, '08_ui_login_redesign.png');
+    });
+
+    testWidgets('4. Redesign UI: Homepage dengan Logo & Hero Illustration Google Flow', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      await AuthService.instance.setCurrentUser(
+        const UserModel(
+          id: 'usr_budi',
+          name: 'Naufal Fahrel',
+          email: 'naufal@kampus.ac.id',
+          role: 'Mahasiswa',
+        ),
+      );
+      final repo = ErrandRepositoryImpl();
+      final notifier = ErrandFeedNotifier(repo);
+      final key = GlobalKey();
+
+      tester.view.physicalSize = const Size(540, 1200);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            errandRepositoryProvider.overrideWithValue(repo),
+            errandFeedNotifierProvider.overrideWith((ref) => notifier),
+          ],
+          child: RepaintBoundary(
+            key: key,
+            child: MaterialApp(
+              debugShowCheckedModeBanner: false,
+              theme: getTitipJalurTheme(),
+              home: const MainShellScreen(initialIndex: 0),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _precacheAppImages(tester, key);
+
+      await _captureScreenshot(tester, key, '09_ui_homepage_redesign.png');
+      AuthService.instance.resetForTest();
+    });
+
+    testWidgets('5. Redesign UI: Feed Rute dengan Category Badges & Floating Nav', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      await AuthService.instance.setCurrentUser(
+        const UserModel(
+          id: 'usr_budi',
+          name: 'Naufal Fahrel',
+          email: 'naufal@kampus.ac.id',
+          role: 'Mahasiswa',
+        ),
+      );
+      final repo = ErrandRepositoryImpl();
+      final notifier = ErrandFeedNotifier(repo);
+      final key = GlobalKey();
+
+      tester.view.physicalSize = const Size(540, 1200);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            errandRepositoryProvider.overrideWithValue(repo),
+            errandFeedNotifierProvider.overrideWith((ref) => notifier),
+          ],
+          child: RepaintBoundary(
+            key: key,
+            child: MaterialApp(
+              debugShowCheckedModeBanner: false,
+              theme: getTitipJalurTheme(),
+              home: const MainShellScreen(initialIndex: 1),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _precacheAppImages(tester, key);
+
+      await _captureScreenshot(tester, key, '10_ui_dashboard_feed_redesign.png');
+      AuthService.instance.resetForTest();
+    });
+
+    testWidgets('6. Redesign UI: Empty State dengan Ilustrasi Google Flow', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final repo = ErrandRepositoryImpl(initialErrands: []);
+      final notifier = ErrandFeedNotifier(repo);
+      final key = GlobalKey();
+
+      tester.view.physicalSize = const Size(540, 1140);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            errandRepositoryProvider.overrideWithValue(repo),
+            errandFeedNotifierProvider.overrideWith((ref) => notifier),
+          ],
+          child: RepaintBoundary(
+            key: key,
+            child: MaterialApp(
+              debugShowCheckedModeBanner: false,
+              theme: getTitipJalurTheme(),
+              home: const DashboardScreen(),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _precacheAppImages(tester, key);
+
+      await _captureScreenshot(tester, key, '11_ui_empty_state_redesign.png');
     });
   });
 }

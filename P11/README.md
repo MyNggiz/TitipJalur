@@ -14,7 +14,7 @@
 | Minimal 10 issues di GitHub/JIRA (min. 5 bug found + fitur) | **Selesai** | [GitHub Issues #1–#10](https://github.com/MyNggiz/TitipJalur/issues?q=is%3Aissue) (`#1`–`#5` Bug Closed, `#6`–`#10` Fitur) |
 | Branch `v1.0` sebagai Release OK | **Selesai** | Branch `v1.0` di commit `8d8c81c` (`1.0.0+1`) |
 | Branch `v1.0_dev` fokus perbaikan bug tertentu | **Selesai** | Branch `v1.0_dev` (commit `8a3e4b9` Red → `1598c2f` Green) |
-| Menjalankan 200+ Unit Test (passed/failed) | **Selesai** | **209/209** unit & widget test lulus (`flutter test`) |
+| Menjalankan 200+ Unit Test (passed/failed) | **Selesai** | **213/213** unit & widget test lulus (`flutter test`) |
 | Efek Unit Test Failed + Screenshot | **Selesai** | [Run #45826310244](https://github.com/MyNggiz/TitipJalur/actions/runs/45826310244) & [Screenshot Red](screenshots/01_ci_cd_failed_ut_blocked_deploy.png) |
 | All Passed Hijau → Auto Build → Deploy → Live + Screenshot | **Selesai** | [Run #45827630262](https://github.com/MyNggiz/TitipJalur/actions/runs/45827630262) & [Screenshot Green](screenshots/02_ci_cd_passed_207_ut_auto_build.png) |
 | Branch `V1.1` & Live Release | **Selesai** | Branch `V1.1` (`version: 1.1.0+2`) & [GitHub Release V1.1](https://github.com/MyNggiz/TitipJalur/releases) |
@@ -126,3 +126,15 @@ Pipeline CI/CD (`.github/workflows/ci_cd.yml`) memiliki dua job berurutan:
 - **Tab Tugas Belanja / Antar (Bug #5 Fixed):** Hanya menampilkan tugas yang sudah diklaim oleh runner aktif (`Budi`), order `open` milik orang lain tidak lagi muncul.
 
 ![UI Tab Tugas Belanja Runner Bug #5 Fixed](screenshots/07_ui_tugas_runner_fixed.png)
+
+---
+
+## 6. Pembaruan UI/UX Modern & Aset Visual Google Flow
+
+- **Logo & Android Launcher Icon (`assets/images/logo_titipjalur.png`, `mipmap-*/ic_launcher.png`):** Ikon 3D squircle bertema rute-daun-paket dipasang pada `LoginScreen`, AppBar `HomepageScreen`, dan seluruh densitas ikon aplikasi Android.
+- **Animasi & Transisi (`FadeSlideEntry`, `AnimatedSize`, `AnimatedSwitcher`, `Hero`, `FadeForwardsPageTransitionsBuilder`):** Staggered entrance tanpa timer leak (`Interval` pada `AnimationController`), transisi `Hero` logo, animasi ekspansi langkah tutorial, indikator pill gradient pada `InteractiveBottomNav`, serta skeleton card pada `LoadingStateView`.
+- **Ilustrasi Hero Banner & Empty State (`assets/images/hero_commuter.png`, `assets/images/empty_errand.png`):** Hero Banner berpadu gradien emerald pada `HomepageScreen`, ilustrasi kotak paket 3D pada `EmptyStateView`, serta badge kategori berwarna pada `ErrandCard`.
+
+| LoginScreen Redesign | Homepage Hero Banner | Feed Rute & Floating Nav | Empty State 3D |
+| :---: | :---: | :---: | :---: |
+| ![Login Redesign](screenshots/08_ui_login_redesign.png) | ![Homepage Redesign](screenshots/09_ui_homepage_redesign.png) | ![Feed Redesign](screenshots/10_ui_dashboard_feed_redesign.png) | ![Empty State Redesign](screenshots/11_ui_empty_state_redesign.png) |

@@ -659,17 +659,31 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           ),
         ],
       ),
-      floatingActionButton: SizedBox(
-        height: 44,
+      floatingActionButton: Container(
+        height: 46,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF059669).withValues(alpha: 0.30),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
         child: FloatingActionButton.extended(
           tooltip: 'Buat pesanan titipan baru',
           onPressed: _openCreateErrandScreen,
           backgroundColor: const Color(0xFF059669),
           foregroundColor: Colors.white,
-          elevation: 3,
-          icon: const Icon(Icons.add_rounded, size: 18),
+          elevation: 0,
+          highlightElevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          icon: const Icon(Icons.add_rounded, size: 19),
           label: const Text(
-            '+ Titip Cepat',
+            'Titip Cepat',
             style: TextStyle(
               fontFamily: 'Roboto',
               fontSize: 13,

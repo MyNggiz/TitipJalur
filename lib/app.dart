@@ -14,6 +14,7 @@ class TitipJalurApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const primaryEmerald = Color(0xFF059669);
+    const secondaryTeal = Color(0xFF0D9488);
     const scaffoldBg = Color(0xFFF8FAFC);
 
     return MaterialApp(
@@ -23,25 +24,35 @@ class TitipJalurApp extends StatelessWidget {
       onGenerateRoute: AppRoutes.onGenerateRoute,
       theme: ThemeData(
         useMaterial3: true,
+        fontFamily: 'Roboto',
         colorScheme: ColorScheme.fromSeed(
           seedColor: primaryEmerald,
           primary: primaryEmerald,
+          secondary: secondaryTeal,
           surface: Colors.white,
           brightness: Brightness.light,
         ),
         scaffoldBackgroundColor: scaffoldBg,
+        pageTransitionsTheme: const PageTransitionsTheme(
+          builders: {
+            TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+            TargetPlatform.iOS: FadeForwardsPageTransitionsBuilder(),
+            TargetPlatform.linux: FadeUpwardsPageTransitionsBuilder(),
+          },
+        ),
         appBarTheme: const AppBarTheme(
           backgroundColor: Colors.white,
           foregroundColor: Color(0xFF0F172A),
           elevation: 0,
           scrolledUnderElevation: 1,
+          surfaceTintColor: Colors.transparent,
           centerTitle: false,
         ),
         cardTheme: CardThemeData(
           color: Colors.white,
           elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(18),
             side: const BorderSide(color: Color(0xFFE2E8F0)),
           ),
         ),

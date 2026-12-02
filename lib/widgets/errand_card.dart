@@ -17,19 +17,58 @@ class ErrandCard extends StatelessWidget {
     this.margin,
   });
 
+  (Color, Color, IconData) _categoryStyle(String category) {
+    final lower = category.toLowerCase();
+    if (lower.contains('kantin') || lower.contains('makan')) {
+      return (
+        const Color(0xFFEA580C),
+        const Color(0xFFFFF7ED),
+        Icons.fastfood_rounded,
+      );
+    }
+    if (lower.contains('atk') || lower.contains('dokumen') || lower.contains('print')) {
+      return (
+        const Color(0xFF2563EB),
+        const Color(0xFFEFF6FF),
+        Icons.print_rounded,
+      );
+    }
+    if (lower.contains('kafe') || lower.contains('minuman') || lower.contains('kopi')) {
+      return (
+        const Color(0xFF7C3AED),
+        const Color(0xFFF5F3FF),
+        Icons.local_cafe_rounded,
+      );
+    }
+    if (lower.contains('obat') || lower.contains('apotek')) {
+      return (
+        const Color(0xFFDC2626),
+        const Color(0xFFFEF2F2),
+        Icons.medical_services_rounded,
+      );
+    }
+    return (
+      const Color(0xFF059669),
+      const Color(0xFFECFDF5),
+      Icons.shopping_bag_rounded,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final (catColor, catBg, catIcon) = _categoryStyle(errand.category);
+
     final cardWidget = Container(
       margin: margin ?? const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: const Color(0xFFE2E8F0)),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0F172A).withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+            color: const Color(0xFF0F172A).withValues(alpha: 0.05),
+            blurRadius: 14,
+            offset: const Offset(0, 5),
           ),
         ],
       ),
@@ -37,7 +76,7 @@ class ErrandCard extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Column(
@@ -49,16 +88,23 @@ class ErrandCard extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF1F5F9),
-                        borderRadius: BorderRadius.circular(6),
+                        color: catBg,
+                        borderRadius: BorderRadius.circular(8),
                       ),
-                      child: Text(
-                        errand.category,
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF475569),
-                        ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(catIcon, size: 12, color: catColor),
+                          const SizedBox(width: 4),
+                          Text(
+                            errand.category,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: catColor,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     const SizedBox(width: 8),

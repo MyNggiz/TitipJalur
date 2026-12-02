@@ -40,21 +40,45 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
         backgroundColor: Colors.white,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
-        titleSpacing: 20,
+        titleSpacing: 16,
         title: FadeSlideEntry.staggered(
           index: 0,
           child: Row(
             children: [
-              CircleAvatar(
-                radius: 20,
-                backgroundColor: _lightEmeraldBg,
-                child: Text(
-                  userInitial,
-                  style: const TextStyle(
-                    fontFamily: 'Roboto',
-                    color: _primaryEmerald,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
+              Hero(
+                tag: 'titipjalur_logo',
+                child: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: _primaryEmerald.withValues(alpha: 0.18),
+                        blurRadius: 8,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.asset(
+                      'assets/images/logo_titipjalur.png',
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => CircleAvatar(
+                        radius: 20,
+                        backgroundColor: _lightEmeraldBg,
+                        child: Text(
+                          userInitial,
+                          style: const TextStyle(
+                            fontFamily: 'Roboto',
+                            color: _primaryEmerald,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -65,7 +89,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'Halo, $userName 👋',
+                      'Halo, $userName',
                       style: const TextStyle(
                         fontFamily: 'Roboto',
                         color: Color(0xFF111827),
@@ -180,67 +204,114 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
   Widget _buildHeroBanner() {
     return Container(
       width: double.infinity,
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [_darkEmerald, _primaryEmerald],
+          colors: [Color(0xFF064E3B), _darkEmerald, _primaryEmerald],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: _primaryEmerald.withValues(alpha: 0.22),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
+            color: _primaryEmerald.withValues(alpha: 0.28),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
           ),
         ],
       ),
-      padding: const EdgeInsets.all(18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Stack(
         children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.18),
-              borderRadius: BorderRadius.circular(20),
+          Positioned(
+            right: -8,
+            top: 0,
+            bottom: 0,
+            width: 220,
+            child: Opacity(
+              opacity: 0.92,
+              child: Image.asset(
+                'assets/images/hero_commuter.png',
+                fit: BoxFit.cover,
+                alignment: Alignment.centerRight,
+                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+              ),
             ),
-            child: const Row(
-              mainAxisSize: MainAxisSize.min,
+          ),
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    const Color(0xFF064E3B),
+                    const Color(0xFF064E3B).withValues(alpha: 0.94),
+                    const Color(0xFF065F46).withValues(alpha: 0.68),
+                    Colors.transparent,
+                  ],
+                  stops: const [0.0, 0.42, 0.68, 1.0],
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 18, 130, 18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.eco_rounded, color: Colors.white, size: 13),
-                SizedBox(width: 5),
-                Text(
-                  'Gerakan Kampus Ramah Lingkungan',
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.22),
+                    ),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.eco_rounded, color: Color(0xFFA7F3D0), size: 13),
+                      SizedBox(width: 5),
+                      Flexible(
+                        child: Text(
+                          'Gerakan Kampus Ramah Lingkungan',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: 'Roboto',
+                            color: Colors.white,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'Titip Jalur: Nol Emisi, Hemat Waktu',
                   style: TextStyle(
                     fontFamily: 'Roboto',
                     color: Colors.white,
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.3,
+                    height: 1.2,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Crowdsourcing cerdas yang menghubungkan mahasiswa yang butuh barang dengan komuter yang searah jalan pulang atau menuju kelas.',
+                  style: TextStyle(
+                    fontFamily: 'Roboto',
+                    color: Colors.white.withValues(alpha: 0.92),
+                    fontSize: 11.5,
+                    height: 1.4,
                   ),
                 ),
               ],
-            ),
-          ),
-          const SizedBox(height: 10),
-          const Text(
-            'Titip Jalur: Nol Emisi, Hemat Waktu',
-            style: TextStyle(
-              fontFamily: 'Roboto',
-              color: Colors.white,
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.2,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Crowdsourcing cerdas yang menghubungkan mahasiswa yang butuh barang dengan komuter yang searah jalan pulang atau menuju kelas.',
-            style: TextStyle(
-              fontFamily: 'Roboto',
-              color: Colors.white.withValues(alpha: 0.92),
-              fontSize: 12,
-              height: 1.4,
             ),
           ),
         ],
@@ -585,43 +656,47 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
                             ),
                           ],
                         ),
-                        if (isExpanded) ...[
-                          const SizedBox(height: 8),
-                          Padding(
-                            padding: const EdgeInsets.only(left: 36),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  step.description,
-                                  style: const TextStyle(
-                                    fontFamily: 'Roboto',
-                                    fontSize: 12,
-                                    color: Color(0xFF374151),
-                                    height: 1.4,
+                        AnimatedSize(
+                          duration: const Duration(milliseconds: 240),
+                          curve: Curves.easeOutCubic,
+                          alignment: Alignment.topCenter,
+                          child: isExpanded
+                              ? Padding(
+                                  padding: const EdgeInsets.only(left: 36, top: 8),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        step.description,
+                                        style: const TextStyle(
+                                          fontFamily: 'Roboto',
+                                          fontSize: 12,
+                                          color: Color(0xFF374151),
+                                          height: 1.4,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
+                                        decoration: BoxDecoration(
+                                          color: _primaryEmerald.withValues(alpha: 0.12),
+                                          borderRadius: BorderRadius.circular(6),
+                                        ),
+                                        child: Text(
+                                          '# ${step.tag}',
+                                          style: const TextStyle(
+                                            fontFamily: 'Roboto',
+                                            fontSize: 10.5,
+                                            fontWeight: FontWeight.w600,
+                                            color: _darkEmerald,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ),
-                                const SizedBox(height: 8),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
-                                  decoration: BoxDecoration(
-                                    color: _primaryEmerald.withValues(alpha: 0.12),
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                  child: Text(
-                                    '# ${step.tag}',
-                                    style: const TextStyle(
-                                      fontFamily: 'Roboto',
-                                      fontSize: 10.5,
-                                      fontWeight: FontWeight.w600,
-                                      color: _darkEmerald,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
+                                )
+                              : const SizedBox.shrink(),
+                        ),
                       ],
                     ),
                   ),
@@ -709,7 +784,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
             Expanded(
               child: _buildMetricCard(
                 title: 'Emisi Karbon',
-                value: '0 kg CO₂',
+                value: '0 kg CO2',
                 subtext: 'Hemat perjalanan',
                 icon: Icons.eco_outlined,
                 accentColor: _primaryEmerald,
@@ -729,16 +804,23 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
     required Color accentColor,
   }) {
     return Container(
-      padding: const EdgeInsets.all(11),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        gradient: LinearGradient(
+          colors: [
+            Colors.white,
+            accentColor.withValues(alpha: 0.04),
+          ],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: accentColor.withValues(alpha: 0.18)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
+            color: accentColor.withValues(alpha: 0.06),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
           ),
         ],
       ),

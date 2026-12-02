@@ -122,21 +122,28 @@ class _InteractiveBottomNavState extends State<InteractiveBottomNav> {
                   },
                   child: AnimatedScale(
                     scale: targetScale,
-                    duration: const Duration(milliseconds: 150),
-                    curve: Curves.easeInOut,
+                    duration: const Duration(milliseconds: 160),
+                    curve: Curves.easeOutBack,
                     child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 150),
-                      curve: Curves.easeInOut,
+                      duration: const Duration(milliseconds: 240),
+                      curve: Curves.easeOutCubic,
                       constraints: const BoxConstraints(minHeight: 48),
                       padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
                       decoration: BoxDecoration(
                         color: backgroundColor,
+                        gradient: isSelected
+                            ? const LinearGradient(
+                                colors: [Color(0xFF059669), Color(0xFF10B981)],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              )
+                            : null,
                         borderRadius: BorderRadius.circular(24),
                         boxShadow: isSelected
                             ? [
                                 BoxShadow(
-                                  color: _primaryEmerald.withValues(alpha: 0.3),
-                                  blurRadius: 12,
+                                  color: _primaryEmerald.withValues(alpha: 0.34),
+                                  blurRadius: 14,
                                   offset: const Offset(0, 4),
                                 ),
                               ]
@@ -149,10 +156,16 @@ class _InteractiveBottomNavState extends State<InteractiveBottomNav> {
                           Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(
-                                currentIcon,
-                                size: 20,
-                                color: foregroundColor,
+                              AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 200),
+                                transitionBuilder: (child, animation) =>
+                                    ScaleTransition(scale: animation, child: child),
+                                child: Icon(
+                                  currentIcon,
+                                  key: ValueKey('${item.label}_$isSelected'),
+                                  size: 20,
+                                  color: foregroundColor,
+                                ),
                               ),
                               const SizedBox(height: 4),
                               Text(
