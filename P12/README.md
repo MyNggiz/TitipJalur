@@ -3,14 +3,14 @@
 > **Aplikasi:** TitipJalur (`version: 1.1.0+2` di [`pubspec.yaml`](../pubspec.yaml))  
 > **Repositori:** [`https://github.com/MyNggiz/TitipJalur`](https://github.com/MyNggiz/TitipJalur)  
 > **Pola Arsitektur:** **Layer-First Modular Architecture + Repository Pattern (Riverpod)**  
-> **Total Kode Produksi (`lib/`):** **38 file Dart** | **Analisis Statis:** `0` issues (`flutter analyze lib`) | **Pengujian:** **227/227** lulus (`23` file test)
+> **Total Kode Produksi (`lib/`):** **38 file Dart** | **Analisis Statis:** `0` issues (`flutter analyze lib`) | **Pengujian:** **235/235** lulus (`23` file test)
 
 ---
 
 ## Ringkasan Pemenuhan Tugas P12
 
 Sesuai instruksi Pertemuan 12:
-1. **Struktur folder kode yang *make sense* dan mudah dipahami:** Seluruh kode di `lib/` diaudit ulang; file widget mati yang tidak terpakai (`lib/widgets/bento_icons.dart`) dihapus, uji regresi (`6.4`) di [`test/unit/p11_bugfix_regression_test.dart`](../test/unit/p11_bugfix_regression_test.dart) diperbarui ke ikon Material aktual pada [`ErrandCard`](../lib/widgets/errand_card.dart), dan amandemen ADR ditambahkan pada [`docs/architecture.md`](../docs/architecture.md#L400).
+1. **Struktur folder kode yang *make sense* dan mudah dipahami:** Seluruh kode di `lib/` diaudit ulang; file widget mati yang tidak terpakai (`lib/widgets/bento_icons.dart`) dihapus, uji regresi (`6.4`) di [`test/unit/p11_bugfix_regression_test.dart`](../test/unit/p11_bugfix_regression_test.dart) diperbarui ke ikon kategori Phosphor aktual pada [`ErrandCard`](../lib/widgets/errand_card.dart), dan amandemen ADR ditambahkan pada [`docs/architecture.md`](../docs/architecture.md#L400).
 2. **Penjelasan arsitektur dan alasan pemilihan struktur folder:** Dijelaskan lengkap di bagian [Alasan Pemilihan Arsitektur](#3-kenapa-memilih-arsitektur-folder-seperti-ini) beserta diagram ketergantungan searah, mekanisme *Dependency Injection*, *trade-off*, serta kapan struktur ini perlu dimigrasikan ke *Feature-First*.
 
 ---
@@ -105,7 +105,7 @@ Hasil verifikasi impor langsung di `lib/`:
 
 ### A. Mengapa **Layer-First + Repository Pattern** (bukan *Flat Folder*)?
 1. **Pemisahan Tanggung Jawab (*Separation of Concerns*):** Perubahan desain UI pada `screens/` atau `widgets/` (seperti redesign Clean Minimalist di P11) tidak pernah menyentuh aturan validasi bisnis (`errand_business_validator.dart`) maupun logika penyimpanan (`errand_local_storage_service.dart`).
-2. **Testabilitas Tinggi melalui Abstraksi & Dependency Injection:** Kontrak abstrak pada `repositories/` (`ErrandRepository`, `ProfileRepository`) dan `services/` (`IPodCameraService`, `IGeoLocationService`, `IAppNotificationService`) memungkinkan Riverpod *provider override* di `test/` sehingga seluruh **227 unit & widget test** dapat berjalan deterministik di CI tanpa emulator Android, GPS nyata, kamera fisik, maupun server backend aktif.
+2. **Testabilitas Tinggi melalui Abstraksi & Dependency Injection:** Kontrak abstrak pada `repositories/` (`ErrandRepository`, `ProfileRepository`) dan `services/` (`IPodCameraService`, `IGeoLocationService`, `IAppNotificationService`) memungkinkan Riverpod *provider override* di `test/` sehingga seluruh **235 unit & widget test** dapat berjalan deterministik di CI tanpa emulator Android, GPS nyata, kamera fisik, maupun server backend aktif.
 3. **Orkestrasi Tunggal yang Aman:** [`ErrandRepositoryImpl`](../lib/repositories/errand_repository.dart#L32) menyatukan validasi bisnis, panggilan API, persistensi lokal dengan *rollback* saat gagal tulis, dan notifikasi lokal di satu tempat — mencegah duplikasi logika lintas halaman.
 
 ### B. Mengapa **Layer-First** (bukan *Deep Feature-First* seperti Rancangan Awal P2)?
@@ -139,5 +139,5 @@ Sebagai bentuk evaluasi rekayasa yang jujur untuk presentasi P12:
 | **Kontrol Versi & Branching** | `v1.0` (baseline `8d8c81c`), `v1.0_dev` (bugfix & fitur), `V1.1` (live release) |
 | **Pelacakan Issue** | GitHub Issues `#1`–`#10` (`#1`–`#5` bug ditutup, `#6`–`#10` fitur/backlog) — detail di [`P11/README.md`](../P11/README.md) |
 | **CI/CD Gatekeeper** | [`.github/workflows/ci_cd.yml`](../.github/workflows/ci_cd.yml): `flutter analyze lib` + `flutter test` wajib hijau sebelum `flutter build apk --release` |
-| **Kualitas & Uji Otomatis** | `flutter analyze lib`: **0 issues** \| `flutter test`: **227/227 lulus** pada `23` file uji |
+| **Kualitas & Uji Otomatis** | `flutter analyze lib`: **0 issues** \| `flutter test`: **235/235 lulus** pada `23` file uji |
 | **Rilis APK Android** | APK release dibangun di GitHub Actions & terpublikasi di GitHub Release `V1.1` (salinan RC sebelumnya juga terdokumentasi di [`P10/README.md`](../P10/README.md)) |

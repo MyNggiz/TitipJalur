@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../models/user_model.dart';
 import '../repositories/profile_repository.dart';
 import '../services/profile_validator.dart';
@@ -170,7 +171,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.error_outline_rounded,
+                  const Icon(PhosphorIconsBold.warningCircle,
                       color: Color(0xFFDC2626), size: 20),
                   const SizedBox(width: 10),
                   Expanded(
@@ -200,7 +201,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.check_circle_outline_rounded,
+                  const Icon(PhosphorIconsBold.checkCircle,
                       color: Color(0xFF059669), size: 20),
                   const SizedBox(width: 10),
                   Expanded(
@@ -224,7 +225,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
             label: 'Nama Lengkap Mahasiswa *',
             hint: 'Contoh: Muhammad Naufal Fahrel',
             controller: _nameController,
-            prefixIcon: Icons.badge_outlined,
+            prefixIcon: PhosphorIconsRegular.user,
             enabled: !isSubmitting,
             errorText: _nameError,
             textInputAction: TextInputAction.next,
@@ -241,7 +242,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
             label: 'Nomor Induk Mahasiswa (NIM) *',
             hint: 'Contoh: 22051204001',
             controller: _nimController,
-            prefixIcon: Icons.numbers_rounded,
+            prefixIcon: PhosphorIconsRegular.identificationCard,
             keyboardType: TextInputType.number,
             enabled: !isSubmitting,
             errorText: _nimError,
@@ -259,7 +260,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
             label: 'Email Kampus *',
             hint: 'Contoh: mhs@kampus.ac.id',
             controller: _emailController,
-            prefixIcon: Icons.alternate_email_rounded,
+            prefixIcon: PhosphorIconsRegular.envelopeSimple,
             keyboardType: TextInputType.emailAddress,
             enabled: !isSubmitting,
             errorText: _emailError,
@@ -278,7 +279,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
             label: 'Nomor Telepon / WhatsApp *',
             hint: 'Contoh: 081234567890',
             controller: _phoneController,
-            prefixIcon: Icons.phone_android_rounded,
+            prefixIcon: PhosphorIconsRegular.phone,
             keyboardType: TextInputType.phone,
             enabled: !isSubmitting,
             errorText: _phoneError,
@@ -311,6 +312,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
                   selected: _selectedRole == 'Mahasiswa',
                   selectedColor: const Color(0xFF059669),
                   backgroundColor: const Color(0xFFF1F5F9),
+                  showCheckmark: false,
                   labelStyle: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -334,6 +336,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
                   selected: _selectedRole == 'Runner',
                   selectedColor: const Color(0xFF059669),
                   backgroundColor: const Color(0xFFF1F5F9),
+                  showCheckmark: false,
                   labelStyle: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -357,7 +360,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
           // Tombol Submit / Loading Status UI (Anti-Double Tap)
           PrimaryButton(
             label: 'Simpan Pembaruan Profil',
-            icon: Icons.save_rounded,
+            icon: PhosphorIconsBold.floppyDisk,
             isLoading: isSubmitting,
             onPressed: isSubmitting ? null : _handleSubmit,
           ),

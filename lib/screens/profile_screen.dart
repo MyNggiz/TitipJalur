@@ -1,6 +1,7 @@
 import '../models/user_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../routes/app_routes.dart';
 import '../services/auth_service.dart';
 import '../widgets/profile_form.dart';
@@ -87,7 +88,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close_rounded),
+                      icon: const Icon(PhosphorIconsBold.x),
                       onPressed: () => Navigator.pop(ctx),
                     ),
                   ],
@@ -192,7 +193,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         actions: [
           IconButton(
             tooltip: 'Edit Profil Mahasiswa',
-            icon: const Icon(Icons.edit_note_rounded, color: Color(0xFF059669)),
+            icon: const Icon(PhosphorIconsBold.pencilSimple, color: Color(0xFF059669)),
             onPressed: () => _openEditProfileDialog(context, user),
           ),
         ],
@@ -272,7 +273,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          Icons.verified_rounded,
+                          PhosphorIconsFill.sealCheck,
                           color: Color(0xFF059669),
                           size: 14,
                         ),
@@ -293,7 +294,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     width: double.infinity,
                     child: OutlinedButton.icon(
                       onPressed: () => _openEditProfileDialog(context, user),
-                      icon: const Icon(Icons.edit_outlined, size: 16),
+                      icon: const Icon(PhosphorIconsBold.pencilSimple, size: 16),
                       label: const Text('Perbarui Informasi Profil'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: const Color(0xFF059669),
@@ -323,7 +324,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   Row(
                     children: [
                       const Icon(
-                        Icons.switch_account_rounded,
+                        PhosphorIconsBold.arrowsLeftRight,
                         color: Color(0xFF059669),
                         size: 20,
                       ),
@@ -367,6 +368,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           selected: userRole != 'Runner',
                           selectedColor: const Color(0xFF059669),
                           backgroundColor: const Color(0xFFF1F5F9),
+                          showCheckmark: false,
                           labelStyle: TextStyle(
                             color: userRole != 'Runner' ? Colors.white : const Color(0xFF475569),
                             fontWeight: userRole != 'Runner' ? FontWeight.w700 : FontWeight.w500,
@@ -396,6 +398,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           selected: userRole == 'Runner',
                           selectedColor: const Color(0xFF059669),
                           backgroundColor: const Color(0xFFF1F5F9),
+                          showCheckmark: false,
                           labelStyle: TextStyle(
                             color: userRole == 'Runner' ? Colors.white : const Color(0xFF475569),
                             fontWeight: userRole == 'Runner' ? FontWeight.w700 : FontWeight.w500,
@@ -431,7 +434,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   context: context,
                   value: '14',
                   label: 'Titipan Selesai',
-                  icon: Icons.check_circle_outline_rounded,
+                  icon: PhosphorIconsBold.checkCircle,
                   color: const Color(0xFF059669),
                 ),
                 const SizedBox(width: 12),
@@ -439,7 +442,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   context: context,
                   value: 'Rp 82.000',
                   label: 'Tip Terkumpul',
-                  icon: Icons.account_balance_wallet_outlined,
+                  icon: PhosphorIconsBold.wallet,
                   color: const Color(0xFF0284C7),
                 ),
               ],
@@ -467,7 +470,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   const SizedBox(height: 16),
                   const Row(
                     children: [
-                      Icon(Icons.route_rounded, size: 20, color: Color(0xFF64748B)),
+                      Icon(PhosphorIconsBold.path, size: 20, color: Color(0xFF64748B)),
                       SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -478,7 +481,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
                             ),
                             Text(
-                              'Gedung C ↔ Kantin Barat / Lab Terpadu',
+                              'Gedung C - Kantin Barat / Lab Terpadu',
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
@@ -493,7 +496,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   const Divider(height: 24, thickness: 1, color: Color(0xFFF1F5F9)),
                   const Row(
                     children: [
-                      Icon(Icons.motorcycle_rounded, size: 20, color: Color(0xFF64748B)),
+                      Icon(PhosphorIconsBold.moped, size: 20, color: Color(0xFF64748B)),
                       SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -519,7 +522,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   const Divider(height: 24, thickness: 1, color: Color(0xFFF1F5F9)),
                   const Row(
                     children: [
-                      Icon(Icons.star_rounded, size: 20, color: Color(0xFFF59E0B)),
+                      Icon(PhosphorIconsFill.star, size: 20, color: Color(0xFFF59E0B)),
                       SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -550,7 +553,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             // Logout Button
             PrimaryButton(
               label: 'Keluar dari Akun',
-              icon: Icons.logout_rounded,
+              icon: PhosphorIconsBold.signOut,
               color: const Color(0xFFEF4444),
               onPressed: () => _handleLogout(context),
             ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 enum OrderStatus {
   open,
@@ -19,9 +20,9 @@ enum OrderStatus {
   Color get color {
     switch (this) {
       case OrderStatus.open:
-        return const Color(0xFF059669);
+        return const Color(0xFF047857);
       case OrderStatus.accepted:
-        return const Color(0xFFD97706);
+        return const Color(0xFFB45309);
       case OrderStatus.completed:
         return const Color(0xFF4B5563);
     }
@@ -340,6 +341,7 @@ class ErrandCategorySpec {
   final Color foregroundColor;
   final Color backgroundColor;
   final Color borderColor;
+  final List<Color> gradientColors;
   final List<String> keywords;
 
   const ErrandCategorySpec({
@@ -351,6 +353,7 @@ class ErrandCategorySpec {
     required this.foregroundColor,
     required this.backgroundColor,
     required this.borderColor,
+    required this.gradientColors,
     required this.keywords,
   });
 
@@ -359,10 +362,15 @@ class ErrandCategorySpec {
     label: 'Lainnya',
     quickTitle: 'Titip Lainnya',
     quickSubtitle: 'Kebutuhan Umum',
-    icon: Icons.shopping_bag_rounded,
-    foregroundColor: Color(0xFF475569),
+    icon: PhosphorIconsBold.shoppingBagOpen,
+    foregroundColor: Color(0xFF334155),
     backgroundColor: Color(0xFFF1F5F9),
     borderColor: Color(0xFFCBD5E1),
+    gradientColors: [
+      Color(0xFFFAFAFC),
+      Color(0xFFF1F5F9),
+      Color(0xFFE2E8F0),
+    ],
     keywords: ['lainnya', 'umum'],
   );
 
@@ -372,10 +380,15 @@ class ErrandCategorySpec {
       label: 'Kantin',
       quickTitle: 'Titip Makanan',
       quickSubtitle: 'Kantin & Warung',
-      icon: Icons.restaurant_rounded,
-      foregroundColor: Color(0xFFEA580C),
+      icon: PhosphorIconsBold.forkKnife,
+      foregroundColor: Color(0xFFC2410C),
       backgroundColor: Color(0xFFFFF7ED),
-      borderColor: Color(0xFFFED7AA),
+      borderColor: Color(0xFFFDBA74),
+      gradientColors: [
+        Color(0xFFFFFAF5),
+        Color(0xFFFFEDD5),
+        Color(0xFFFED7AA),
+      ],
       keywords: ['kantin', 'makan', 'ayam', 'nasi', 'warung', 'kuliner'],
     ),
     ErrandCategorySpec(
@@ -383,10 +396,15 @@ class ErrandCategorySpec {
       label: 'ATK',
       quickTitle: 'Titip ATK/Print',
       quickSubtitle: 'Fotokopi Kampus',
-      icon: Icons.description_rounded,
-      foregroundColor: Color(0xFF2563EB),
-      backgroundColor: Color(0xFFEFF6FF),
-      borderColor: Color(0xFFBFDBFE),
+      icon: PhosphorIconsBold.fileText,
+      foregroundColor: Color(0xFF3730A3),
+      backgroundColor: Color(0xFFEEF2FF),
+      borderColor: Color(0xFFA5B4FC),
+      gradientColors: [
+        Color(0xFFF6F7FF),
+        Color(0xFFE0E7FF),
+        Color(0xFFC7D2FE),
+      ],
       keywords: ['atk', 'dokumen', 'print', 'fotokopi', 'koperasi', 'laporan', 'jilid'],
     ),
     ErrandCategorySpec(
@@ -394,10 +412,15 @@ class ErrandCategorySpec {
       label: 'Kafe',
       quickTitle: 'Kopi/Minuman',
       quickSubtitle: 'Kedai & Kafe',
-      icon: Icons.local_cafe_rounded,
-      foregroundColor: Color(0xFF9A3412),
+      icon: PhosphorIconsBold.coffee,
+      foregroundColor: Color(0xFF92400E),
       backgroundColor: Color(0xFFFEF3C7),
-      borderColor: Color(0xFFFDE68A),
+      borderColor: Color(0xFFFCD34D),
+      gradientColors: [
+        Color(0xFFFFFBF2),
+        Color(0xFFFEF3C7),
+        Color(0xFFFDE68A),
+      ],
       keywords: ['kafe', 'minuman', 'kopi', 'macchiato', 'teh', 'boba'],
     ),
     ErrandCategorySpec(
@@ -405,10 +428,15 @@ class ErrandCategorySpec {
       label: 'Belanja',
       quickTitle: 'Belanja Mart',
       quickSubtitle: 'Minimarket & Harian',
-      icon: Icons.shopping_cart_rounded,
-      foregroundColor: Color(0xFF059669),
+      icon: PhosphorIconsBold.shoppingCart,
+      foregroundColor: Color(0xFF047857),
       backgroundColor: Color(0xFFECFDF5),
-      borderColor: Color(0xFFA7F3D0),
+      borderColor: Color(0xFF6EE7B7),
+      gradientColors: [
+        Color(0xFFF2FDF8),
+        Color(0xFFD1FAE5),
+        Color(0xFFA7F3D0),
+      ],
       keywords: ['belanja', 'mart', 'minimarket', 'toko', 'galon', 'snack'],
     ),
     ErrandCategorySpec(
@@ -416,10 +444,15 @@ class ErrandCategorySpec {
       label: 'Obat',
       quickTitle: 'Bantuan Obat',
       quickSubtitle: 'Apotek & Klinik',
-      icon: Icons.medical_services_rounded,
-      foregroundColor: Color(0xFFDC2626),
-      backgroundColor: Color(0xFFFEF2F2),
-      borderColor: Color(0xFFFECACA),
+      icon: PhosphorIconsBold.firstAidKit,
+      foregroundColor: Color(0xFFBE123C),
+      backgroundColor: Color(0xFFFFF1F2),
+      borderColor: Color(0xFFFDA4AF),
+      gradientColors: [
+        Color(0xFFFFF5F6),
+        Color(0xFFFFE4E6),
+        Color(0xFFFECDD3),
+      ],
       keywords: ['obat', 'apotek', 'klinik', 'kesehatan', 'vitamin'],
     ),
     ErrandCategorySpec(
@@ -427,10 +460,15 @@ class ErrandCategorySpec {
       label: 'Logistik',
       quickTitle: 'Ambil Paket',
       quickSubtitle: 'Pos & Asrama',
-      icon: Icons.inventory_2_rounded,
-      foregroundColor: Color(0xFF7C3AED),
+      icon: PhosphorIconsBold.package,
+      foregroundColor: Color(0xFF6D28D9),
       backgroundColor: Color(0xFFF5F3FF),
-      borderColor: Color(0xFFDDD6FE),
+      borderColor: Color(0xFFC4B5FD),
+      gradientColors: [
+        Color(0xFFFAF8FF),
+        Color(0xFFEDE9FE),
+        Color(0xFFDDD6FE),
+      ],
       keywords: ['logistik', 'paket', 'kurir', 'pos', 'satpam', 'kiriman'],
     ),
     ErrandCategorySpec(
@@ -438,10 +476,15 @@ class ErrandCategorySpec {
       label: 'Elektronik',
       quickTitle: 'Kabel/Gadget',
       quickSubtitle: 'Aksesori & Lab',
-      icon: Icons.devices_rounded,
-      foregroundColor: Color(0xFF0284C7),
+      icon: PhosphorIconsBold.laptop,
+      foregroundColor: Color(0xFF0369A1),
       backgroundColor: Color(0xFFF0F9FF),
-      borderColor: Color(0xFFBAE6FD),
+      borderColor: Color(0xFF7DD3FC),
+      gradientColors: [
+        Color(0xFFF4FAFF),
+        Color(0xFFE0F2FE),
+        Color(0xFFBAE6FD),
+      ],
       keywords: ['elektronik', 'kabel', 'charger', 'adapter', 'gadget', 'pointer'],
     ),
     ErrandCategorySpec(
@@ -449,10 +492,15 @@ class ErrandCategorySpec {
       label: 'Laundry',
       quickTitle: 'Ambil Laundry',
       quickSubtitle: 'Kos & Asrama',
-      icon: Icons.local_laundry_service_rounded,
-      foregroundColor: Color(0xFF0D9488),
+      icon: PhosphorIconsBold.washingMachine,
+      foregroundColor: Color(0xFF0F766E),
       backgroundColor: Color(0xFFF0FDFA),
-      borderColor: Color(0xFF99F6E4),
+      borderColor: Color(0xFF5EEAD4),
+      gradientColors: [
+        Color(0xFFF3FEFC),
+        Color(0xFFCCFBF1),
+        Color(0xFF99F6E4),
+      ],
       keywords: ['laundry', 'cucian', 'setrika'],
     ),
   ];

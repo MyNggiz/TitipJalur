@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../widgets/interactive_bottom_nav.dart';
 import 'account_settings_screen.dart';
 import 'dashboard_screen.dart';
@@ -37,32 +38,35 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
   Widget build(BuildContext context) {
     final screens = [
       HomepageScreen(
+        isActive: _currentIndex == 0,
         onExploreFeed: () => _onNavigateTab(1),
       ),
       const DashboardScreen(isEmbedded: true),
-      const ErrandOrdersPage(),
+      ErrandOrdersPage(
+        onExploreFeed: () => _onNavigateTab(1),
+      ),
       const AccountSettingsScreen(),
     ];
 
-    final navItems = const [
+    const navItems = [
       NavItem(
-        icon: Icons.home_outlined,
-        activeIcon: Icons.home_rounded,
+        icon: PhosphorIconsRegular.house,
+        activeIcon: PhosphorIconsFill.house,
         label: 'Home',
       ),
       NavItem(
-        icon: Icons.radar_outlined,
-        activeIcon: Icons.radar_rounded,
+        icon: PhosphorIconsRegular.compass,
+        activeIcon: PhosphorIconsFill.compass,
         label: 'Feed Rute',
       ),
       NavItem(
-        icon: Icons.receipt_long_outlined,
-        activeIcon: Icons.receipt_long_rounded,
+        icon: PhosphorIconsRegular.receipt,
+        activeIcon: PhosphorIconsFill.receipt,
         label: 'Titipan',
       ),
       NavItem(
-        icon: Icons.person_outline_rounded,
-        activeIcon: Icons.person_rounded,
+        icon: PhosphorIconsRegular.userCircle,
+        activeIcon: PhosphorIconsFill.userCircle,
         label: 'Akun',
       ),
     ];

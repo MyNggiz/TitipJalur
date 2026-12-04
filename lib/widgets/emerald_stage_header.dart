@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'bento_motion.dart';
 
 /// Shared monochrome emerald tonal depth backdrop matching the clean
@@ -333,7 +334,7 @@ class _ActivitySparklineChartState extends State<ActivitySparklineChart> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   const Icon(
-                                    Icons.north_east_rounded,
+                                    PhosphorIconsBold.arrowUpRight,
                                     size: 10,
                                     color: Color(0xFF09090B),
                                   ),

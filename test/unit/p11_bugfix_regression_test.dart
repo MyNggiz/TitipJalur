@@ -1,23 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:titip_jalur/app.dart';
 import 'package:titip_jalur/models/errand_model.dart';
 import 'package:titip_jalur/models/user_model.dart';
 import 'package:titip_jalur/repositories/errand_repository.dart';
 import 'package:titip_jalur/routes/app_routes.dart';
+import 'package:titip_jalur/screens/account_settings_screen.dart';
 import 'package:titip_jalur/screens/create_errand_screen.dart';
 import 'package:titip_jalur/screens/dashboard_screen.dart';
 import 'package:titip_jalur/screens/errand_orders_page.dart';
 import 'package:titip_jalur/screens/homepage_screen.dart';
 import 'package:titip_jalur/screens/login_screen.dart';
+import 'package:titip_jalur/screens/main_shell_screen.dart';
 import 'package:titip_jalur/services/auth_service.dart';
 import 'package:titip_jalur/services/errand_local_storage_service.dart';
 import 'package:titip_jalur/controllers/errand_feed_notifier.dart';
 import 'package:titip_jalur/widgets/app_text_field.dart';
 import 'package:titip_jalur/widgets/bento_motion.dart';
+import 'package:titip_jalur/widgets/emerald_stage_header.dart';
 import 'package:titip_jalur/widgets/errand_card.dart';
+import '../font_loader_helper.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -1062,20 +1067,29 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.restaurant_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.description_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.local_cafe_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.shopping_cart_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.medical_services_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.inventory_2_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.devices_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.local_laundry_service_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.shopping_bag_rounded), findsOneWidget);
+      expect(find.byIcon(PhosphorIconsBold.forkKnife), findsOneWidget);
+      expect(find.byIcon(PhosphorIconsBold.fileText), findsOneWidget);
+      expect(find.byIcon(PhosphorIconsBold.coffee), findsOneWidget);
+      expect(find.byIcon(PhosphorIconsBold.shoppingCart), findsOneWidget);
+      expect(find.byIcon(PhosphorIconsBold.firstAidKit), findsOneWidget);
+      expect(find.byIcon(PhosphorIconsBold.package), findsOneWidget);
+      expect(find.byIcon(PhosphorIconsBold.laptop), findsOneWidget);
+      expect(find.byIcon(PhosphorIconsBold.washingMachine), findsOneWidget);
+      expect(find.byIcon(PhosphorIconsBold.shoppingBagOpen), findsOneWidget);
+
+      final allSpecs = [...ErrandCategorySpec.presets, ErrandCategorySpec.otherSpec];
+      final distinctIcons = allSpecs.map((spec) => spec.icon).toSet();
+      expect(distinctIcons.length, equals(9));
 
       final distinctColors = ErrandCategorySpec.presets
           .map((spec) => spec.foregroundColor)
           .toSet();
       expect(distinctColors.length, equals(ErrandCategorySpec.presets.length));
+
+      final distinctGradients = ErrandCategorySpec.presets
+          .map((spec) => spec.gradientColors.last.toARGB32())
+          .toSet();
+      expect(distinctGradients.length, equals(ErrandCategorySpec.presets.length));
     });
 
     testWidgets('6.5 KineticTextReveal renders animating words during motion and full Text when settled', (tester) async {
@@ -1273,6 +1287,422 @@ void main() {
       await tester.tap(find.text('Tip Komuter'));
       await tester.pumpAndSettle();
       expect(find.text('Rp 32.000'), findsOneWidget);
+    });
+
+    testWidgets(
+        '6.11 HomepageScreen Mau Titip Apa Hari Ini uses compact carousel that rotates every 1.5 seconds',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      tester.view.physicalSize = const Size(360, 760);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final repo = ErrandRepositoryImpl(initialErrands: []);
+      final notifier = ErrandFeedNotifier(repo);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            errandRepositoryProvider.overrideWithValue(repo),
+            errandFeedNotifierProvider.overrideWith((ref) => notifier),
+          ],
+          child: const MaterialApp(
+            onGenerateRoute: AppRoutes.onGenerateRoute,
+            home: HomepageScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Replaces bulky 2x4 GridView with compact horizontal carousel
+      expect(find.byType(GridView), findsNothing);
+      expect(find.text('Kantin • 1/8'), findsOneWidget);
+
+      // Advances automatically at 1.5s interval (first tick fires at t = 1500ms)
+      await tester.pump(const Duration(milliseconds: 1000));
+      expect(find.text('ATK • 2/8'), findsOneWidget);
+
+      await tester.pump(const Duration(milliseconds: 1500));
+      expect(find.text('Kafe • 3/8'), findsOneWidget);
+
+      // Wraps cleanly around all 8 categories back to 1/8
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 1500));
+      }
+      expect(find.text('Kantin • 1/8'), findsOneWidget);
+    });
+
+    testWidgets(
+        '6.12 DashboardScreen uses standardized EmeraldStageHeader and ErrandCard renders category-colored gradient boxes',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final errands = [
+        const ErrandModel(
+          id: 'grad_1',
+          item: 'Ayam Bakar Madu',
+          pickup: 'Kantin Utama',
+          dropoff: 'Gedung A',
+          tip: 5000,
+          requester: 'Farhan',
+          distanceKm: 0.4,
+          category: 'Makanan',
+        ),
+        const ErrandModel(
+          id: 'grad_2',
+          item: 'Cetak Skripsi',
+          pickup: 'Koperasi ATK',
+          dropoff: 'Gedung B',
+          tip: 7000,
+          requester: 'Nadia',
+          distanceKm: 0.6,
+          category: 'Dokumen',
+        ),
+      ];
+      final repo = ErrandRepositoryImpl(initialErrands: errands);
+      final notifier = ErrandFeedNotifier(repo);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            errandRepositoryProvider.overrideWithValue(repo),
+            errandFeedNotifierProvider.overrideWith((ref) => notifier),
+          ],
+          child: const MaterialApp(home: DashboardScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(EmeraldStageHeader), findsOneWidget);
+      expect(find.text('Feed Rute Komuter'), findsOneWidget);
+
+      final cards = tester.widgetList<ErrandCard>(find.byType(ErrandCard)).toList();
+      expect(cards, hasLength(2));
+
+      final containers = tester
+          .widgetList<Container>(
+            find.descendant(
+              of: find.byType(ErrandCard),
+              matching: find.byType(Container),
+            ),
+          )
+          .where((c) =>
+              c.decoration is BoxDecoration &&
+              (c.decoration as BoxDecoration).gradient is LinearGradient)
+          .toList();
+
+      expect(containers, hasLength(2));
+      final g1 = (containers[0].decoration as BoxDecoration).gradient as LinearGradient;
+      final g2 = (containers[1].decoration as BoxDecoration).gradient as LinearGradient;
+      expect(g1.colors, equals(ErrandCategorySpec.resolve('Makanan').gradientColors));
+      expect(g2.colors, equals(ErrandCategorySpec.resolve('Dokumen').gradientColors));
+      expect(g1.colors, isNot(equals(g2.colors)));
+    });
+
+    testWidgets(
+        '6.13 ErrandOrdersPage uses standardized EmeraldStageHeader with frosted tab switcher and renders cleanly at narrow 360px width',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      tester.view.physicalSize = const Size(360, 760);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await AuthService.instance.setCurrentUser(
+        const UserModel(
+          id: 'usr_naufal',
+          name: 'Naufal',
+          email: 'naufal@kampus.ac.id',
+          role: 'Mahasiswa',
+        ),
+      );
+      final errands = [
+        const ErrandModel(
+          id: 'ord_1',
+          item: 'Es Kopi Susu',
+          pickup: 'Kafe Kampus',
+          dropoff: 'Perpus',
+          tip: 4000,
+          requester: 'Naufal',
+          requesterId: 'usr_naufal',
+          category: 'Kafe',
+          status: OrderStatus.open,
+        ),
+        const ErrandModel(
+          id: 'ord_2',
+          item: 'Obat Flu',
+          pickup: 'Apotek',
+          dropoff: 'Asrama',
+          tip: 6000,
+          requester: 'Siti',
+          requesterId: 'usr_siti',
+          runnerId: 'usr_naufal',
+          runnerName: 'Naufal',
+          category: 'Obat',
+          status: OrderStatus.accepted,
+        ),
+      ];
+      final repo = ErrandRepositoryImpl(initialErrands: errands);
+      final notifier = ErrandFeedNotifier(repo);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            errandRepositoryProvider.overrideWithValue(repo),
+            errandFeedNotifierProvider.overrideWith((ref) => notifier),
+          ],
+          child: const MaterialApp(home: ErrandOrdersPage()),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AppBar), findsNothing);
+      expect(find.byType(EmeraldStageHeader), findsOneWidget);
+      expect(find.text('Manajemen Pesanan'), findsOneWidget);
+      expect(find.text('Es Kopi Susu'), findsOneWidget);
+
+      await tester.tap(find.text('Tugas Belanja / Antar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Obat Flu'), findsOneWidget);
+      expect(find.text('Selesaikan Tugas'), findsOneWidget);
+      AuthService.instance.resetForTest();
+    });
+
+    testWidgets('6.14 MainShellScreen standardizes EmeraldStageHeader across all 4 tabs with Phosphor nav symbols',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final repo = ErrandRepositoryImpl(initialErrands: []);
+      final notifier = ErrandFeedNotifier(repo);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            errandRepositoryProvider.overrideWithValue(repo),
+            errandFeedNotifierProvider.overrideWith((ref) => notifier),
+          ],
+          child: const MaterialApp(home: MainShellScreen(initialIndex: 0)),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // All 4 tabs inside IndexedStack share the standardized EmeraldStageHeader
+      expect(find.byType(EmeraldStageHeader, skipOffstage: false), findsNWidgets(4));
+      expect(find.byIcon(PhosphorIconsFill.house), findsOneWidget);
+      expect(find.byIcon(PhosphorIconsRegular.compass), findsOneWidget);
+      expect(find.byIcon(PhosphorIconsRegular.receipt), findsOneWidget);
+      expect(find.byIcon(PhosphorIconsRegular.userCircle), findsOneWidget);
+
+      // Switching tabs shows an active EmeraldStageHeader on every tab
+      await tester.tap(find.text('Feed Rute'));
+      await tester.pumpAndSettle();
+      expect(find.byType(EmeraldStageHeader), findsOneWidget);
+      expect(find.byIcon(PhosphorIconsFill.compass), findsOneWidget);
+
+      await tester.tap(find.text('Titipan'));
+      await tester.pumpAndSettle();
+      expect(find.byType(EmeraldStageHeader), findsOneWidget);
+      expect(find.byIcon(PhosphorIconsFill.receipt), findsOneWidget);
+
+      await tester.tap(find.text('Akun'));
+      await tester.pumpAndSettle();
+      expect(find.byType(EmeraldStageHeader), findsOneWidget);
+      expect(find.byIcon(PhosphorIconsFill.userCircle), findsOneWidget);
+    });
+
+    testWidgets(
+        '6.15 Homepage carousel pauses auto-advance for 3s after manual drag/dot tap and resumes cleanly',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      tester.view.physicalSize = const Size(360, 760);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final repo = ErrandRepositoryImpl(initialErrands: []);
+      final notifier = ErrandFeedNotifier(repo);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            errandRepositoryProvider.overrideWithValue(repo),
+            errandFeedNotifierProvider.overrideWith((ref) => notifier),
+          ],
+          child: const MaterialApp(
+            onGenerateRoute: AppRoutes.onGenerateRoute,
+            home: HomepageScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Scroll down so the horizontal category carousel is visible onscreen before dragging
+      final carouselScroller = find.descendant(
+        of: find.byType(HomepageScreen),
+        matching: find.byWidgetPredicate(
+          (w) => w is SingleChildScrollView && w.scrollDirection == Axis.horizontal,
+        ),
+      );
+      expect(carouselScroller, findsOneWidget);
+      await tester.ensureVisible(carouselScroller);
+      await tester.pumpAndSettle();
+
+      final indicatorBeforeDrag = tester
+          .widgetList<Text>(find.textContaining('/8'))
+          .first
+          .data!;
+
+      await tester.drag(carouselScroller, const Offset(-260, 0));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+
+      // Verify index synced forward and stays paused across a 1.5s interval
+      final indicatorAfterDrag = tester
+          .widgetList<Text>(find.textContaining('/8'))
+          .first
+          .data!;
+      expect(indicatorAfterDrag, isNot(indicatorBeforeDrag));
+
+      await tester.pump(const Duration(milliseconds: 1500));
+      expect(find.text(indicatorAfterDrag), findsOneWidget);
+
+      // After 3s cooldown finishes and next 1.5s tick fires, auto-advance resumes
+      await tester.pump(const Duration(milliseconds: 3000));
+      expect(find.text(indicatorAfterDrag), findsNothing);
+    });
+
+    testWidgets(
+        '6.16 MainShellScreen pauses Homepage carousel timer when user switches away from Home tab',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final repo = ErrandRepositoryImpl(initialErrands: []);
+      final notifier = ErrandFeedNotifier(repo);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            errandRepositoryProvider.overrideWithValue(repo),
+            errandFeedNotifierProvider.overrideWith((ref) => notifier),
+          ],
+          child: const MaterialApp(home: MainShellScreen(initialIndex: 0)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Kantin • 1/8'), findsOneWidget);
+
+      // Switch to Feed Rute tab -> Homepage carousel must stay paused offstage
+      await tester.tap(find.text('Feed Rute'));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 3000));
+
+      // Switch back to Home -> carousel stayed at 1/8 while offstage, then advances after 1.5s
+      await tester.tap(find.text('Home'));
+      await tester.pumpAndSettle();
+      expect(find.text('Kantin • 1/8'), findsOneWidget);
+
+      await tester.pump(const Duration(milliseconds: 1500));
+      expect(find.text('ATK • 2/8'), findsOneWidget);
+    });
+
+    testWidgets(
+        '6.17 DashboardScreen does not truncate Radius Pengantaran at 360px, shows back button when pushed standalone, and ErrandOrdersPage switches tabs cleanly',
+        (tester) async {
+      await loadRealFonts();
+      SharedPreferences.setMockInitialValues({});
+      tester.view.physicalSize = const Size(360, 760);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final repo = ErrandRepositoryImpl(initialErrands: []);
+      final notifier = ErrandFeedNotifier(repo);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            errandRepositoryProvider.overrideWithValue(repo),
+            errandFeedNotifierProvider.overrideWith((ref) => notifier),
+          ],
+          child: const MaterialApp(
+            onGenerateRoute: AppRoutes.onGenerateRoute,
+            home: MainShellScreen(initialIndex: 2),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Switch to Runner Tasks tab on Titipan -> empty state has "Cari Titipan Terdekat"
+      await tester.tap(find.text('Tugas Belanja / Antar'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cari Titipan Terdekat'));
+      await tester.pumpAndSettle();
+
+      // Should switch directly to Feed Rute tab inside MainShellScreen (no duplicate route)
+      expect(find.text('Feed Rute Komuter'), findsOneWidget);
+
+      // Verify "Radius Pengantaran:" is rendered in full without ellipsis clipping at 360px
+      final radiusFinder = find.text('Radius Pengantaran:');
+      expect(radiusFinder, findsOneWidget);
+      final radiusText = tester.widget<Text>(radiusFinder);
+      final tp = TextPainter(
+        text: TextSpan(text: radiusText.data, style: radiusText.style),
+        maxLines: 1,
+        textDirection: TextDirection.ltr,
+      )..layout(maxWidth: tester.getSize(radiusFinder).width);
+      expect(tp.didExceedMaxLines, isFalse);
+
+      // Standalone DashboardScreen pushed on Navigator shows a working back button
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            errandRepositoryProvider.overrideWithValue(repo),
+            errandFeedNotifierProvider.overrideWith((ref) => notifier),
+          ],
+          child: MaterialApp(
+            home: Builder(
+              builder: (ctx) => Scaffold(
+                body: Center(
+                  child: ElevatedButton(
+                    onPressed: () => Navigator.of(ctx).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const DashboardScreen(),
+                      ),
+                    ),
+                    child: const Text('Buka Feed'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Buka Feed'));
+      await tester.pumpAndSettle();
+
+      expect(find.byTooltip('Kembali'), findsOneWidget);
+      await tester.tap(find.byTooltip('Kembali'));
+      await tester.pumpAndSettle();
+      expect(find.text('Buka Feed'), findsOneWidget);
+    });
+
+    testWidgets('6.18 AccountSettingsScreen renders cleanly on 360px viewport without overflow',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      tester.view.physicalSize = const Size(360, 760);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        const ProviderScope(
+          child: MaterialApp(home: AccountSettingsScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Dompet Komuter Kampus'), findsOneWidget);
+      expect(find.text('TITIPJALUR PASS'), findsOneWidget);
+      expect(find.text('Aktivitas Dompet Terbaru'), findsOneWidget);
     });
   });
 

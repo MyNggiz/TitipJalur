@@ -71,6 +71,7 @@ void main() {
           tip: 5000,
           requester: 'Budi',
           requesterId: 'usr_budi',
+          category: 'Kafe',
           status: OrderStatus.open,
         ),
         const ErrandModel(
@@ -151,6 +152,7 @@ void main() {
           requesterId: 'usr_siti',
           runnerId: 'usr_budi',
           runnerName: 'Budi',
+          category: 'ATK',
           status: OrderStatus.accepted,
         ),
         const ErrandModel(

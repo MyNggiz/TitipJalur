@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -73,6 +74,52 @@ Future<void> loadRealFonts() async {
         await iconLoader.load();
         break;
       }
+    }
+  }
+
+  // Load Phosphor package fonts so vector symbols render cleanly in headless screenshot tests
+  await _loadPackageFontsFromManifest();
+}
+
+Future<void> _loadPackageFontsFromManifest() async {
+  try {
+    final manifestJson = await rootBundle.loadString('FontManifest.json');
+    final decoded = jsonDecode(manifestJson) as List<dynamic>;
+    for (final entry in decoded) {
+      if (entry is! Map<String, dynamic>) continue;
+      final family = entry['family'] as String?;
+      final fonts = entry['fonts'] as List<dynamic>?;
+      if (family == null ||
+          fonts == null ||
+          !family.startsWith('packages/phosphoricons_flutter/')) {
+        continue;
+      }
+      final loader = FontLoader(family);
+      for (final font in fonts) {
+        if (font is Map<String, dynamic> && font['asset'] is String) {
+          final assetPath = font['asset'] as String;
+          loader.addFont(rootBundle.load(assetPath));
+        }
+      }
+      await loader.load();
+    }
+  } catch (_) {
+    const fallbackFonts = <String, String>{
+      'packages/phosphoricons_flutter/PhosphorRegular':
+          'packages/phosphoricons_flutter/fonts/Phosphor.ttf',
+      'packages/phosphoricons_flutter/PhosphorBold':
+          'packages/phosphoricons_flutter/fonts/Phosphor-Bold.ttf',
+      'packages/phosphoricons_flutter/PhosphorFill':
+          'packages/phosphoricons_flutter/fonts/Phosphor-Fill.ttf',
+      'packages/phosphoricons_flutter/PhosphorDuotone':
+          'packages/phosphoricons_flutter/fonts/Phosphor-Duotone.ttf',
+    };
+    for (final entry in fallbackFonts.entries) {
+      try {
+        final loader = FontLoader(entry.key)
+          ..addFont(rootBundle.load(entry.value));
+        await loader.load();
+      } catch (_) {}
     }
   }
 }

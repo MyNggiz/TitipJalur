@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../models/errand_model.dart';
 import 'bento_motion.dart';
 
@@ -21,39 +22,54 @@ class ErrandCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final categorySpec = ErrandCategorySpec.resolve(errand.category);
+    const matteBlack = Color(0xFF09090B);
+    const inkSecondary = Color(0xFF374151);
+
     final cardWidget = BentoPressScale(
       pressedScale: 0.985,
       hoverScale: 1.0,
       onTap: onTap,
       child: Container(
         margin: margin ?? const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: const Color(0xFFECEEF2), width: 1),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: categorySpec.gradientColors,
+            stops: const [0.0, 0.55, 1.0],
+          ),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: categorySpec.borderColor.withValues(alpha: 0.85),
+            width: 1.1,
+          ),
         ),
         child: Material(
           color: Colors.transparent,
           child: InkWell(
             onTap: onTap,
-            borderRadius: BorderRadius.circular(18),
-            splashColor: const Color(0xFF059669).withValues(alpha: 0.06),
-            highlightColor: const Color(0xFFF6F7F9),
+            borderRadius: BorderRadius.circular(20),
+            splashColor: categorySpec.foregroundColor.withValues(alpha: 0.08),
+            highlightColor: Colors.white.withValues(alpha: 0.25),
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(15),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Header row: Clean tonal category + requester, soft status pill
+                  // Header row: Clean frosted neutral category label + requester + status pill
                   Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
-                          color: categorySpec.backgroundColor,
-                          borderRadius: BorderRadius.circular(8),
+                          color: Colors.white.withValues(alpha: 0.88),
+                          borderRadius: BorderRadius.circular(10),
                           border: Border.all(
-                            color: categorySpec.borderColor,
+                            color: Colors.white.withValues(alpha: 0.95),
                             width: 1,
                           ),
                         ),
@@ -63,15 +79,16 @@ class ErrandCard extends StatelessWidget {
                             Icon(
                               categorySpec.icon,
                               size: 13,
-                              color: categorySpec.foregroundColor,
+                              color: matteBlack,
                             ),
                             const SizedBox(width: 5),
                             Text(
                               errand.category,
-                              style: TextStyle(
+                              style: const TextStyle(
+                                fontFamily: 'Roboto',
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
-                                color: categorySpec.foregroundColor,
+                                color: matteBlack,
                               ),
                             ),
                           ],
@@ -82,8 +99,9 @@ class ErrandCard extends StatelessWidget {
                         child: Text(
                           'Oleh ${errand.requester}',
                           style: const TextStyle(
+                            fontFamily: 'Roboto',
                             fontSize: 12,
-                            color: Color(0xFF6B7280),
+                            color: inkSecondary,
                             fontWeight: FontWeight.w500,
                           ),
                           maxLines: 1,
@@ -91,10 +109,17 @@ class ErrandCard extends StatelessWidget {
                         ),
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
-                          color: errand.status.backgroundColor,
+                          color: Colors.white.withValues(alpha: 0.90),
                           borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: errand.status.color.withValues(alpha: 0.28),
+                            width: 1,
+                          ),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -111,6 +136,7 @@ class ErrandCard extends StatelessWidget {
                             Text(
                               errand.status.label,
                               style: TextStyle(
+                                fontFamily: 'Roboto',
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
                                 color: errand.status.color,
@@ -121,24 +147,25 @@ class ErrandCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 11),
 
                   // Title
                   Text(
                     errand.item,
                     style: const TextStyle(
+                      fontFamily: 'Roboto',
                       fontSize: 15.5,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF111827),
-                      letterSpacing: -0.2,
-                      height: 1.3,
+                      fontWeight: FontWeight.w800,
+                      color: matteBlack,
+                      letterSpacing: -0.25,
+                      height: 1.28,
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 11),
 
-                  // Direct uncluttered route indicator (no nested box)
+                  // Clean route indicator
                   Padding(
                     padding: const EdgeInsets.only(left: 2),
                     child: Column(
@@ -149,9 +176,10 @@ class ErrandCard extends StatelessWidget {
                               width: 7.5,
                               height: 7.5,
                               decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.9),
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                  color: const Color(0xFF9CA3AF),
+                                  color: categorySpec.foregroundColor,
                                   width: 1.8,
                                 ),
                               ),
@@ -163,7 +191,7 @@ class ErrandCard extends StatelessWidget {
                                 style: const TextStyle(
                                   fontFamily: 'Roboto',
                                   fontSize: 12.5,
-                                  color: Color(0xFF4B5563),
+                                  color: inkSecondary,
                                   fontWeight: FontWeight.w500,
                                 ),
                                 maxLines: 1,
@@ -172,14 +200,15 @@ class ErrandCard extends StatelessWidget {
                             ),
                           ],
                         ),
-                        const Padding(
-                          padding: EdgeInsets.only(left: 3.2),
+                        Padding(
+                          padding: const EdgeInsets.only(left: 3.2),
                           child: Align(
                             alignment: Alignment.centerLeft,
                             child: SizedBox(
                               height: 10,
                               child: VerticalDivider(
-                                color: Color(0xFFE5E7EB),
+                                color: categorySpec.foregroundColor
+                                    .withValues(alpha: 0.35),
                                 thickness: 1.5,
                                 width: 1.5,
                               ),
@@ -191,8 +220,8 @@ class ErrandCard extends StatelessWidget {
                             Container(
                               width: 7.5,
                               height: 7.5,
-                              decoration: const BoxDecoration(
-                                color: Color(0xFF059669),
+                              decoration: BoxDecoration(
+                                color: categorySpec.foregroundColor,
                                 shape: BoxShape.circle,
                               ),
                             ),
@@ -203,8 +232,8 @@ class ErrandCard extends StatelessWidget {
                                 style: const TextStyle(
                                   fontFamily: 'Roboto',
                                   fontSize: 12.5,
-                                  color: Color(0xFF111827),
-                                  fontWeight: FontWeight.w600,
+                                  color: matteBlack,
+                                  fontWeight: FontWeight.w700,
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -215,11 +244,14 @@ class ErrandCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 14),
-                  const Divider(height: 1, color: Color(0xFFF3F4F6)),
                   const SizedBox(height: 12),
+                  Divider(
+                    height: 1,
+                    color: categorySpec.foregroundColor.withValues(alpha: 0.14),
+                  ),
+                  const SizedBox(height: 11),
 
-                  // Footer: tip, distance, and consistent emerald action pill
+                  // Footer: tip, distance, and crisp matte-charcoal / frosted action pill
                   Row(
                     children: [
                       Column(
@@ -228,10 +260,11 @@ class ErrandCard extends StatelessWidget {
                           Text(
                             errand.formattedTip,
                             style: const TextStyle(
+                              fontFamily: 'Roboto',
                               fontSize: 16,
                               fontWeight: FontWeight.w800,
-                              color: Color(0xFF059669),
-                              letterSpacing: -0.2,
+                              color: matteBlack,
+                              letterSpacing: -0.25,
                               fontFeatures: [FontFeature.tabularFigures()],
                             ),
                           ),
@@ -239,9 +272,9 @@ class ErrandCard extends StatelessWidget {
                           Row(
                             children: [
                               const Icon(
-                                Icons.near_me_outlined,
-                                size: 12,
-                                color: Color(0xFF9CA3AF),
+                                PhosphorIconsBold.navigationArrow,
+                                size: 11.5,
+                                color: inkSecondary,
                               ),
                               const SizedBox(width: 4),
                               Text(
@@ -249,8 +282,8 @@ class ErrandCard extends StatelessWidget {
                                 style: const TextStyle(
                                   fontFamily: 'Roboto',
                                   fontSize: 11.5,
-                                  color: Color(0xFF6B7280),
-                                  fontWeight: FontWeight.w500,
+                                  color: inkSecondary,
+                                  fontWeight: FontWeight.w600,
                                   fontFeatures: [FontFeature.tabularFigures()],
                                 ),
                               ),
@@ -268,17 +301,20 @@ class ErrandCard extends StatelessWidget {
                             child: ElevatedButton(
                               onPressed: onAccept,
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF059669),
+                                backgroundColor: matteBlack,
                                 foregroundColor: Colors.white,
                                 elevation: 0,
                                 shadowColor: Colors.transparent,
-                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 6,
+                                ),
                                 minimumSize: Size.zero,
                                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 textStyle: const TextStyle(
                                   fontFamily: 'Roboto',
                                   fontSize: 12,
-                                  fontWeight: FontWeight.w600,
+                                  fontWeight: FontWeight.w700,
                                 ),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(20),
@@ -296,22 +332,32 @@ class ErrandCard extends StatelessWidget {
                             height: 36,
                             child: TextButton.icon(
                               onPressed: onTap,
-                              icon: const Icon(Icons.arrow_forward_rounded, size: 14),
+                              icon: const Icon(
+                                PhosphorIconsBold.arrowRight,
+                                size: 13.5,
+                              ),
                               label: const Text('Detail'),
                               iconAlignment: IconAlignment.end,
                               style: TextButton.styleFrom(
-                                backgroundColor: const Color(0xFFECFDF5),
-                                foregroundColor: const Color(0xFF059669),
-                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                                backgroundColor:
+                                    Colors.white.withValues(alpha: 0.88),
+                                foregroundColor: matteBlack,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 6,
+                                ),
                                 minimumSize: Size.zero,
                                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(20),
+                                  side: BorderSide(
+                                    color: Colors.white.withValues(alpha: 0.95),
+                                  ),
                                 ),
                                 textStyle: const TextStyle(
                                   fontFamily: 'Roboto',
                                   fontSize: 12,
-                                  fontWeight: FontWeight.w600,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
                             ),

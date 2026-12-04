@@ -1,6 +1,7 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../controllers/errand_feed_notifier.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+import '../controllers/errand_feed_notifier.dart';
 import '../models/errand_model.dart';
 import '../services/mock_data_service.dart';
 import '../widgets/primary_button.dart';
@@ -40,7 +41,7 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
         SnackBar(
           content: Row(
             children: [
-              const Icon(Icons.check_circle_rounded, color: Colors.white, size: 20),
+              const Icon(PhosphorIconsBold.checkCircle, color: Colors.white, size: 20),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -103,8 +104,8 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
                   ),
                 ),
                 child: Icon(
-                  isCompleted ? Icons.check_rounded : icon,
-                  size: 18,
+                  isCompleted ? PhosphorIconsBold.check : icon,
+                  size: 17,
                   color: isCompleted
                       ? Colors.white
                       : (isActive ? const Color(0xFF059669) : const Color(0xFF94A3B8)),
@@ -283,8 +284,8 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
                                 ),
                                 const SizedBox(width: 8),
                                 const Icon(
-                                  Icons.near_me_outlined,
-                                  size: 14,
+                                  PhosphorIconsBold.navigationArrow,
+                                  size: 13.5,
                                   color: Color(0xFF64748B),
                                 ),
                                 const SizedBox(width: 4),
@@ -324,9 +325,9 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
                           child: Row(
                             children: [
                               Icon(
-                                Icons.monetization_on_rounded,
+                                PhosphorIconsBold.coins,
                                 color: Color(0xFF059669),
-                                size: 20,
+                                size: 19,
                               ),
                               SizedBox(width: 8),
                               Flexible(
@@ -390,9 +391,9 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
-                          Icons.storefront_rounded,
+                          PhosphorIconsBold.storefront,
                           color: Color(0xFF059669),
-                          size: 18,
+                          size: 17,
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -442,9 +443,9 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
-                          Icons.location_on_rounded,
+                          PhosphorIconsBold.mapPin,
                           color: Color(0xFFEF4444),
-                          size: 18,
+                          size: 17,
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -552,8 +553,8 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
                   Row(
                     children: [
                       const Icon(
-                        Icons.timeline_rounded,
-                        size: 20,
+                        PhosphorIconsBold.path,
+                        size: 19,
                         color: Color(0xFF059669),
                       ),
                       const SizedBox(width: 8),
@@ -573,7 +574,7 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
                   _buildTimelineStep(
                     title: '1. Terbuka (Open)',
                     subtitle: 'Menunggu komuter searah yang bersedia membantu.',
-                    icon: Icons.lock_open_rounded,
+                    icon: PhosphorIconsBold.lockOpen,
                     isCompleted: isStep1Done,
                     isActive: status == OrderStatus.open,
                     isLast: false,
@@ -581,7 +582,7 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
                   _buildTimelineStep(
                     title: '2. Diambil Komuter (Accepted)',
                     subtitle: 'Komuter sedang menuju lokasi pickup dan mengambil barang.',
-                    icon: Icons.two_wheeler_rounded,
+                    icon: PhosphorIconsBold.moped,
                     isCompleted: isStep2Done,
                     isActive: isStep2Active,
                     isLast: false,
@@ -589,7 +590,7 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
                   _buildTimelineStep(
                     title: '3. Titipan Selesai (Completed)',
                     subtitle: 'Barang berhasil diantarkan ke tujuan dropoff.',
-                    icon: Icons.task_alt_rounded,
+                    icon: PhosphorIconsBold.sealCheck,
                     isCompleted: false,
                     isActive: isStep3Active,
                     isLast: true,
@@ -615,9 +616,9 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
-                        Icons.camera_alt_rounded,
+                        PhosphorIconsBold.camera,
                         color: Color(0xFF059669),
-                        size: 22,
+                        size: 20,
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -667,8 +668,10 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
                       ? 'Titipan Sedang Berjalan (Anda Ambil)'
                       : 'Titipan Ini Sudah Selesai'),
               icon: status == OrderStatus.open
-                  ? Icons.handshake_rounded
-                  : (status == OrderStatus.accepted ? Icons.check_circle_rounded : Icons.done_all_rounded),
+                  ? PhosphorIconsBold.handshake
+                  : (status == OrderStatus.accepted
+                      ? PhosphorIconsBold.checkCircle
+                      : PhosphorIconsBold.sealCheck),
               isLoading: _isAccepting,
               color: status == OrderStatus.open
                   ? const Color(0xFF059669)

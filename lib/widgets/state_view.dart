@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'bento_motion.dart';
 
 class LoadingStateView extends StatelessWidget {
@@ -150,7 +151,7 @@ class EmptyStateView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 32.0, vertical: 24.0),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -170,7 +171,7 @@ class EmptyStateView extends StatelessWidget {
                   'assets/images/empty_errand.png',
                   fit: BoxFit.contain,
                   errorBuilder: (_, __, ___) => Icon(
-                    icon ?? Icons.inbox_outlined,
+                    icon ?? PhosphorIconsRegular.package,
                     size: 48,
                     color: const Color(0xFF059669),
                   ),
@@ -185,7 +186,7 @@ class EmptyStateView extends StatelessWidget {
                   border: Border.all(color: const Color(0xFFECEEF2)),
                 ),
                 child: Icon(
-                  icon ?? Icons.inbox_outlined,
+                  icon ?? PhosphorIconsRegular.package,
                   size: 44,
                   color: const Color(0xFF9CA3AF),
                 ),
@@ -239,7 +240,7 @@ class ErrorStateView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 32.0, vertical: 24.0),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -256,7 +257,7 @@ class ErrorStateView extends StatelessWidget {
                 ),
               ),
               child: Icon(
-                icon ?? Icons.error_outline_rounded,
+                icon ?? PhosphorIconsBold.warningCircle,
                 size: 44,
                 color: const Color(0xFFDC2626),
               ),
@@ -286,7 +287,7 @@ class ErrorStateView extends StatelessWidget {
               const SizedBox(height: 24),
               ElevatedButton.icon(
                 onPressed: onRetry,
-                icon: const Icon(Icons.refresh_rounded, size: 18),
+                icon: const Icon(PhosphorIconsBold.arrowsClockwise, size: 17),
                 label: const Text('Coba Lagi'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF18181B),

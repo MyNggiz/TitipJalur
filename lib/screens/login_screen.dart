@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../routes/app_routes.dart';
 import '../services/auth_service.dart';
 import '../services/profile_validator.dart';
@@ -124,7 +125,7 @@ class _LoginScreenState extends State<LoginScreen> {
       SnackBar(
         content: const Row(
           children: [
-            Icon(Icons.check_circle_rounded, color: Colors.white, size: 18),
+            Icon(PhosphorIconsBold.checkCircle, color: Colors.white, size: 18),
             SizedBox(width: 8),
             Expanded(
               child: Text(
@@ -172,7 +173,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             errorBuilder: (_, __, ___) => Container(
                               color: const Color(0xFF065F46),
                               child: const Icon(
-                                Icons.directions_bike_rounded,
+                                PhosphorIconsBold.moped,
                                 size: 38,
                                 color: Colors.white,
                               ),
@@ -291,7 +292,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     const Icon(
-                                      Icons.error_outline_rounded,
+                                      PhosphorIconsBold.warningCircle,
                                       size: 18,
                                       color: Color(0xFFDC2626),
                                     ),
@@ -318,7 +319,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 label: 'Nama Lengkap',
                                 hint: 'Contoh: Budi Santoso',
                                 controller: _nameController,
-                                prefixIcon: Icons.person_outline_rounded,
+                                prefixIcon: PhosphorIconsRegular.user,
                                 textInputAction: TextInputAction.next,
                                 borderRadius: 14,
                                 validator: ProfileValidator.validateName,
@@ -334,7 +335,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 hint: '8-15 digit NIM (contoh: 22051204001)',
                                 controller: _nimController,
                                 keyboardType: TextInputType.number,
-                                prefixIcon: Icons.badge_outlined,
+                                prefixIcon: PhosphorIconsRegular.identificationCard,
                                 textInputAction: TextInputAction.next,
                                 borderRadius: 14,
                                 validator: ProfileValidator.validateNim,
@@ -352,7 +353,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               hint: 'nama@kampus.ac.id',
                               controller: _emailController,
                               keyboardType: TextInputType.emailAddress,
-                              prefixIcon: Icons.alternate_email_rounded,
+                              prefixIcon: PhosphorIconsRegular.envelopeSimple,
                               textInputAction: TextInputAction.next,
                               borderRadius: 14,
                               validator: ProfileValidator.validateEmail,
@@ -374,7 +375,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   : TextInputAction.done,
                               onFieldSubmitted:
                                   _isRegisterMode ? null : (_) => _handleSubmit(),
-                              prefixIcon: Icons.lock_outline_rounded,
+                              prefixIcon: PhosphorIconsRegular.lock,
                               borderRadius: 14,
                               onChanged: (_) {
                                 if (_authErrorMessage != null) {
@@ -387,8 +388,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                     : 'Sembunyikan kata sandi',
                                 icon: Icon(
                                   _obscurePassword
-                                      ? Icons.visibility_off_outlined
-                                      : Icons.visibility_outlined,
+                                      ? PhosphorIconsRegular.eyeSlash
+                                      : PhosphorIconsRegular.eye,
                                   color: const Color(0xFF6B7280),
                                   size: 20,
                                 ),
@@ -418,7 +419,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 obscureText: _obscureConfirmPassword,
                                 textInputAction: TextInputAction.done,
                                 onFieldSubmitted: (_) => _handleSubmit(),
-                                prefixIcon: Icons.verified_user_outlined,
+                                prefixIcon: PhosphorIconsRegular.shieldCheck,
                                 borderRadius: 14,
                                 suffixIcon: IconButton(
                                   tooltip: _obscureConfirmPassword
@@ -426,8 +427,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                       : 'Sembunyikan konfirmasi sandi',
                                   icon: Icon(
                                     _obscureConfirmPassword
-                                        ? Icons.visibility_off_outlined
-                                        : Icons.visibility_outlined,
+                                        ? PhosphorIconsRegular.eyeSlash
+                                        : PhosphorIconsRegular.eye,
                                     color: const Color(0xFF6B7280),
                                     size: 20,
                                   ),
@@ -502,8 +503,8 @@ class _LoginScreenState extends State<LoginScreen> {
                               borderRadius: 14,
                               color: _primaryEmerald,
                               icon: _isRegisterMode
-                                  ? Icons.person_add_alt_1_rounded
-                                  : Icons.login_rounded,
+                                  ? PhosphorIconsBold.userPlus
+                                  : PhosphorIconsBold.signIn,
                               isLoading: _isLoading,
                               onPressed: _handleSubmit,
                             ),
@@ -546,7 +547,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             label: 'Masuk Instan (Akses Mahasiswa)',
                             height: 48,
                             borderRadius: 14,
-                            icon: Icons.school_outlined,
+                            icon: PhosphorIconsBold.graduationCap,
                             isOutlined: true,
                             isLoading: _isQuickLoginLoading,
                             color: _primaryEmerald,
@@ -722,7 +723,7 @@ class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
       ),
       title: const Row(
         children: [
-          Icon(Icons.lock_reset_rounded, color: Color(0xFF059669)),
+          Icon(PhosphorIconsBold.key, color: Color(0xFF059669)),
           SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -778,7 +779,7 @@ class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
                   hint: 'nama@kampus.ac.id',
                   controller: _emailCtrl,
                   keyboardType: TextInputType.emailAddress,
-                  prefixIcon: Icons.alternate_email_rounded,
+                  prefixIcon: PhosphorIconsRegular.envelopeSimple,
                   borderRadius: 12,
                   validator: ProfileValidator.validateEmail,
                 ),
@@ -788,7 +789,7 @@ class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
                   hint: '8-15 digit NIM Anda',
                   controller: _nimCtrl,
                   keyboardType: TextInputType.number,
-                  prefixIcon: Icons.badge_outlined,
+                  prefixIcon: PhosphorIconsRegular.identificationCard,
                   borderRadius: 12,
                   validator: ProfileValidator.validateNim,
                 ),
@@ -798,7 +799,7 @@ class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
                   hint: 'Minimal 6 karakter',
                   controller: _newPassCtrl,
                   obscureText: _obscureNewPass,
-                  prefixIcon: Icons.lock_outline_rounded,
+                  prefixIcon: PhosphorIconsRegular.lock,
                   borderRadius: 12,
                   suffixIcon: IconButton(
                     tooltip: _obscureNewPass
@@ -806,8 +807,8 @@ class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
                         : 'Sembunyikan sandi baru',
                     icon: Icon(
                       _obscureNewPass
-                          ? Icons.visibility_off_outlined
-                          : Icons.visibility_outlined,
+                          ? PhosphorIconsRegular.eyeSlash
+                          : PhosphorIconsRegular.eye,
                       size: 19,
                       color: const Color(0xFF6B7280),
                     ),
@@ -831,7 +832,7 @@ class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
                   hint: 'Ulangi kata sandi baru',
                   controller: _confirmPassCtrl,
                   obscureText: _obscureNewPass,
-                  prefixIcon: Icons.verified_user_outlined,
+                  prefixIcon: PhosphorIconsRegular.shieldCheck,
                   borderRadius: 12,
                   validator: (val) {
                     if (val == null || val.trim().isEmpty) {

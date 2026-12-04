@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../controllers/errand_feed_notifier.dart';
 import '../models/errand_model.dart';
 import '../routes/app_routes.dart';
@@ -13,10 +15,14 @@ class HomepageScreen extends ConsumerStatefulWidget {
   const HomepageScreen({
     super.key,
     this.onExploreFeed,
+    this.isActive = true,
   });
 
   /// Optional callback to switch to feed tab in bottom navigation
   final VoidCallback? onExploreFeed;
+
+  /// Whether Home is currently the active tab inside [MainShellScreen]
+  final bool isActive;
 
   @override
   ConsumerState<HomepageScreen> createState() => _HomepageScreenState();
@@ -190,14 +196,14 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
                             children: [
                               _buildStageToggleChip(
                                 label: 'Aktivitas Titipan',
-                                icon: Icons.shopping_bag_outlined,
+                                icon: PhosphorIconsBold.shoppingBagOpen,
                                 isSelected: _activeAnalyticsMode == 0,
                                 onTap: () =>
                                     setState(() => _activeAnalyticsMode = 0),
                               ),
                               _buildStageToggleChip(
                                 label: 'Tip Komuter',
-                                icon: Icons.two_wheeler_rounded,
+                                icon: PhosphorIconsBold.moped,
                                 isSelected: _activeAnalyticsMode == 1,
                                 onTap: () =>
                                     setState(() => _activeAnalyticsMode = 1),
@@ -232,7 +238,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         Icon(
-                                          Icons.trending_up_rounded,
+                                          PhosphorIconsBold.trendUp,
                                           color: Color(0xFFA7F3D0),
                                           size: 13,
                                         ),
@@ -285,7 +291,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
                             ),
                             const SizedBox(width: 12),
                             FrostedCircleIcon(
-                              icon: Icons.radar_rounded,
+                              icon: PhosphorIconsBold.compass,
                               tooltip: 'Buka Feed Rute',
                               size: 40,
                               onPressed: () {
@@ -331,15 +337,23 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
                   ),
                   const SizedBox(height: 22),
 
-                  // Section B: Mau Titip Apa Hari Ini? (Reference Categories Bento Grid)
+                  // Section B: Mau Titip Apa Hari Ini? (Compact 1.5s Auto Carousel)
                   FadeSlideEntry.staggered(
                     index: 3,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         _buildQuickActionsHeader(context),
-                        const SizedBox(height: 12),
-                        _buildQuickActionsGrid(context),
+                        const SizedBox(height: 10),
+                        _QuickCategoryCarousel(
+                          isActive: widget.isActive,
+                          onSelectCategory: (categoryKey) {
+                            Navigator.of(context).pushNamed(
+                              AppRoutes.createErrand,
+                              arguments: categoryKey,
+                            );
+                          },
+                        ),
                       ],
                     ),
                   ),
@@ -370,7 +384,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(28),
           ),
-          icon: const Icon(Icons.add_rounded, size: 19),
+          icon: const Icon(PhosphorIconsBold.plus, size: 18),
           label: const Text(
             'Titip Cepat',
             style: TextStyle(
@@ -464,7 +478,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
           ),
         ),
         FrostedCircleIcon(
-          icon: Icons.notifications_none_rounded,
+          icon: PhosphorIconsRegular.bell,
           tooltip: 'Notifikasi',
           onPressed: () {
             ScaffoldMessenger.of(context).showSnackBar(
@@ -540,25 +554,32 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Row(
-                children: [
-                  Icon(
-                    Icons.auto_stories_rounded,
-                    color: _primaryEmerald,
-                    size: 18,
-                  ),
-                  SizedBox(width: 8),
-                  Text(
-                    'Cara Kerja TitipJalur',
-                    style: TextStyle(
-                      fontFamily: 'Roboto',
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: _charcoalInk,
+              const Expanded(
+                child: Row(
+                  children: [
+                    Icon(
+                      PhosphorIconsBold.bookOpenText,
+                      color: _primaryEmerald,
+                      size: 18,
                     ),
-                  ),
-                ],
+                    SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        'Cara Kerja TitipJalur',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: 'Roboto',
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: _charcoalInk,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               InkWell(
                 onTap: () => _showP2PExplanationDialog(context),
                 borderRadius: BorderRadius.circular(12),
@@ -578,7 +599,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
                       ),
                       SizedBox(width: 3),
                       Icon(
-                        Icons.arrow_forward_rounded,
+                        PhosphorIconsBold.arrowRight,
                         size: 13,
                         color: _primaryEmerald,
                       ),
@@ -667,7 +688,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
     );
   }
 
-  // --- SECTION B: CATEGORIES BENTO GRID ---
+  // --- SECTION B: COMPACT MOVING CATEGORY CAROUSEL ---
   Widget _buildQuickActionsHeader(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -726,89 +747,6 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
     );
   }
 
-  Widget _buildQuickActionsGrid(BuildContext context) {
-    const actions = ErrandCategorySpec.presets;
-
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 10,
-        mainAxisSpacing: 10,
-        childAspectRatio: 2.35,
-      ),
-      itemCount: actions.length,
-      itemBuilder: (context, index) {
-        final item = actions[index];
-        return BentoPressScale(
-          pressedScale: 0.96,
-          onTap: () => Navigator.of(context).pushNamed(
-            AppRoutes.createErrand,
-            arguments: item.key,
-          ),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
-            decoration: BoxDecoration(
-              color: _surfaceBento,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: _hairlineBorder, width: 1),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        item.quickTitle,
-                        style: const TextStyle(
-                          fontFamily: 'Roboto',
-                          fontWeight: FontWeight.w700,
-                          fontSize: 12.5,
-                          color: _charcoalInk,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Container(
-                      width: 28,
-                      height: 28,
-                      decoration: BoxDecoration(
-                        color: item.backgroundColor,
-                        borderRadius: BorderRadius.circular(9),
-                        border: Border.all(color: item.borderColor, width: 1),
-                      ),
-                      child: Icon(
-                        item.icon,
-                        size: 15,
-                        color: item.foregroundColor,
-                      ),
-                    ),
-                  ],
-                ),
-                Text(
-                  item.quickSubtitle,
-                  style: const TextStyle(
-                    fontFamily: 'Roboto',
-                    fontSize: 11,
-                    color: Color(0xFF6B7280),
-                    fontWeight: FontWeight.w500,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
   // --- SECTION C: LIVE STATS KAMPUS ---
   Widget _buildLiveStatsSection(
     BuildContext context,
@@ -848,7 +786,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
                 child: _buildMetricCard(
                   title: 'Titipan Aktif',
                   value: displayActive,
-                  icon: Icons.inventory_2_outlined,
+                  icon: PhosphorIconsBold.package,
                 ),
               ),
             ),
@@ -857,7 +795,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
               child: _buildMetricCard(
                 title: 'Waktu Antar',
                 value: '~12 Menit',
-                icon: Icons.schedule_rounded,
+                icon: PhosphorIconsBold.clock,
               ),
             ),
             const SizedBox(width: 10),
@@ -865,7 +803,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
               child: _buildMetricCard(
                 title: 'Emisi Karbon',
                 value: '0 kg CO2',
-                icon: Icons.eco_outlined,
+                icon: PhosphorIconsBold.leaf,
               ),
             ),
           ],
@@ -938,7 +876,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
         ),
         title: const Row(
           children: [
-            Icon(Icons.hub_outlined, color: _primaryEmerald),
+            Icon(PhosphorIconsBold.sparkle, color: _primaryEmerald),
             SizedBox(width: 8),
             Text(
               'Konsep Peer-to-Peer',
@@ -968,6 +906,315 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _QuickCategoryCarousel extends StatefulWidget {
+  final ValueChanged<String> onSelectCategory;
+  final bool isActive;
+
+  const _QuickCategoryCarousel({
+    required this.onSelectCategory,
+    this.isActive = true,
+  });
+
+  @override
+  State<_QuickCategoryCarousel> createState() => _QuickCategoryCarouselState();
+}
+
+class _QuickCategoryCarouselState extends State<_QuickCategoryCarousel> {
+  static const Duration _interval = Duration(milliseconds: 1500);
+  static const Duration _pauseCooldown = Duration(milliseconds: 3000);
+  static const double _cardWidth = 170.0;
+  static const double _cardGap = 10.0;
+
+  late final ScrollController _scrollController;
+  Timer? _autoTimer;
+  Timer? _resumeTimer;
+  int _activeIndex = 0;
+  bool _isPaused = false;
+  bool _isManualScrolling = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController = ScrollController();
+    _syncAutoTimer();
+  }
+
+  @override
+  void didUpdateWidget(covariant _QuickCategoryCarousel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.isActive != widget.isActive) {
+      _syncAutoTimer();
+    }
+  }
+
+  @override
+  void dispose() {
+    _autoTimer?.cancel();
+    _resumeTimer?.cancel();
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _syncAutoTimer() {
+    if (widget.isActive) {
+      if (_autoTimer == null || !_autoTimer!.isActive) {
+        _autoTimer = Timer.periodic(_interval, (_) => _advanceCategory());
+      }
+    } else {
+      _autoTimer?.cancel();
+      _autoTimer = null;
+    }
+  }
+
+  void _pauseAutoAdvance() {
+    _isPaused = true;
+    _resumeTimer?.cancel();
+    _resumeTimer = Timer(_pauseCooldown, () {
+      if (!mounted) return;
+      _isPaused = false;
+    });
+  }
+
+  void _syncIndexFromScrollOffset() {
+    if (!_scrollController.hasClients) return;
+    const actions = ErrandCategorySpec.presets;
+    final rawIndex = (_scrollController.offset / (_cardWidth + _cardGap)).round();
+    final clampedIndex = rawIndex.clamp(0, actions.length - 1);
+    if (clampedIndex != _activeIndex) {
+      setState(() => _activeIndex = clampedIndex);
+    }
+  }
+
+  void _advanceCategory() {
+    if (!mounted || !widget.isActive || _isPaused || _isManualScrolling) return;
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+
+    const actions = ErrandCategorySpec.presets;
+    final nextIndex = (_activeIndex + 1) % actions.length;
+    _focusIndex(nextIndex);
+  }
+
+  void _focusIndex(int targetIndex) {
+    setState(() => _activeIndex = targetIndex);
+    if (!_scrollController.hasClients) return;
+    final maxExtent = _scrollController.position.maxScrollExtent;
+    if (maxExtent <= 0) return;
+
+    final rawOffset = targetIndex * (_cardWidth + _cardGap);
+    final clampedOffset = rawOffset.clamp(0.0, maxExtent);
+    _scrollController.animateTo(
+      clampedOffset,
+      duration: const Duration(milliseconds: 360),
+      curve: BentoCurves.expoOut,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const actions = ErrandCategorySpec.presets;
+    final activeItem = actions[_activeIndex];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        NotificationListener<ScrollNotification>(
+          onNotification: (notification) {
+            if (notification is ScrollStartNotification &&
+                notification.dragDetails != null) {
+              _isManualScrolling = true;
+              _isPaused = true;
+              _resumeTimer?.cancel();
+            } else if (notification is ScrollUpdateNotification &&
+                _isManualScrolling) {
+              _syncIndexFromScrollOffset();
+            } else if (notification is ScrollEndNotification &&
+                _isManualScrolling) {
+              _isManualScrolling = false;
+              _syncIndexFromScrollOffset();
+              _pauseAutoAdvance();
+            }
+            return false;
+          },
+          child: SingleChildScrollView(
+            controller: _scrollController,
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: List.generate(actions.length, (index) {
+                  final item = actions[index];
+                  final isActive = index == _activeIndex;
+                  return Padding(
+                    padding: EdgeInsets.only(
+                      right: index == actions.length - 1 ? 0 : _cardGap,
+                    ),
+                    child: Semantics(
+                      button: true,
+                      label: '${item.quickTitle}, ${item.quickSubtitle}',
+                      child: BentoPressScale(
+                        pressedScale: 0.96,
+                        onTap: () => widget.onSelectCategory(item.key),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 260),
+                          curve: BentoCurves.expoOut,
+                          width: _cardWidth,
+                          constraints: const BoxConstraints(minHeight: 62),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 11,
+                            vertical: 9,
+                          ),
+                          decoration: BoxDecoration(
+                            gradient: isActive
+                                ? LinearGradient(
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                    colors: item.gradientColors,
+                                  )
+                                : null,
+                            color: isActive ? null : const Color(0xFFF8F9FB),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: isActive
+                                  ? item.borderColor
+                                  : const Color(0xFFEDF0F4),
+                              width: isActive ? 1.3 : 1.0,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 36,
+                                height: 36,
+                                decoration: BoxDecoration(
+                                  color: isActive
+                                      ? Colors.white.withValues(alpha: 0.88)
+                                      : item.backgroundColor,
+                                  borderRadius: BorderRadius.circular(11),
+                                  border: Border.all(
+                                    color: isActive
+                                        ? Colors.white
+                                        : item.borderColor,
+                                    width: 1,
+                                  ),
+                                ),
+                                child: Icon(
+                                  item.icon,
+                                  size: 17,
+                                  color: item.foregroundColor,
+                                ),
+                              ),
+                              const SizedBox(width: 9),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      item.quickTitle,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontFamily: 'Roboto',
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 12,
+                                        color: Color(0xFF111827),
+                                        letterSpacing: -0.15,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 1),
+                                    Text(
+                                      item.quickSubtitle,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontFamily: 'Roboto',
+                                        fontSize: 10.5,
+                                        color: isActive
+                                            ? const Color(0xFF374151)
+                                            : const Color(0xFF6B7280),
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 4),
+        Row(
+          children: [
+            Expanded(
+              child: Row(
+                children: List.generate(actions.length, (index) {
+                  final isActive = index == _activeIndex;
+                  return Semantics(
+                    button: true,
+                    selected: isActive,
+                    label: 'Kategori ${actions[index].label}',
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () {
+                        _pauseAutoAdvance();
+                        _focusIndex(index);
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          top: 6,
+                          bottom: 6,
+                          right: 5,
+                        ),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 220),
+                          curve: BentoCurves.expoOut,
+                          width: isActive ? 18 : 6,
+                          height: 5,
+                          decoration: BoxDecoration(
+                            color: isActive
+                                ? activeItem.foregroundColor
+                                : const Color(0xFFD1D5DB),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }),
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF3F4F6),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                '${activeItem.label} • ${_activeIndex + 1}/${actions.length}',
+                style: const TextStyle(
+                  fontFamily: 'Roboto',
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF374151),
+                  fontFeatures: [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

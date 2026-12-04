@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../models/errand_model.dart';
 import '../routes/app_routes.dart';
 import '../services/auth_service.dart';
@@ -45,7 +46,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: const Icon(
-                      Icons.account_balance_wallet_rounded,
+                      PhosphorIconsBold.wallet,
                       color: Color(0xFF059669),
                       size: 22,
                     ),
@@ -95,6 +96,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                           label: Text(method),
                           selected: isSelected,
                           selectedColor: const Color(0xFF059669),
+                          showCheckmark: false,
                           labelStyle: TextStyle(
                             fontFamily: 'Roboto',
                             fontSize: 12,
@@ -292,7 +294,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                             ),
                             const SizedBox(width: 8),
                             FrostedCircleIcon(
-                              icon: Icons.edit_outlined,
+                              icon: PhosphorIconsBold.pencilSimple,
                               tooltip: 'Edit Profil',
                               onPressed: () {
                                 Navigator.pushNamed(context, AppRoutes.profile);
@@ -344,18 +346,22 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(
-                                    Icons.trending_up_rounded,
+                                    PhosphorIconsBold.trendUp,
                                     color: Color(0xFFA7F3D0),
                                     size: 13,
                                   ),
                                   SizedBox(width: 5),
-                                  Text(
-                                    '+Rp 12.500 minggu ini • P2P Terjamin',
-                                    style: TextStyle(
-                                      fontFamily: 'Roboto',
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w600,
-                                      color: Colors.white,
+                                  Flexible(
+                                    child: Text(
+                                      '+Rp 12.500 minggu ini • P2P Terjamin',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontFamily: 'Roboto',
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.white,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -384,7 +390,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                           children: [
                             Expanded(
                               child: FrostedPillButton(
-                                icon: Icons.north_east_rounded,
+                                icon: PhosphorIconsBold.arrowUpRight,
                                 label: 'Tarik Saldo',
                                 onPressed: _showWithdrawDialog,
                               ),
@@ -392,7 +398,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                             const SizedBox(width: 10),
                             Expanded(
                               child: FrostedPillButton(
-                                icon: Icons.south_west_rounded,
+                                icon: PhosphorIconsBold.arrowDownLeft,
                                 label: 'Riwayat',
                                 onPressed: () {
                                   ScaffoldMessenger.of(context).showSnackBar(
@@ -459,9 +465,9 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                                 ),
                                 visualDensity: VisualDensity.compact,
                                 leading: const Icon(
-                                  Icons.radar_rounded,
+                                  PhosphorIconsBold.compass,
                                   color: Color(0xFF059669),
-                                  size: 22,
+                                  size: 21,
                                 ),
                                 title: const Text(
                                   'Radius Komuter Default',
@@ -500,9 +506,9 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                                 visualDensity: VisualDensity.compact,
                                 activeColor: const Color(0xFF059669),
                                 secondary: const Icon(
-                                  Icons.wifi_off_rounded,
+                                  PhosphorIconsBold.wifiSlash,
                                   color: Color(0xFF059669),
-                                  size: 22,
+                                  size: 21,
                                 ),
                                 title: const Text(
                                   'Mode Offline-First (Hemat Sinyal)',
@@ -532,9 +538,9 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                                 visualDensity: VisualDensity.compact,
                                 activeColor: const Color(0xFF059669),
                                 secondary: const Icon(
-                                  Icons.notifications_active_outlined,
+                                  PhosphorIconsBold.bell,
                                   color: Color(0xFF059669),
-                                  size: 22,
+                                  size: 21,
                                 ),
                                 title: const Text(
                                   'Notifikasi Titipan Searah',
@@ -564,9 +570,9 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                                 visualDensity: VisualDensity.compact,
                                 activeColor: const Color(0xFF059669),
                                 secondary: const Icon(
-                                  Icons.two_wheeler_rounded,
+                                  PhosphorIconsBold.moped,
                                   color: Color(0xFF059669),
-                                  size: 22,
+                                  size: 21,
                                 ),
                                 title: const Text(
                                   'Status Runner Otomatis',
@@ -621,7 +627,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                             children: [
                               ListTile(
                                 leading: const Icon(
-                                  Icons.menu_book_rounded,
+                                  PhosphorIconsBold.bookOpenText,
                                   color: Color(0xFF64748B),
                                 ),
                                 title: const Text(
@@ -633,8 +639,8 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                                   ),
                                 ),
                                 trailing: const Icon(
-                                  Icons.chevron_right_rounded,
-                                  size: 20,
+                                  PhosphorIconsBold.caretRight,
+                                  size: 16,
                                 ),
                                 onTap: () {
                                   showDialog<void>(
@@ -660,7 +666,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                               const Divider(height: 1, indent: 16, endIndent: 16),
                               const ListTile(
                                 leading: Icon(
-                                  Icons.info_outline_rounded,
+                                  PhosphorIconsBold.info,
                                   color: Color(0xFF64748B),
                                 ),
                                 title: Text(
@@ -693,7 +699,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                     index: 4,
                     child: PrimaryButton(
                       label: 'Keluar dari Akun',
-                      icon: Icons.logout_rounded,
+                      icon: PhosphorIconsBold.signOut,
                       color: const Color(0xFFEF4444),
                       isOutlined: true,
                       height: 46,
@@ -769,8 +775,8 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                         ),
                       ),
                       child: const Icon(
-                        Icons.memory_rounded,
-                        size: 16,
+                        PhosphorIconsBold.cpu,
+                        size: 15,
                         color: Color(0xFF451A03),
                       ),
                     ),

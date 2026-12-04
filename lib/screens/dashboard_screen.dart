@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../controllers/errand_feed_notifier.dart';
 import '../models/errand_model.dart';
 import '../routes/app_routes.dart';
 import '../widgets/bento_motion.dart';
+import '../widgets/emerald_stage_header.dart';
 import '../widgets/errand_card.dart';
 import '../widgets/fade_slide_entry.dart';
 import '../widgets/primary_button.dart';
@@ -22,6 +24,9 @@ class DashboardScreen extends ConsumerStatefulWidget {
 class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   double _radiusKm = 3.0;
   String _selectedCategory = 'Semua';
+
+  static const Color _matteBlack = Color(0xFF09090B);
+  static const Color _primaryEmerald = Color(0xFF059669);
 
   List<String> get _categories => ErrandCategorySpec.filterCategories;
 
@@ -47,7 +52,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           content: Row(
             children: [
               const Icon(
-                Icons.check_circle_rounded,
+                PhosphorIconsBold.checkCircle,
                 color: Colors.white,
                 size: 20,
               ),
@@ -60,7 +65,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               ),
             ],
           ),
-          backgroundColor: const Color(0xFF059669),
+          backgroundColor: _primaryEmerald,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
@@ -93,209 +98,288 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final feedState = ref.watch(errandFeedNotifierProvider);
+    final topInset = MediaQuery.paddingOf(context).top;
 
     return Scaffold(
       backgroundColor: Colors.white,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            // Pinned Clean Filter Panel (Radius Slider + Refresh + Category Chips)
-            Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                border: Border(
-                  bottom: BorderSide(color: Color(0xFFECEEF2)),
-                ),
-              ),
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
-              child: ResponsiveContainer(
-                maxWidth: 960,
+      body: Column(
+        children: [
+          // 1. Standardized Curved Emerald Stage Header (matching Home & Akun)
+          EmeraldStageHeader(
+            padding: EdgeInsets.fromLTRB(16, topInset + 12, 16, 16),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 960),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Compact Radius Header Row + Refresh action
+                    // Stage title bar (no Halo greeting, no AppBar)
                     Row(
                       children: [
-                        const Icon(
-                          Icons.radar_rounded,
-                          size: 16,
-                          color: Color(0xFF059669),
-                        ),
-                        const SizedBox(width: 6),
-                        const Flexible(
-                          child: Text(
-                            'Radius Pengantaran:',
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFF1E293B),
+                        if (!widget.isEmbedded && Navigator.of(context).canPop())
+                          FrostedCircleIcon(
+                            icon: PhosphorIconsBold.arrowLeft,
+                            tooltip: 'Kembali',
+                            size: 36,
+                            onPressed: () => Navigator.of(context).maybePop(),
+                          )
+                        else
+                          Container(
+                            width: 36,
+                            height: 36,
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.16),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.24),
+                              ),
                             ),
+                            child: const Icon(
+                              PhosphorIconsBold.compass,
+                              size: 18,
+                              color: Colors.white,
+                            ),
+                          ),
+                        const SizedBox(width: 11),
+                        const Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Feed Rute Komuter',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontFamily: 'Roboto',
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white,
+                                  letterSpacing: -0.25,
+                                ),
+                              ),
+                              SizedBox(height: 1),
+                              Text(
+                                'Titipan searah di sekitar jalur kampus Anda',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontFamily: 'Roboto',
+                                  fontSize: 11.5,
+                                  color: Color(0xFFD1FAE5),
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF059669)
-                                .withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text(
-                            '${_radiusKm.toStringAsFixed(1)} km',
-                            style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF059669),
-                            ),
-                          ),
-                        ),
-                        const Spacer(),
-                        Text(
-                          'Max 5 km',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w500,
-                            color: Colors.grey.shade500,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Container(
-                          width: 32,
-                          height: 32,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFFF3F4F6),
-                            shape: BoxShape.circle,
-                          ),
-                          child: IconButton(
-                            tooltip: 'Muat Ulang Feed',
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(
-                              minWidth: 32,
-                              minHeight: 32,
-                            ),
-                            icon: const Icon(
-                              Icons.refresh_rounded,
-                              size: 17,
-                              color: Color(0xFF111827),
-                            ),
-                            onPressed: () {
-                              ref
-                                  .read(errandFeedNotifierProvider.notifier)
-                                  .loadErrands();
-                            },
-                          ),
+                        FrostedCircleIcon(
+                          icon: PhosphorIconsBold.arrowsClockwise,
+                          tooltip: 'Muat Ulang Feed',
+                          size: 38,
+                          onPressed: () {
+                            ref
+                                .read(errandFeedNotifierProvider.notifier)
+                                .loadErrands();
+                          },
                         ),
                       ],
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 12),
 
-                  // Ultra-compact Slider with zero default vertical margin
-                  SliderTheme(
-                    data: SliderTheme.of(context).copyWith(
-                      activeTrackColor: const Color(0xFF059669),
-                      inactiveTrackColor: const Color(0xFFE2E8F0),
-                      thumbColor: const Color(0xFF059669),
-                      overlayColor:
-                          const Color(0xFF059669).withValues(alpha: 0.14),
-                      trackHeight: 3,
-                      thumbShape: const RoundSliderThumbShape(
-                        enabledThumbRadius: 7,
+                    // Frosted Hyperlocal Radius Filter Container
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.22),
+                        ),
                       ),
-                      overlayShape: const RoundSliderOverlayShape(
-                        overlayRadius: 14,
-                      ),
-                    ),
-                    child: SizedBox(
-                      height: 28,
-                      child: Slider(
-                        value: _radiusKm,
-                        min: 0.5,
-                        max: 5.0,
-                        divisions: 9,
-                        onChanged: (val) {
-                          setState(() => _radiusKm = val);
-                        },
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-
-                  // Streamlined Category Chips (distinct color per category)
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: _categories.map((cat) {
-                        final isSelected = _selectedCategory == cat;
-                        final isAll = cat == 'Semua';
-                        final spec = isAll ? null : ErrandCategorySpec.resolve(cat);
-                        final activeColor =
-                            spec?.foregroundColor ?? const Color(0xFF059669);
-                        final idleBg =
-                            spec?.backgroundColor ?? const Color(0xFFF3F4F6);
-                        final idleFg =
-                            spec?.foregroundColor ?? const Color(0xFF4B5563);
-                        final idleBorder =
-                            spec?.borderColor ?? const Color(0xFFE5E7EB);
-
-                        return Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: FilterChip(
-                            visualDensity: VisualDensity.compact,
-                            materialTapTargetSize:
-                                MaterialTapTargetSize.shrinkWrap,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 2,
-                            ),
-                            selected: isSelected,
-                            avatar: spec != null
-                                ? Icon(
-                                    spec.icon,
-                                    size: 13.5,
-                                    color: isSelected ? Colors.white : idleFg,
-                                  )
-                                : null,
-                            label: Text(cat),
-                            labelStyle: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: isSelected
-                                  ? FontWeight.w700
-                                  : FontWeight.w600,
-                              color: isSelected ? Colors.white : idleFg,
-                            ),
-                            backgroundColor: idleBg,
-                            selectedColor: activeColor,
-                            checkmarkColor: Colors.white,
-                            showCheckmark: false,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(20),
-                              side: BorderSide(
-                                color: isSelected ? activeColor : idleBorder,
-                                width: 1,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      PhosphorIconsBold.crosshair,
+                                      size: 15,
+                                      color: Color(0xFFA7F3D0),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    const Flexible(
+                                      child: Text(
+                                        'Radius Pengantaran:',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontFamily: 'Roboto',
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 2,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: _matteBlack,
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      child: Text(
+                                        '${_radiusKm.toStringAsFixed(1)} km',
+                                        style: const TextStyle(
+                                          fontFamily: 'Roboto',
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w700,
+                                          color: Colors.white,
+                                          fontFeatures: [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              const Text(
+                                'Max 5 km',
+                                style: TextStyle(
+                                  fontFamily: 'Roboto',
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w500,
+                                  color: Color(0xFFD1FAE5),
+                                ),
+                              ),
+                            ],
+                          ),
+                          SliderTheme(
+                            data: SliderTheme.of(context).copyWith(
+                              activeTrackColor: const Color(0xFFA7F3D0),
+                              inactiveTrackColor:
+                                  Colors.white.withValues(alpha: 0.24),
+                              thumbColor: Colors.white,
+                              overlayColor:
+                                  Colors.white.withValues(alpha: 0.18),
+                              trackHeight: 3,
+                              thumbShape: const RoundSliderThumbShape(
+                                enabledThumbRadius: 7,
+                              ),
+                              overlayShape: const RoundSliderOverlayShape(
+                                overlayRadius: 14,
                               ),
                             ),
-                            onSelected: (selected) {
-                              setState(() {
-                                _selectedCategory = cat;
-                              });
-                            },
+                            child: SizedBox(
+                              height: 28,
+                              child: Slider(
+                                value: _radiusKm,
+                                min: 0.5,
+                                max: 5.0,
+                                divisions: 9,
+                                onChanged: (val) {
+                                  setState(() => _radiusKm = val);
+                                },
+                              ),
+                            ),
                           ),
-                        );
-                      }).toList(),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
-          // Feed Content handled by feedState.when
-          // Feed Content handled by feedState.when (Scrollable underneath fixed filter)
+
+          // 2. Clean White Category Chip Strip
+          Container(
+            color: Colors.white,
+            padding: const EdgeInsets.fromLTRB(0, 12, 0, 8),
+            child: ResponsiveContainer(
+              maxWidth: 960,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: _categories.map((cat) {
+                    final isSelected = _selectedCategory == cat;
+                    final isAll = cat == 'Semua';
+                    final spec =
+                        isAll ? null : ErrandCategorySpec.resolve(cat);
+                    final activeColor =
+                        spec?.foregroundColor ?? _matteBlack;
+                    final idleBg =
+                        spec?.backgroundColor ?? const Color(0xFFF3F4F6);
+                    final idleFg =
+                        spec?.foregroundColor ?? const Color(0xFF374151);
+                    final idleBorder =
+                        spec?.borderColor ?? const Color(0xFFE5E7EB);
+
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: FilterChip(
+                        visualDensity: VisualDensity.compact,
+                        materialTapTargetSize:
+                            MaterialTapTargetSize.shrinkWrap,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 2,
+                        ),
+                        selected: isSelected,
+                        avatar: spec != null
+                            ? Icon(
+                                spec.icon,
+                                size: 13.5,
+                                color: isSelected ? Colors.white : idleFg,
+                              )
+                            : Icon(
+                                PhosphorIconsBold.funnel,
+                                size: 12.5,
+                                color: isSelected ? Colors.white : idleFg,
+                              ),
+                        label: Text(cat),
+                        labelStyle: TextStyle(
+                          fontFamily: 'Roboto',
+                          fontSize: 11.5,
+                          fontWeight:
+                              isSelected ? FontWeight.w700 : FontWeight.w600,
+                          color: isSelected ? Colors.white : idleFg,
+                        ),
+                        backgroundColor: idleBg,
+                        selectedColor: activeColor,
+                        checkmarkColor: Colors.white,
+                        showCheckmark: false,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                          side: BorderSide(
+                            color: isSelected ? activeColor : idleBorder,
+                            width: 1,
+                          ),
+                        ),
+                        onSelected: (selected) {
+                          setState(() {
+                            _selectedCategory = cat;
+                          });
+                        },
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+            ),
+          ),
+
+          // 3. Feed Content (Scrollable underneath header + category strip)
           Expanded(
             child: ResponsiveContainer(
               maxWidth: 960,
@@ -321,10 +405,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       title: 'Belum Ada Titipan Aktif',
                       message:
                           'Saat ini belum ada pesanan titipan di rute Anda. Jadilah yang pertama membuat titipan!',
-                      icon: Icons.inbox_outlined,
+                      icon: PhosphorIconsRegular.package,
                       action: PrimaryButton(
                         label: 'Buat Titipan Pertama',
-                        icon: Icons.add_rounded,
+                        icon: PhosphorIconsBold.plus,
                         onPressed: _openCreateErrandScreen,
                       ),
                     );
@@ -338,7 +422,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       title: 'Tidak Ada Titipan Ditemukan',
                       message:
                           'Tidak ada titipan pada radius ${_radiusKm.toStringAsFixed(1)} km kategori "$_selectedCategory". Cobalah memperluas radius atau ubah kategori.',
-                      icon: Icons.search_off_rounded,
+                      icon: PhosphorIconsRegular.magnifyingGlass,
                       action: PrimaryButton(
                         label: 'Reset Filter',
                         height: 40,
@@ -354,7 +438,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
                   // Kondisi UI 2: Data Berhasil Dimuat
                   return RefreshIndicator(
-                    color: const Color(0xFF059669),
+                    color: _primaryEmerald,
                     onRefresh: () => ref
                         .read(errandFeedNotifierProvider.notifier)
                         .loadErrands(),
@@ -364,7 +448,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                           padding: const EdgeInsets.only(
                             left: 16,
                             right: 16,
-                            top: 14,
+                            top: 6,
                             bottom: 8,
                           ),
                           child: Row(
@@ -375,16 +459,30 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                   'Titipan Tersedia (${filtered.length})',
                                   overflow: TextOverflow.ellipsis,
                                   style: theme.textTheme.titleSmall?.copyWith(
+                                    fontFamily: 'Roboto',
                                     fontWeight: FontWeight.w700,
-                                    color: const Color(0xFF334155),
+                                    color: const Color(0xFF111827),
                                   ),
                                 ),
                               ),
                               const SizedBox(width: 8),
-                              Text(
-                                'P2P Kampus',
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: const Color(0xFF94A3B8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF3F4F6),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: const Text(
+                                  'P2P Kampus',
+                                  style: TextStyle(
+                                    fontFamily: 'Roboto',
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF6B7280),
+                                  ),
                                 ),
                               ),
                             ],
@@ -396,11 +494,16 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                               final isWide = constraints.maxWidth >= 680;
                               if (isWide) {
                                 return GridView.builder(
-                                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 92),
+                                  padding: const EdgeInsets.fromLTRB(
+                                    16,
+                                    4,
+                                    16,
+                                    96,
+                                  ),
                                   gridDelegate:
                                       const SliverGridDelegateWithFixedCrossAxisCount(
                                     crossAxisCount: 2,
-                                    mainAxisExtent: 240,
+                                    mainAxisExtent: 244,
                                     crossAxisSpacing: 14,
                                     mainAxisSpacing: 14,
                                   ),
@@ -421,7 +524,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                         },
                                         onAccept:
                                             errand.status == OrderStatus.open
-                                                ? () => _handleAcceptErrand(errand)
+                                                ? () =>
+                                                    _handleAcceptErrand(errand)
                                                 : null,
                                       ),
                                     );
@@ -431,7 +535,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                               return ListView.builder(
                                 padding: const EdgeInsets.only(
                                   top: 4,
-                                  bottom: 92,
+                                  bottom: 96,
                                 ),
                                 itemCount: filtered.length,
                                 itemBuilder: (context, index) {
@@ -453,7 +557,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                       },
                                       onAccept:
                                           errand.status == OrderStatus.open
-                                              ? () => _handleAcceptErrand(errand)
+                                              ? () =>
+                                                  _handleAcceptErrand(errand)
                                               : null,
                                     ),
                                   );
@@ -471,21 +576,20 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           ),
         ],
       ),
-      ),
       floatingActionButton: BentoPressScale(
         pressedScale: 0.96,
         child: FloatingActionButton.extended(
           heroTag: 'dashboard_create_errand_fab',
           tooltip: 'Buat pesanan titipan baru',
           onPressed: _openCreateErrandScreen,
-          backgroundColor: const Color(0xFF09090B),
+          backgroundColor: _matteBlack,
           foregroundColor: Colors.white,
           elevation: 0,
           highlightElevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(28),
           ),
-          icon: const Icon(Icons.add_rounded, size: 19),
+          icon: const Icon(PhosphorIconsBold.plus, size: 18),
           label: const Text(
             'Titip Cepat',
             style: TextStyle(

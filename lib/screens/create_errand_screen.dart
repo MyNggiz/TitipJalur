@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../controllers/errand_feed_notifier.dart';
 import '../controllers/errand_form_notifier.dart';
 import '../models/errand_model.dart';
@@ -100,7 +101,7 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
           content: Row(
             children: [
               const Icon(
-                Icons.check_circle_rounded,
+                PhosphorIconsBold.checkCircle,
                 color: Colors.white,
                 size: 20,
               ),
@@ -145,7 +146,7 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
         actions: [
           IconButton(
             tooltip: 'Reset Formulir',
-            icon: const Icon(Icons.refresh_rounded),
+            icon: const Icon(PhosphorIconsBold.arrowsClockwise),
             onPressed: formState.isSubmitting
                 ? null
                 : () {
@@ -181,7 +182,7 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Icon(
-                      Icons.info_outline_rounded,
+                      PhosphorIconsBold.info,
                       color: Color(0xFF2563EB),
                       size: 20,
                     ),
@@ -259,7 +260,7 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
                 label: 'Nama Barang / Pesanan',
                 hint: 'Minimal 3 karakter (misal: Nasi Padang Rendang)',
                 controller: _itemController,
-                prefixIcon: Icons.shopping_bag_outlined,
+                prefixIcon: PhosphorIconsRegular.shoppingBagOpen,
                 textInputAction: TextInputAction.next,
                 errorText: formState.itemError,
                 enabled: !formState.isSubmitting,
@@ -276,7 +277,7 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
                     label: 'Lokasi Pengambilan (Pickup)',
                     hint: 'Minimal 3 karakter (misal: Kantin Utama FMIPA Lt. 1)',
                     controller: _pickupController,
-                    prefixIcon: Icons.storefront_outlined,
+                    prefixIcon: PhosphorIconsRegular.storefront,
                     textInputAction: TextInputAction.next,
                     suffixIcon: IconButton(
                       tooltip: 'Gunakan Koordinat GPS Kampus',
@@ -331,7 +332,7 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
                     label: 'Lokasi Tujuan Pengantaran (Dropoff)',
                     hint: 'Minimal 3 karakter (misal: Lab Komputer Gedung B R.204)',
                     controller: _dropoffController,
-                    prefixIcon: Icons.location_on_outlined,
+                    prefixIcon: PhosphorIconsRegular.mapPin,
                     textInputAction: TextInputAction.next,
                     errorText: formState.dropoffError,
                     enabled: !formState.isSubmitting,
@@ -364,7 +365,7 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
                 label: 'Nominal Tip Imbalan (Rupiah)',
                 hint: 'Minimal 2000',
                 controller: _tipController,
-                prefixIcon: Icons.payments_outlined,
+                prefixIcon: PhosphorIconsRegular.coins,
                 keyboardType: TextInputType.number,
                 textInputAction: TextInputAction.done,
                 onFieldSubmitted: (_) => _handleSubmit(),
@@ -441,7 +442,7 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Icon(
-                        Icons.error_outline_rounded,
+                        PhosphorIconsBold.warningCircle,
                         color: Color(0xFFDC2626),
                         size: 20,
                       ),
@@ -465,7 +466,7 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
               // Submit Button (Anti-Double Tap via isLoading / null onPressed)
               PrimaryButton(
                 label: 'Kirim Permintaan Titipan',
-                icon: Icons.send_rounded,
+                icon: PhosphorIconsBold.paperPlaneTilt,
                 isLoading: formState.isSubmitting,
                 width: double.infinity,
                 onPressed: _handleSubmit,
