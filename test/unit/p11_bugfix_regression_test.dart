@@ -15,6 +15,7 @@ import 'package:titip_jalur/screens/login_screen.dart';
 import 'package:titip_jalur/services/auth_service.dart';
 import 'package:titip_jalur/services/errand_local_storage_service.dart';
 import 'package:titip_jalur/controllers/errand_feed_notifier.dart';
+import 'package:titip_jalur/widgets/app_text_field.dart';
 import 'package:titip_jalur/widgets/bento_motion.dart';
 import 'package:titip_jalur/widgets/errand_card.dart';
 
@@ -1027,7 +1028,7 @@ void main() {
       expect(find.textContaining('Demo P4'), findsNothing);
     });
 
-    testWidgets('6.4 ErrandCard maps all errand categories to clean Material icons without fallback crash', (tester) async {
+    testWidgets('6.4 ErrandCard renders all 9 categories with distinct icons and distinct badge colors', (tester) async {
       ErrandModel sampleWithCategory(String id, String category) => ErrandModel(
             id: id,
             item: 'Item $category',
@@ -1047,8 +1048,12 @@ void main() {
                   ErrandCard(errand: sampleWithCategory('c1', 'Kantin'), showAction: false),
                   ErrandCard(errand: sampleWithCategory('c2', 'ATK'), showAction: false),
                   ErrandCard(errand: sampleWithCategory('c3', 'Kafe'), showAction: false),
-                  ErrandCard(errand: sampleWithCategory('c4', 'Obat'), showAction: false),
-                  ErrandCard(errand: sampleWithCategory('c5', 'Logistik'), showAction: false),
+                  ErrandCard(errand: sampleWithCategory('c4', 'Belanja'), showAction: false),
+                  ErrandCard(errand: sampleWithCategory('c5', 'Obat'), showAction: false),
+                  ErrandCard(errand: sampleWithCategory('c6', 'Logistik'), showAction: false),
+                  ErrandCard(errand: sampleWithCategory('c7', 'Elektronik'), showAction: false),
+                  ErrandCard(errand: sampleWithCategory('c8', 'Laundry'), showAction: false),
+                  ErrandCard(errand: sampleWithCategory('c9', 'Lainnya'), showAction: false),
                 ],
               ),
             ),
@@ -1060,8 +1065,17 @@ void main() {
       expect(find.byIcon(Icons.restaurant_rounded), findsOneWidget);
       expect(find.byIcon(Icons.description_rounded), findsOneWidget);
       expect(find.byIcon(Icons.local_cafe_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.shopping_cart_rounded), findsOneWidget);
       expect(find.byIcon(Icons.medical_services_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.inventory_2_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.devices_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.local_laundry_service_rounded), findsOneWidget);
       expect(find.byIcon(Icons.shopping_bag_rounded), findsOneWidget);
+
+      final distinctColors = ErrandCategorySpec.presets
+          .map((spec) => spec.foregroundColor)
+          .toSet();
+      expect(distinctColors.length, equals(ErrandCategorySpec.presets.length));
     });
 
     testWidgets('6.5 KineticTextReveal renders animating words during motion and full Text when settled', (tester) async {
@@ -1174,6 +1188,297 @@ void main() {
       expect(find.byType(CreateErrandScreen), findsOneWidget);
       final atkChip = tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'ATK'));
       expect(atkChip.selected, isTrue);
+    });
+
+    testWidgets('6.9 DashboardScreen renders expanded category FilterChips and filters by Laundry/Elektronik',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final errands = [
+        const ErrandModel(
+          id: 'cat_1',
+          item: 'Cuci Jas Almamater',
+          pickup: 'Laundry Kampus',
+          dropoff: 'Asrama Blok A',
+          tip: 6000,
+          requester: 'Rina',
+          distanceKm: 0.8,
+          category: 'Laundry',
+        ),
+        const ErrandModel(
+          id: 'cat_2',
+          item: 'Adapter USB-C HDMI',
+          pickup: 'Lab Jaringan',
+          dropoff: 'Ruang Rapat',
+          tip: 7000,
+          requester: 'Doni',
+          distanceKm: 0.5,
+          category: 'Elektronik',
+        ),
+      ];
+      final repo = ErrandRepositoryImpl(initialErrands: errands);
+      final notifier = ErrandFeedNotifier(repo);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            errandRepositoryProvider.overrideWithValue(repo),
+            errandFeedNotifierProvider.overrideWith((ref) => notifier),
+          ],
+          child: const MaterialApp(home: DashboardScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(FilterChip), findsNWidgets(10));
+      expect(find.text('Cuci Jas Almamater'), findsOneWidget);
+      expect(find.text('Adapter USB-C HDMI'), findsOneWidget);
+
+      final laundryChip = find.widgetWithText(FilterChip, 'Laundry');
+      await tester.ensureVisible(laundryChip);
+      await tester.tap(laundryChip);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Cuci Jas Almamater'), findsOneWidget);
+      expect(find.text('Adapter USB-C HDMI'), findsNothing);
+    });
+  });
+
+  group('Real Account Registry, Login Verification & Forgot Password Tests', () {
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      await AuthService.instance.logout();
+      AuthService.instance.resetForTest();
+    });
+
+    test('7.1 registerAccount() persists hashed password (not plaintext) and blocks duplicates',
+        () async {
+      final user = await AuthService.instance.registerAccount(
+        name: 'Siti Aminah',
+        email: 'Siti.Aminah@Kampus.ac.id',
+        password: 'rahasia123',
+        nim: '22051204099',
+        role: 'Runner',
+      );
+
+      expect(user.name, equals('Siti Aminah'));
+      expect(user.email, equals('siti.aminah@kampus.ac.id'));
+      expect(user.nim, equals('22051204099'));
+      expect(AuthService.instance.isAuthenticated, isTrue);
+
+      final prefs = await SharedPreferences.getInstance();
+      final registryJson = prefs.getString('titip_jalur_registered_accounts_v1')!;
+      expect(registryJson, contains('Siti Aminah'));
+      expect(registryJson, isNot(contains('rahasia123')));
+
+      expect(
+        () => AuthService.instance.registerAccount(
+          name: 'Siti Duplikat',
+          email: 'siti.aminah@kampus.ac.id',
+          password: 'passwordlain',
+          nim: '22051204099',
+        ),
+        throwsA(isA<AuthException>()),
+      );
+    });
+
+    test('7.2 loginWithCredentials() rejects unregistered or wrong password and succeeds when valid',
+        () async {
+      expect(
+        () => AuthService.instance.loginWithCredentials(
+          'belumdaftar@kampus.ac.id',
+          'secret123',
+        ),
+        throwsA(isA<AuthException>()),
+      );
+
+      await AuthService.instance.registerAccount(
+        name: 'Andi Wijaya',
+        email: 'andi@kampus.ac.id',
+        password: 'andiPass99',
+        nim: '22051204077',
+      );
+      await AuthService.instance.logout();
+      AuthService.instance.resetForTest();
+
+      expect(
+        () => AuthService.instance.loginWithCredentials(
+          'andi@kampus.ac.id',
+          'salahSandi',
+        ),
+        throwsA(isA<AuthException>()),
+      );
+
+      final loggedIn = await AuthService.instance.loginWithCredentials(
+        'andi@kampus.ac.id',
+        'andiPass99',
+      );
+      expect(loggedIn.name, equals('Andi Wijaya'));
+      expect(loggedIn.nim, equals('22051204077'));
+    });
+
+    test('7.3 resetPassword() verifies email + NIM and updates credential hash',
+        () async {
+      await AuthService.instance.registerAccount(
+        name: 'Raka Pratama',
+        email: 'raka@kampus.ac.id',
+        password: 'oldPassword1',
+        nim: '22051204055',
+      );
+      await AuthService.instance.logout();
+
+      expect(
+        () => AuthService.instance.resetPassword(
+          email: 'raka@kampus.ac.id',
+          nim: '99999999999',
+          newPassword: 'newPassword2',
+        ),
+        throwsA(isA<AuthException>()),
+      );
+
+      await AuthService.instance.resetPassword(
+        email: 'raka@kampus.ac.id',
+        nim: '22051204055',
+        newPassword: 'newPassword2',
+      );
+
+      expect(
+        () => AuthService.instance.loginWithCredentials(
+          'raka@kampus.ac.id',
+          'oldPassword1',
+        ),
+        throwsA(isA<AuthException>()),
+      );
+
+      final restored = await AuthService.instance.loginWithCredentials(
+        'raka@kampus.ac.id',
+        'newPassword2',
+      );
+      expect(restored.name, equals('Raka Pratama'));
+    });
+
+    testWidgets(
+        '7.4 LoginScreen starts empty (no hardcoded creds), supports Daftar Akun, Lupa Password, and Login',
+        (tester) async {
+      final repo = ErrandRepositoryImpl(initialErrands: []);
+      final notifier = ErrandFeedNotifier(repo);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            errandRepositoryProvider.overrideWithValue(repo),
+            errandFeedNotifierProvider.overrideWith((ref) => notifier),
+          ],
+          child: MaterialApp(
+            key: const ValueKey('first_login_app'),
+            onGenerateRoute: AppRoutes.onGenerateRoute,
+            home: const LoginScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Verify no hardcoded credential text exists on startup
+      expect(find.text('fahrel@kampus.ac.id'), findsNothing);
+      expect(find.text('secret123'), findsNothing);
+      expect(find.text('Lupa Password?'), findsOneWidget);
+      expect(find.text('Masuk Instan (Akses Mahasiswa)'), findsOneWidget);
+
+      // Switch to Daftar Akun and create a real user
+      await tester.tap(find.text('Daftar Akun'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.widgetWithText(AppTextField, 'Nama Lengkap'),
+        'Citra Kirana',
+      );
+      await tester.enterText(
+        find.widgetWithText(AppTextField, 'NIM'),
+        '22051204088',
+      );
+      await tester.enterText(
+        find.widgetWithText(AppTextField, 'Email Kampus'),
+        'citra@kampus.ac.id',
+      );
+      await tester.enterText(
+        find.widgetWithText(AppTextField, 'Kata Sandi'),
+        'sandiCitra1',
+      );
+      await tester.enterText(
+        find.widgetWithText(AppTextField, 'Konfirmasi Kata Sandi'),
+        'sandiCitra1',
+      );
+
+      final createBtn = find.text('Buat Akun');
+      await tester.ensureVisible(createBtn);
+      await tester.tap(createBtn);
+      await tester.pumpAndSettle();
+
+      // Navigates to Homepage showing registered full name
+      expect(find.byType(HomepageScreen), findsOneWidget);
+      expect(find.text('Halo, Citra Kirana'), findsOneWidget);
+
+      // Logout and test Lupa Password + Login with new password
+      await tester.runAsync(() async {
+        await AuthService.instance.logout();
+      });
+      AuthService.instance.resetForTest();
+
+      final notifier2 = ErrandFeedNotifier(repo);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            errandRepositoryProvider.overrideWithValue(repo),
+            errandFeedNotifierProvider.overrideWith((ref) => notifier2),
+          ],
+          child: MaterialApp(
+            key: const ValueKey('second_login_app'),
+            onGenerateRoute: AppRoutes.onGenerateRoute,
+            home: const LoginScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final forgotBtn = find.text('Lupa Password?');
+      await tester.ensureVisible(forgotBtn);
+      await tester.tap(forgotBtn);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Reset Kata Sandi'), findsOneWidget);
+      await tester.enterText(
+        find.widgetWithText(AppTextField, 'Email Kampus Terdaftar'),
+        'citra@kampus.ac.id',
+      );
+      await tester.enterText(
+        find.widgetWithText(AppTextField, 'NIM Terdaftar'),
+        '22051204088',
+      );
+      await tester.enterText(
+        find.widgetWithText(AppTextField, 'Kata Sandi Baru'),
+        'sandiBaru99',
+      );
+      await tester.enterText(
+        find.widgetWithText(AppTextField, 'Konfirmasi Sandi Baru'),
+        'sandiBaru99',
+      );
+
+      await tester.tap(find.text('Simpan Sandi'));
+      await tester.pumpAndSettle();
+
+      // Dialog closes and email stays prefilled; enter new password to log in
+      expect(find.text('Reset Kata Sandi'), findsNothing);
+      await tester.enterText(
+        find.widgetWithText(AppTextField, 'Kata Sandi'),
+        'sandiBaru99',
+      );
+
+      final loginBtn = find.text('Masuk');
+      await tester.ensureVisible(loginBtn);
+      await tester.tap(loginBtn);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(HomepageScreen), findsOneWidget);
+      expect(find.text('Halo, Citra Kirana'), findsOneWidget);
     });
   });
 }

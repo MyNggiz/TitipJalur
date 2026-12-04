@@ -383,32 +383,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
   }
 
   Widget _buildQuickActionsGrid(BuildContext context) {
-    final actions = [
-      _QuickActionItem(
-        title: 'Titip Makanan',
-        subtitle: 'Kantin & Warung',
-        category: 'Kantin',
-        icon: Icons.restaurant_rounded,
-      ),
-      _QuickActionItem(
-        title: 'Titip ATK/Print',
-        subtitle: 'Fotokopi Kampus',
-        category: 'ATK',
-        icon: Icons.description_rounded,
-      ),
-      _QuickActionItem(
-        title: 'Kopi/Minuman',
-        subtitle: 'Kedai & Kafe',
-        category: 'Kafe',
-        icon: Icons.local_cafe_rounded,
-      ),
-      _QuickActionItem(
-        title: 'Bantuan Obat',
-        subtitle: 'Apotek & Darurat',
-        category: 'Obat',
-        icon: Icons.medical_services_rounded,
-      ),
-    ];
+    const actions = ErrandCategorySpec.presets;
 
     return GridView.builder(
       shrinkWrap: true,
@@ -426,7 +401,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
           pressedScale: 0.96,
           onTap: () => Navigator.of(context).pushNamed(
             AppRoutes.createErrand,
-            arguments: item.category,
+            arguments: item.key,
           ),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -439,11 +414,11 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
               children: [
                 CircleAvatar(
                   radius: 18,
-                  backgroundColor: _tonalMint,
+                  backgroundColor: item.backgroundColor,
                   child: Icon(
                     item.icon,
                     size: 18,
-                    color: _primaryEmerald,
+                    color: item.foregroundColor,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -453,7 +428,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        item.title,
+                        item.quickTitle,
                         style: const TextStyle(
                           fontFamily: 'Roboto',
                           fontWeight: FontWeight.w700,
@@ -465,7 +440,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
                       ),
                       const SizedBox(height: 1),
                       Text(
-                        item.subtitle,
+                        item.quickSubtitle,
                         style: const TextStyle(
                           fontFamily: 'Roboto',
                           fontSize: 10.5,
@@ -767,20 +742,6 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
       ),
     );
   }
-}
-
-class _QuickActionItem {
-  _QuickActionItem({
-    required this.title,
-    required this.subtitle,
-    required this.category,
-    required this.icon,
-  });
-
-  final String title;
-  final String subtitle;
-  final String category;
-  final IconData icon;
 }
 
 class _TutorialStepData {

@@ -160,6 +160,7 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final errand = _currentErrand;
+    final categorySpec = ErrandCategorySpec.resolve(errand.category);
     final status = errand.status;
 
     final isStep1Done = status == OrderStatus.accepted || status == OrderStatus.completed;
@@ -237,13 +238,14 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF059669).withValues(alpha: 0.1),
+                          color: categorySpec.backgroundColor,
                           borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: categorySpec.borderColor),
                         ),
-                        child: const Icon(
-                          Icons.shopping_bag_outlined,
+                        child: Icon(
+                          categorySpec.icon,
                           size: 28,
-                          color: Color(0xFF059669),
+                          color: categorySpec.foregroundColor,
                         ),
                       ),
                       const SizedBox(width: 14),
@@ -266,15 +268,16 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFF1F5F9),
+                                    color: categorySpec.backgroundColor,
                                     borderRadius: BorderRadius.circular(6),
+                                    border: Border.all(color: categorySpec.borderColor),
                                   ),
                                   child: Text(
                                     errand.category,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 11,
-                                      fontWeight: FontWeight.w600,
-                                      color: Color(0xFF475569),
+                                      fontWeight: FontWeight.w700,
+                                      color: categorySpec.foregroundColor,
                                     ),
                                   ),
                                 ),

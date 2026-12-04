@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../controllers/errand_feed_notifier.dart';
 import '../controllers/errand_form_notifier.dart';
+import '../models/errand_model.dart';
 import '../repositories/errand_repository.dart';
 import '../services/auth_service.dart';
 import '../widgets/app_text_field.dart';
@@ -26,13 +27,7 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
   late final TextEditingController _dropoffController;
   late final TextEditingController _tipController;
 
-  final List<String> _categoryOptions = const [
-    'Kantin',
-    'ATK',
-    'Kafe',
-    'Belanja',
-    'Obat',
-  ];
+  List<String> get _categoryOptions => ErrandCategorySpec.selectableCategories;
 
   @override
   void initState() {
@@ -221,23 +216,30 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
                 runSpacing: 8,
                 children: _categoryOptions.map((cat) {
                   final isSelected = formState.category == cat;
+                  final spec = ErrandCategorySpec.resolve(cat);
                   return ChoiceChip(
+                    avatar: Icon(
+                      spec.icon,
+                      size: 15,
+                      color: isSelected ? Colors.white : spec.foregroundColor,
+                    ),
                     label: Text(cat),
                     selected: isSelected,
-                    selectedColor: const Color(0xFF059669),
-                    backgroundColor: const Color(0xFFF1F5F9),
+                    selectedColor: spec.foregroundColor,
+                    backgroundColor: spec.backgroundColor,
+                    showCheckmark: false,
                     labelStyle: TextStyle(
-                      color: isSelected ? Colors.white : const Color(0xFF475569),
+                      color: isSelected ? Colors.white : spec.foregroundColor,
                       fontWeight:
-                          isSelected ? FontWeight.w600 : FontWeight.w500,
+                          isSelected ? FontWeight.w700 : FontWeight.w600,
                       fontSize: 13,
                     ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20),
                       side: BorderSide(
                         color: isSelected
-                            ? const Color(0xFF059669)
-                            : const Color(0xFFE2E8F0),
+                            ? spec.foregroundColor
+                            : spec.borderColor,
                       ),
                     ),
                     onSelected: formState.isSubmitting

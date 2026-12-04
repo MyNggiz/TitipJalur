@@ -329,3 +329,175 @@ class ErrandModel {
         longitude.hashCode;
   }
 }
+
+/// Metadata visual & pencocokan tunggal untuk kategori titipan kampus.
+class ErrandCategorySpec {
+  final String key;
+  final String label;
+  final String quickTitle;
+  final String quickSubtitle;
+  final IconData icon;
+  final Color foregroundColor;
+  final Color backgroundColor;
+  final Color borderColor;
+  final List<String> keywords;
+
+  const ErrandCategorySpec({
+    required this.key,
+    required this.label,
+    required this.quickTitle,
+    required this.quickSubtitle,
+    required this.icon,
+    required this.foregroundColor,
+    required this.backgroundColor,
+    required this.borderColor,
+    required this.keywords,
+  });
+
+  static const ErrandCategorySpec otherSpec = ErrandCategorySpec(
+    key: 'Lainnya',
+    label: 'Lainnya',
+    quickTitle: 'Titip Lainnya',
+    quickSubtitle: 'Kebutuhan Umum',
+    icon: Icons.shopping_bag_rounded,
+    foregroundColor: Color(0xFF475569),
+    backgroundColor: Color(0xFFF1F5F9),
+    borderColor: Color(0xFFCBD5E1),
+    keywords: ['lainnya', 'umum'],
+  );
+
+  static const List<ErrandCategorySpec> presets = [
+    ErrandCategorySpec(
+      key: 'Kantin',
+      label: 'Kantin',
+      quickTitle: 'Titip Makanan',
+      quickSubtitle: 'Kantin & Warung',
+      icon: Icons.restaurant_rounded,
+      foregroundColor: Color(0xFFEA580C),
+      backgroundColor: Color(0xFFFFF7ED),
+      borderColor: Color(0xFFFED7AA),
+      keywords: ['kantin', 'makan', 'ayam', 'nasi', 'warung', 'kuliner'],
+    ),
+    ErrandCategorySpec(
+      key: 'ATK',
+      label: 'ATK',
+      quickTitle: 'Titip ATK/Print',
+      quickSubtitle: 'Fotokopi Kampus',
+      icon: Icons.description_rounded,
+      foregroundColor: Color(0xFF2563EB),
+      backgroundColor: Color(0xFFEFF6FF),
+      borderColor: Color(0xFFBFDBFE),
+      keywords: ['atk', 'dokumen', 'print', 'fotokopi', 'koperasi', 'laporan', 'jilid'],
+    ),
+    ErrandCategorySpec(
+      key: 'Kafe',
+      label: 'Kafe',
+      quickTitle: 'Kopi/Minuman',
+      quickSubtitle: 'Kedai & Kafe',
+      icon: Icons.local_cafe_rounded,
+      foregroundColor: Color(0xFF9A3412),
+      backgroundColor: Color(0xFFFEF3C7),
+      borderColor: Color(0xFFFDE68A),
+      keywords: ['kafe', 'minuman', 'kopi', 'macchiato', 'teh', 'boba'],
+    ),
+    ErrandCategorySpec(
+      key: 'Belanja',
+      label: 'Belanja',
+      quickTitle: 'Belanja Mart',
+      quickSubtitle: 'Minimarket & Harian',
+      icon: Icons.shopping_cart_rounded,
+      foregroundColor: Color(0xFF059669),
+      backgroundColor: Color(0xFFECFDF5),
+      borderColor: Color(0xFFA7F3D0),
+      keywords: ['belanja', 'mart', 'minimarket', 'toko', 'galon', 'snack'],
+    ),
+    ErrandCategorySpec(
+      key: 'Obat',
+      label: 'Obat',
+      quickTitle: 'Bantuan Obat',
+      quickSubtitle: 'Apotek & Klinik',
+      icon: Icons.medical_services_rounded,
+      foregroundColor: Color(0xFFDC2626),
+      backgroundColor: Color(0xFFFEF2F2),
+      borderColor: Color(0xFFFECACA),
+      keywords: ['obat', 'apotek', 'klinik', 'kesehatan', 'vitamin'],
+    ),
+    ErrandCategorySpec(
+      key: 'Logistik',
+      label: 'Logistik',
+      quickTitle: 'Ambil Paket',
+      quickSubtitle: 'Pos & Asrama',
+      icon: Icons.inventory_2_rounded,
+      foregroundColor: Color(0xFF7C3AED),
+      backgroundColor: Color(0xFFF5F3FF),
+      borderColor: Color(0xFFDDD6FE),
+      keywords: ['logistik', 'paket', 'kurir', 'pos', 'satpam', 'kiriman'],
+    ),
+    ErrandCategorySpec(
+      key: 'Elektronik',
+      label: 'Elektronik',
+      quickTitle: 'Kabel/Gadget',
+      quickSubtitle: 'Aksesori & Lab',
+      icon: Icons.devices_rounded,
+      foregroundColor: Color(0xFF0284C7),
+      backgroundColor: Color(0xFFF0F9FF),
+      borderColor: Color(0xFFBAE6FD),
+      keywords: ['elektronik', 'kabel', 'charger', 'adapter', 'gadget', 'pointer'],
+    ),
+    ErrandCategorySpec(
+      key: 'Laundry',
+      label: 'Laundry',
+      quickTitle: 'Ambil Laundry',
+      quickSubtitle: 'Kos & Asrama',
+      icon: Icons.local_laundry_service_rounded,
+      foregroundColor: Color(0xFF0D9488),
+      backgroundColor: Color(0xFFF0FDFA),
+      borderColor: Color(0xFF99F6E4),
+      keywords: ['laundry', 'cucian', 'setrika'],
+    ),
+  ];
+
+  static const List<String> selectableCategories = [
+    'Kantin',
+    'ATK',
+    'Kafe',
+    'Belanja',
+    'Obat',
+    'Logistik',
+    'Elektronik',
+    'Laundry',
+    'Lainnya',
+  ];
+
+  static const List<String> filterCategories = [
+    'Semua',
+    ...selectableCategories,
+  ];
+
+  static ErrandCategorySpec resolve(String rawCategory) {
+    final lower = rawCategory.trim().toLowerCase();
+    for (final spec in presets) {
+      if (spec.key.toLowerCase() == lower) {
+        return spec;
+      }
+    }
+    for (final spec in presets) {
+      if (spec.keywords.any((kw) => lower.contains(kw))) {
+        return spec;
+      }
+    }
+    return otherSpec;
+  }
+
+  static bool matchesFilter(ErrandModel errand, String filterCategory) {
+    if (filterCategory == 'Semua') return true;
+    final resolved = resolve(errand.category);
+    if (resolved.key == filterCategory) return true;
+    if (resolved.key == otherSpec.key && filterCategory != otherSpec.key) {
+      final target = resolve(filterCategory);
+      final searchSpace = '${errand.item} ${errand.pickup}'.toLowerCase();
+      return target.keywords.any((kw) => searchSpace.contains(kw));
+    }
+    return false;
+  }
+}

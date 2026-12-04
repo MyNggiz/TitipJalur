@@ -18,29 +18,9 @@ class ErrandCard extends StatelessWidget {
     this.margin,
   });
 
-  IconData _categoryIcon(String category) {
-    final lower = category.toLowerCase();
-    if (lower.contains('kantin') || lower.contains('makan')) {
-      return Icons.restaurant_rounded;
-    }
-    if (lower.contains('atk') ||
-        lower.contains('dokumen') ||
-        lower.contains('print')) {
-      return Icons.description_rounded;
-    }
-    if (lower.contains('kafe') ||
-        lower.contains('minuman') ||
-        lower.contains('kopi')) {
-      return Icons.local_cafe_rounded;
-    }
-    if (lower.contains('obat') || lower.contains('apotek')) {
-      return Icons.medical_services_rounded;
-    }
-    return Icons.shopping_bag_rounded;
-  }
-
   @override
   Widget build(BuildContext context) {
+    final categorySpec = ErrandCategorySpec.resolve(errand.category);
     final cardWidget = BentoPressScale(
       pressedScale: 0.985,
       hoverScale: 1.0,
@@ -70,24 +50,28 @@ class ErrandCard extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF3F4F6),
+                          color: categorySpec.backgroundColor,
                           borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: categorySpec.borderColor,
+                            width: 1,
+                          ),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
-                              _categoryIcon(errand.category),
+                              categorySpec.icon,
                               size: 13,
-                              color: const Color(0xFF4B5563),
+                              color: categorySpec.foregroundColor,
                             ),
                             const SizedBox(width: 5),
                             Text(
                               errand.category,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: Color(0xFF374151),
+                                fontWeight: FontWeight.w700,
+                                color: categorySpec.foregroundColor,
                               ),
                             ),
                           ],

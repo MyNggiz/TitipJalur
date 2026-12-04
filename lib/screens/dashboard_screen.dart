@@ -23,60 +23,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   double _radiusKm = 3.0;
   String _selectedCategory = 'Semua';
 
-  final List<String> _categories = const [
-    'Semua',
-    'Kantin',
-    'ATK',
-    'Kafe',
-    'Belanja',
-    'Obat',
-  ];
-
-  bool _matchesCategory(ErrandModel errand, String category) {
-    if (category == 'Semua') return true;
-    final catLower = errand.category.toLowerCase();
-    final itemLower = errand.item.toLowerCase();
-    final pickupLower = errand.pickup.toLowerCase();
-
-    if (category == 'Kantin') {
-      return catLower.contains('makan') ||
-          catLower.contains('kantin') ||
-          pickupLower.contains('kantin') ||
-          itemLower.contains('ayam') ||
-          itemLower.contains('nasi');
-    }
-    if (category == 'ATK') {
-      return catLower.contains('dokumen') ||
-          catLower.contains('atk') ||
-          pickupLower.contains('atk') ||
-          pickupLower.contains('koperasi') ||
-          itemLower.contains('laporan') ||
-          itemLower.contains('print');
-    }
-    if (category == 'Kafe') {
-      return catLower.contains('minuman') ||
-          catLower.contains('kafe') ||
-          pickupLower.contains('kafe') ||
-          itemLower.contains('kopi') ||
-          itemLower.contains('macchiato');
-    }
-    if (category == 'Belanja') {
-      return catLower.contains('belanja') ||
-          pickupLower.contains('mart') ||
-          pickupLower.contains('minimarket');
-    }
-    if (category == 'Obat') {
-      return catLower.contains('obat') ||
-          pickupLower.contains('apotek') ||
-          pickupLower.contains('klinik');
-    }
-    return catLower.contains(category.toLowerCase());
-  }
+  List<String> get _categories => ErrandCategorySpec.filterCategories;
 
   List<ErrandModel> _filterErrands(List<ErrandModel> errands) {
     return errands.where((errand) {
       final inRadius = errand.distanceKm <= _radiusKm;
-      final inCategory = _matchesCategory(errand, _selectedCategory);
+      final inCategory =
+          ErrandCategorySpec.matchesFilter(errand, _selectedCategory);
       return inRadius && inCategory;
     }).toList();
   }
@@ -273,12 +226,23 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   ),
                   const SizedBox(height: 6),
 
-                  // Streamlined Category Chips
+                  // Streamlined Category Chips (distinct color per category)
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     child: Row(
                       children: _categories.map((cat) {
                         final isSelected = _selectedCategory == cat;
+                        final isAll = cat == 'Semua';
+                        final spec = isAll ? null : ErrandCategorySpec.resolve(cat);
+                        final activeColor =
+                            spec?.foregroundColor ?? const Color(0xFF059669);
+                        final idleBg =
+                            spec?.backgroundColor ?? const Color(0xFFF3F4F6);
+                        final idleFg =
+                            spec?.foregroundColor ?? const Color(0xFF4B5563);
+                        final idleBorder =
+                            spec?.borderColor ?? const Color(0xFFE5E7EB);
+
                         return Padding(
                           padding: const EdgeInsets.only(right: 8),
                           child: FilterChip(
@@ -290,23 +254,31 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                               vertical: 2,
                             ),
                             selected: isSelected,
+                            avatar: spec != null
+                                ? Icon(
+                                    spec.icon,
+                                    size: 13.5,
+                                    color: isSelected ? Colors.white : idleFg,
+                                  )
+                                : null,
                             label: Text(cat),
                             labelStyle: TextStyle(
                               fontSize: 11.5,
                               fontWeight: isSelected
                                   ? FontWeight.w700
-                                  : FontWeight.w500,
-                              color: isSelected
-                                  ? Colors.white
-                                  : const Color(0xFF4B5563),
+                                  : FontWeight.w600,
+                              color: isSelected ? Colors.white : idleFg,
                             ),
-                            backgroundColor: const Color(0xFFF3F4F6),
-                            selectedColor: const Color(0xFF059669),
+                            backgroundColor: idleBg,
+                            selectedColor: activeColor,
                             checkmarkColor: Colors.white,
                             showCheckmark: false,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(20),
-                              side: BorderSide.none,
+                              side: BorderSide(
+                                color: isSelected ? activeColor : idleBorder,
+                                width: 1,
+                              ),
                             ),
                             onSelected: (selected) {
                               setState(() {
