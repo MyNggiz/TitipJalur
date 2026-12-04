@@ -394,3 +394,83 @@ service cloud.firestore {
 Dokumen arsitektur ini menetapkan fondasi teknis yang solid, terukur, dan realistis untuk proyek **TitipJalur**. Melalui kombinasi **Flutter 3.x**, **Riverpod 3**, **Drift SQLite**, **Firebase Spark**, dan **Dual-Mode AI Gemini Flash**, sistem siap dibangun secara inkremental menuju pemenuhan *Vertical Slice* pada UTS dan *Production Release APK* pada UAS.
 
 Seluruh tim pengembang dan AI Agent yang bertugas wajib mematuhi konvensi, struktur folder, dan kontrak data yang telah ditetapkan dalam dokumen ini. Setiap deviasi arsitektur wajib dicatat melalui amandemen formal pada *Architecture Decision Record* ini.
+
+---
+
+## 10. Amandemen Arsitektur Final (P12 — Implemented Layer-First + Repository Pattern)
+
+> **Tanggal Amandemen:** Pertemuan 12 (Final Showcase `V1.1`)  
+> **Status:** Terimplementasi & Terverifikasi di `lib/` (`37` file Dart, `0` analyzer issues)
+
+Selama implementasi bertahap Pertemuan 3–12, arsitektur kode berevolusi dari rancangan awal *Feature-First* (`core/` + `features/`) di Bagian 4 menjadi **Layer-First Modular Architecture + Repository Pattern** di direktori `lib/`. Keputusan ini diambil secara sadar melalui prinsip *right-sizing architecture*: domain **TitipJalur** berpusat pada dua entitas utama (`ErrandModel` dan `UserModel`), sehingga memisahkan folder per lapisan teknis membuat dependensi tetap searah, kohesi tinggi, serta sangat mudah ditelusuri dan diuji tanpa *over-engineering* berupa *boilerplate* folder 4 tingkat.
+
+### 10.1 Struktur Folder Terimplementasi (`lib/` — 37 File Dart)
+
+```text
+lib/
+├── main.dart                                  # Bootstrap app: Error hooks (RuntimeLog), restoreSession(), ProviderScope
+├── app.dart                                   # MaterialApp (Theme Material 3 Clean Minimalist, initialRoute resolver)
+│
+├── routes/                                    # [Navigation Layer] Pemetaan rute terpusat
+│   └── app_routes.dart                        # Konstanta rute (/login, /home, /dashboard, /orders, /settings, /detail, /profile, /create) & onGenerateRoute
+│
+├── screens/                                   # [Presentation - Pages] 9 Halaman utama (Smart Views + ConsumerStatefulWidget)
+│   ├── login_screen.dart                      # Autentikasi mahasiswa / input nama & NIM
+│   ├── main_shell_screen.dart                 # Bottom navigation shell (4 tab utama)
+│   ├── homepage_screen.dart                   # Beranda ringkas + aksi cepat + hero banner
+│   ├── dashboard_screen.dart                  # Feed rute terbuka, pencarian, filter radius/kategori
+│   ├── create_errand_screen.dart              # Form pembuatan permintaan titipan + validasi
+│   ├── detail_screen.dart                     # Detail pesanan & transisi aksi terima/selesai
+│   ├── errand_orders_page.dart                # Manajemen "Permintaan Saya" & "Tugas Antar" + foto POD
+│   ├── profile_screen.dart                    # Pengeditan profil pengguna
+│   └── account_settings_screen.dart           # Pengaturan akun & logout sesi
+│
+├── widgets/                                   # [Presentation - Reusable UI] 9 Komponen antarmuka modular
+│   ├── app_text_field.dart                    # Input field standar bergaya soft-fill
+│   ├── bento_motion.dart                      # Sistem animasi & transisi (expoOut, BentoPressScale, BentoLaunchStage, KineticTextReveal)
+│   ├── errand_card.dart                       # Kartu ringkas item titipan + ikon kategori + badge status
+│   ├── fade_slide_entry.dart                  # Animasi masuk bertahap elemen daftar
+│   ├── interactive_bottom_nav.dart            # Navigasi bawah floating dengan feedback taktil
+│   ├── primary_button.dart                    # Tombol utama standar aplikasi
+│   ├── profile_form.dart                      # Form terpisah untuk edit profil & validasi
+│   ├── responsive_container.dart              # Pembatas lebar adaptif (HP / tablet / layar lebar)
+│   └── state_view.dart                        # Komponen deklaratif Loading, Error, Empty State (AsyncValue)
+│
+├── controllers/                               # [State Management Layer] Riverpod StateNotifier
+│   ├── errand_feed_notifier.dart              # Mengelola feed order (AsyncValue<List<ErrandModel>>), mutasi & refresh
+│   └── errand_form_notifier.dart              # Mengelola state form pembuatan titipan & validasi prapengiriman
+│
+├── repositories/                              # [Domain Contract & Orchestration Layer] Abstraksi & Provider DI
+│   ├── errand_repository.dart                 # Kontrak ErrandRepository, ErrandRepositoryImpl (API+Cache+Validator+Sensor), & Riverpod Providers
+│   └── profile_repository.dart                # Kontrak ProfileRepository, ProfileRepositoryImpl, & profileRepositoryProvider
+│
+├── models/                                    # [Domain Entity Layer] Objek data murni & rule status
+│   ├── errand_model.dart                      # Entitas ErrandModel, enum OrderStatus (open/accepted/completed), copyWith, JSON/tip formatter
+│   └── user_model.dart                        # Entitas UserModel & serialisasi JSON profil pengguna
+│
+└── services/                                  # [Data Source, Sensor & Utility Layer] 10 Layanan terisolasi
+    ├── auth_service.dart                      # Manajemen sesi Auth & persistensi akun via SharedPreferences
+    ├── errand_api_service.dart                # Client HTTP REST + wrapper fallback aman
+    ├── errand_local_storage_service.dart      # Persistensi JSON pesanan offline + LocalStorageException rollback
+    ├── errand_business_validator.dart         # Validasi aturan bisnis (self-errand guard, tip minimum, status)
+    ├── profile_validator.dart                 # Validasi input nama, NIM, dan nomor HP
+    ├── geo_location_service.dart              # Akses GPS Geolocator & kalkulasi jarak Haversine lokal
+    ├── pod_camera_service.dart                # Abstraksi IPodCameraService + ImagePicker untuk Proof of Delivery
+    ├── app_notification_service.dart          # Abstraksi IAppNotificationService + FlutterLocalNotifications
+    ├── mock_data_service.dart                 # Dataset awal & formatter mata uang Rupiah (formatRupiah)
+    └── runtime_log.dart                       # Pencatatan error non-sensitif (FlutterError & PlatformDispatcher)
+```
+
+### 10.2 Aturan Ketergantungan Searah (*Unidirectional Dependency Rule*)
+
+Audit impor seluruh berkas pada `lib/` memverifikasi tidak adanya ketergantungan siklik (*circular dependency*):
+
+1. `models/` berdiri paling bawah tanpa mengimpor `services/`, `repositories/`, `controllers/`, maupun `screens/`.
+2. `services/` hanya bergantung pada `models/` (serta `mock_data_service.dart` di `errand_local_storage_service.dart`) tanpa pernah mengimpor lapisan UI atau `controllers/`.
+3. `repositories/` menjadi titik orkestrasi tunggal antara `models/` dan `services/` (menerapkan *Dependency Injection* melalui Riverpod `Provider`).
+4. `controllers/` (`ErrandFeedNotifier`, `ErrandFormNotifier`) **hanya** bergantung pada `repositories/` dan `models/`—tidak menyentuh `SharedPreferences`, HTTP, maupun plugin sensor secara langsung.
+5. `routes/`, `screens/`, dan `widgets/` bertugas menyajikan UI dan meneruskan aksi pengguna ke `controllers/` dan `repositories/`.
+
+*(Catatan transparansi teknis: Berkaitan dengan stabilitas regresi `test/`, nama berkas `errand_orders_page.dart` tetap dipertahankan meski berakhiran `_page.dart`, dan beberapa akses utilitas ringan seperti `MockDataService.formatRupiah()` pada `detail_screen.dart` serta pembacaan sesi aktif di `auth_service.dart` dicatat secara eksplisit dalam evaluasi P12.)*
+
+Detail alasan pemilihan arsitektur, perbandingan terhadap *Feature-First*, dan dokumentasi *showcase* akhir tersedia di `P12/README.md`.

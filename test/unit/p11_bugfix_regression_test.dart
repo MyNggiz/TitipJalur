@@ -14,8 +14,8 @@ import 'package:titip_jalur/screens/login_screen.dart';
 import 'package:titip_jalur/services/auth_service.dart';
 import 'package:titip_jalur/services/errand_local_storage_service.dart';
 import 'package:titip_jalur/controllers/errand_feed_notifier.dart';
-import 'package:titip_jalur/widgets/bento_icons.dart';
 import 'package:titip_jalur/widgets/bento_motion.dart';
+import 'package:titip_jalur/widgets/errand_card.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -1026,26 +1026,41 @@ void main() {
       expect(find.textContaining('Demo P4'), findsNothing);
     });
 
-    testWidgets('6.4 BentoGlyphIcon maps all errand categories cleanly without fallback crash', (tester) async {
+    testWidgets('6.4 ErrandCard maps all errand categories to clean Material icons without fallback crash', (tester) async {
+      ErrandModel sampleWithCategory(String id, String category) => ErrandModel(
+            id: id,
+            item: 'Item $category',
+            pickup: 'Titik Jemput',
+            dropoff: 'Gedung FTI',
+            tip: 5000,
+            requester: 'Budi',
+            category: category,
+          );
+
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: Row(
-              children: [
-                BentoGlyphIcon.forCategory('Kantin'),
-                BentoGlyphIcon.forCategory('ATK'),
-                BentoGlyphIcon.forCategory('Kafe'),
-                BentoGlyphIcon.forCategory('Obat'),
-                BentoGlyphIcon.forCategory('Logistik'),
-                const BentoGlyphIcon(kind: BentoGlyphKind.leaf),
-              ],
+            body: SingleChildScrollView(
+              child: Column(
+                children: [
+                  ErrandCard(errand: sampleWithCategory('c1', 'Kantin'), showAction: false),
+                  ErrandCard(errand: sampleWithCategory('c2', 'ATK'), showAction: false),
+                  ErrandCard(errand: sampleWithCategory('c3', 'Kafe'), showAction: false),
+                  ErrandCard(errand: sampleWithCategory('c4', 'Obat'), showAction: false),
+                  ErrandCard(errand: sampleWithCategory('c5', 'Logistik'), showAction: false),
+                ],
+              ),
             ),
           ),
         ),
       );
       await tester.pumpAndSettle();
 
-      expect(find.byType(BentoGlyphIcon), findsNWidgets(6));
+      expect(find.byIcon(Icons.restaurant_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.description_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.local_cafe_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.medical_services_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.shopping_bag_rounded), findsOneWidget);
     });
 
     testWidgets('6.5 KineticTextReveal renders animating words during motion and full Text when settled', (tester) async {
