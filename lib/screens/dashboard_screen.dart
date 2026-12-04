@@ -95,7 +95,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final feedState = ref.watch(errandFeedNotifierProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F7F9),
+      backgroundColor: Colors.white,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -478,7 +478,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           heroTag: 'dashboard_create_errand_fab',
           tooltip: 'Buat pesanan titipan baru',
           onPressed: _openCreateErrandScreen,
-          backgroundColor: const Color(0xFF059669),
+          backgroundColor: const Color(0xFF09090B),
           foregroundColor: Colors.white,
           elevation: 0,
           highlightElevation: 0,

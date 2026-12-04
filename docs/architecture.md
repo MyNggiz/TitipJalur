@@ -400,11 +400,11 @@ Seluruh tim pengembang dan AI Agent yang bertugas wajib mematuhi konvensi, struk
 ## 10. Amandemen Arsitektur Final (P12 — Implemented Layer-First + Repository Pattern)
 
 > **Tanggal Amandemen:** Pertemuan 12 (Final Showcase `V1.1`)  
-> **Status:** Terimplementasi & Terverifikasi di `lib/` (`37` file Dart, `0` analyzer issues)
+> **Status:** Terimplementasi & Terverifikasi di `lib/` (`38` file Dart, `0` analyzer issues)
 
 Selama implementasi bertahap Pertemuan 3–12, arsitektur kode berevolusi dari rancangan awal *Feature-First* (`core/` + `features/`) di Bagian 4 menjadi **Layer-First Modular Architecture + Repository Pattern** di direktori `lib/`. Keputusan ini diambil secara sadar melalui prinsip *right-sizing architecture*: domain **TitipJalur** berpusat pada dua entitas utama (`ErrandModel` dan `UserModel`), sehingga memisahkan folder per lapisan teknis membuat dependensi tetap searah, kohesi tinggi, serta sangat mudah ditelusuri dan diuji tanpa *over-engineering* berupa *boilerplate* folder 4 tingkat.
 
-### 10.1 Struktur Folder Terimplementasi (`lib/` — 37 File Dart)
+### 10.1 Struktur Folder Terimplementasi (`lib/` — 38 File Dart)
 
 ```text
 lib/
@@ -425,10 +425,11 @@ lib/
 │   ├── profile_screen.dart                    # Pengeditan profil pengguna
 │   └── account_settings_screen.dart           # Pengaturan akun & logout sesi
 │
-├── widgets/                                   # [Presentation - Reusable UI] 9 Komponen antarmuka modular
+├── widgets/                                   # [Presentation - Reusable UI] 10 Komponen antarmuka modular
 │   ├── app_text_field.dart                    # Input field standar bergaya soft-fill
 │   ├── bento_motion.dart                      # Sistem animasi & transisi (expoOut, BentoPressScale, BentoLaunchStage, KineticTextReveal)
-│   ├── errand_card.dart                       # Kartu ringkas item titipan + ikon kategori + badge status
+│   ├── emerald_stage_header.dart              # Panel atas emerald melengkung, frosted pills, & grafik sparkline interaktif
+│   ├── errand_card.dart                       # Kartu ringkas item titipan + ikon & warna kategori + badge status
 │   ├── fade_slide_entry.dart                  # Animasi masuk bertahap elemen daftar
 │   ├── interactive_bottom_nav.dart            # Navigasi bawah floating dengan feedback taktil
 │   ├── primary_button.dart                    # Tombol utama standar aplikasi

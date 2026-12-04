@@ -1241,6 +1241,39 @@ void main() {
       expect(find.text('Cuci Jas Almamater'), findsOneWidget);
       expect(find.text('Adapter USB-C HDMI'), findsNothing);
     });
+
+    testWidgets(
+        '6.10 HomepageScreen EmeraldStageHeader interactive mode switcher and ActivitySparklineChart update callout',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final repo = ErrandRepositoryImpl(initialErrands: []);
+      final notifier = ErrandFeedNotifier(repo);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            errandRepositoryProvider.overrideWithValue(repo),
+            errandFeedNotifierProvider.overrideWith((ref) => notifier),
+          ],
+          child: const MaterialApp(
+            onGenerateRoute: AppRoutes.onGenerateRoute,
+            home: HomepageScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Default callout sits on 'Kam' with '10 Titipan' (0 open => +4 = 9)
+      expect(find.text('9 Titipan'), findsOneWidget);
+
+      await tester.tap(find.text('Sab'));
+      await tester.pumpAndSettle();
+      expect(find.text('11 Titipan'), findsOneWidget);
+
+      await tester.tap(find.text('Tip Komuter'));
+      await tester.pumpAndSettle();
+      expect(find.text('Rp 32.000'), findsOneWidget);
+    });
   });
 
   group('Real Account Registry, Login Verification & Forgot Password Tests', () {

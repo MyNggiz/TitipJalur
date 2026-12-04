@@ -32,10 +32,9 @@ class InteractiveBottomNav extends StatefulWidget {
 }
 
 class _InteractiveBottomNavState extends State<InteractiveBottomNav> {
-  static const Color _primaryEmerald = Color(0xFF059669);
-  static const Color _tonalMint = Color(0xFFECFDF5);
-  static const Color _inactiveGray = Color(0xFF9CA3AF);
-  static const Color _hairlineBorder = Color(0xFFECEEF2);
+  static const Color _matteBlack = Color(0xFF09090B);
+  static const Color _inactiveGray = Color(0xFF6B7280);
+  static const Color _hairlineBorder = Color(0xFFE5E7EB);
 
   int? _hoveredIndex;
   int? _pressedIndex;
@@ -44,138 +43,170 @@ class _InteractiveBottomNavState extends State<InteractiveBottomNav> {
   Widget build(BuildContext context) {
     return SafeArea(
       top: false,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          border: Border(
-            top: BorderSide(color: _hairlineBorder, width: 1),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(36),
+            border: Border.all(color: _hairlineBorder, width: 1),
           ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: List.generate(widget.items.length, (index) {
-            final item = widget.items[index];
-            final isSelected = index == widget.currentIndex;
-            final isHovered = index == _hoveredIndex;
-            final isPressed = index == _pressedIndex;
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: List.generate(widget.items.length, (index) {
+              final item = widget.items[index];
+              final isSelected = index == widget.currentIndex;
+              final isHovered = index == _hoveredIndex;
+              final isPressed = index == _pressedIndex;
 
-            double targetScale = 1.0;
-            if (isPressed) {
-              targetScale = 0.94;
-            } else if (isHovered && !isSelected) {
-              targetScale = 1.02;
-            }
+              double targetScale = 1.0;
+              if (isPressed) {
+                targetScale = 0.94;
+              } else if (isHovered && !isSelected) {
+                targetScale = 1.03;
+              }
 
-            final Color backgroundColor = isSelected
-                ? _tonalMint
-                : (isHovered ? const Color(0xFFF3F4F6) : Colors.transparent);
-            final Color foregroundColor =
-                isSelected ? _primaryEmerald : _inactiveGray;
-            final IconData currentIcon = isSelected ? item.activeIcon : item.icon;
+              final IconData currentIcon =
+                  isSelected ? item.activeIcon : item.icon;
 
-            return Expanded(
-              child: Semantics(
-                button: true,
-                selected: isSelected,
-                label: 'Navigasi tab ${item.label}',
-                child: MouseRegion(
-                  cursor: SystemMouseCursors.click,
-                  onEnter: (_) => setState(() => _hoveredIndex = index),
-                  onExit: (_) {
-                    if (_hoveredIndex == index) {
-                      setState(() => _hoveredIndex = null);
-                    }
-                  },
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTapDown: (_) => setState(() => _pressedIndex = index),
-                    onTapUp: (_) {
-                      setState(() => _pressedIndex = null);
-                      widget.onTap(index);
+              return Expanded(
+                child: Semantics(
+                  button: true,
+                  selected: isSelected,
+                  label: 'Navigasi tab ${item.label}',
+                  child: MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    onEnter: (_) => setState(() => _hoveredIndex = index),
+                    onExit: (_) {
+                      if (_hoveredIndex == index) {
+                        setState(() => _hoveredIndex = null);
+                      }
                     },
-                    onTapCancel: () => setState(() => _pressedIndex = null),
-                    child: AnimatedScale(
-                      scale: targetScale,
-                      duration: Duration(milliseconds: isPressed ? 85 : 200),
-                      curve: isPressed ? Curves.easeOut : BentoCurves.premiumBackOut,
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 220),
-                        curve: BentoCurves.expoOut,
-                        constraints: const BoxConstraints(minHeight: 48),
-                        margin: const EdgeInsets.symmetric(horizontal: 3),
-                        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
-                        decoration: BoxDecoration(
-                          color: backgroundColor,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Stack(
-                          clipBehavior: Clip.none,
-                          alignment: Alignment.center,
-                          children: [
-                            Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                AnimatedSwitcher(
-                                  duration: const Duration(milliseconds: 180),
-                                  transitionBuilder: (child, animation) =>
-                                      ScaleTransition(scale: animation, child: child),
-                                  child: Icon(
-                                    currentIcon,
-                                    key: ValueKey('${item.label}_$isSelected'),
-                                    size: 20,
-                                    color: foregroundColor,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTapDown: (_) => setState(() => _pressedIndex = index),
+                      onTapUp: (_) {
+                        setState(() => _pressedIndex = null);
+                        widget.onTap(index);
+                      },
+                      onTapCancel: () => setState(() => _pressedIndex = null),
+                      child: AnimatedScale(
+                        scale: targetScale,
+                        duration: Duration(milliseconds: isPressed ? 85 : 200),
+                        curve: isPressed
+                            ? Curves.easeOut
+                            : BentoCurves.premiumBackOut,
+                        child: Container(
+                          constraints: const BoxConstraints(minHeight: 48),
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 2,
+                            horizontal: 4,
+                          ),
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            alignment: Alignment.center,
+                            children: [
+                              Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  AnimatedContainer(
+                                    duration: const Duration(milliseconds: 220),
+                                    curve: BentoCurves.expoOut,
+                                    width: 34,
+                                    height: 34,
+                                    decoration: BoxDecoration(
+                                      color: isSelected
+                                          ? _matteBlack
+                                          : (isHovered
+                                              ? const Color(0xFFF3F4F6)
+                                              : Colors.transparent),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Center(
+                                      child: AnimatedSwitcher(
+                                        duration:
+                                            const Duration(milliseconds: 180),
+                                        transitionBuilder:
+                                            (child, animation) =>
+                                                ScaleTransition(
+                                          scale: animation,
+                                          child: child,
+                                        ),
+                                        child: Icon(
+                                          currentIcon,
+                                          key: ValueKey(
+                                            '${item.label}_$isSelected',
+                                          ),
+                                          size: 18.5,
+                                          color: isSelected
+                                              ? Colors.white
+                                              : _inactiveGray,
+                                        ),
+                                      ),
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(height: 3),
-                                Text(
-                                  item.label,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontFamily: 'Roboto',
-                                    fontSize: 11,
-                                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                                    color: foregroundColor,
-                                    letterSpacing: -0.1,
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    item.label,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontFamily: 'Roboto',
+                                      fontSize: 10.5,
+                                      fontWeight: isSelected
+                                          ? FontWeight.w700
+                                          : FontWeight.w500,
+                                      color: isSelected
+                                          ? _matteBlack
+                                          : _inactiveGray,
+                                      letterSpacing: -0.1,
+                                    ),
                                   ),
-                                ),
-                              ],
-                            ),
-                            if (item.badgeCount != null && item.badgeCount! > 0)
-                              Positioned(
-                                top: -2,
-                                right: 8,
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFEF4444),
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  constraints: const BoxConstraints(
-                                    minWidth: 16,
-                                    minHeight: 16,
-                                  ),
-                                  child: Text(
-                                    item.badgeCount! > 99 ? '99+' : '${item.badgeCount}',
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.white,
+                                ],
+                              ),
+                              if (item.badgeCount != null &&
+                                  item.badgeCount! > 0)
+                                Positioned(
+                                  top: -2,
+                                  right: 10,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 5,
+                                      vertical: 1,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFEF4444),
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    constraints: const BoxConstraints(
+                                      minWidth: 16,
+                                      minHeight: 16,
+                                    ),
+                                    child: Text(
+                                      item.badgeCount! > 99
+                                          ? '99+'
+                                          : '${item.badgeCount}',
+                                      style: const TextStyle(
+                                        fontFamily: 'Roboto',
+                                        color: Colors.white,
+                                        fontSize: 9,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                      textAlign: TextAlign.center,
                                     ),
                                   ),
                                 ),
-                              ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            );
-          }),
+              );
+            }),
+          ),
         ),
       ),
     );

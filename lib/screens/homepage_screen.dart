@@ -5,6 +5,7 @@ import '../models/errand_model.dart';
 import '../routes/app_routes.dart';
 import '../services/auth_service.dart';
 import '../widgets/bento_motion.dart';
+import '../widgets/emerald_stage_header.dart';
 import '../widgets/fade_slide_entry.dart';
 import '../widgets/responsive_container.dart';
 
@@ -23,12 +24,13 @@ class HomepageScreen extends ConsumerStatefulWidget {
 
 class _HomepageScreenState extends ConsumerState<HomepageScreen> {
   int _activeStepIndex = 0;
+  int _activeAnalyticsMode = 0; // 0 = Pemohon, 1 = Runner
 
   static const Color _primaryEmerald = Color(0xFF059669);
-  static const Color _tonalMint = Color(0xFFECFDF5);
-  static const Color _darkEmerald = Color(0xFF065F46);
+  static const Color _matteBlack = Color(0xFF09090B);
+  static const Color _surfaceBento = Color(0xFFF8F9FB);
   static const Color _charcoalInk = Color(0xFF111827);
-  static const Color _hairlineBorder = Color(0xFFECEEF2);
+  static const Color _hairlineBorder = Color(0xFFEDF0F4);
 
   static const List<_TutorialStepData> _tutorialSteps = [
     _TutorialStepData(
@@ -60,64 +62,298 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
   @override
   Widget build(BuildContext context) {
     final user = AuthService.instance.currentUser;
-    final userName = (user?.name != null && user!.name.isNotEmpty) ? user.name : 'Mahasiswa';
+    final userName =
+        (user?.name != null && user!.name.isNotEmpty) ? user.name : 'Mahasiswa';
     final userInitial = userName.isNotEmpty ? userName[0].toUpperCase() : 'M';
     final feedState = ref.watch(errandFeedNotifierProvider);
+    final errands = feedState.valueOrNull ?? [];
+    final openCount =
+        errands.where((e) => e.status == OrderStatus.open).length;
+    final acceptedCount =
+        errands.where((e) => e.status == OrderStatus.accepted).length;
+    final completedCount =
+        errands.where((e) => e.status == OrderStatus.completed).length;
+
+    final chartPoints = _activeAnalyticsMode == 0
+        ? [
+            SparklineDataPoint(
+              label: 'Sen',
+              value: 4,
+              headline: '4 Titipan',
+              badgeText: '+8%',
+            ),
+            SparklineDataPoint(
+              label: 'Sel',
+              value: 7,
+              headline: '7 Titipan',
+              badgeText: '+14%',
+            ),
+            SparklineDataPoint(
+              label: 'Rab',
+              value: 6,
+              headline: '6 Titipan',
+              badgeText: '+11%',
+            ),
+            SparklineDataPoint(
+              label: 'Kam',
+              value: (openCount > 0 ? openCount + 4 : 9).toDouble(),
+              headline: '${openCount > 0 ? openCount + 4 : 9} Titipan',
+              badgeText: '+24%',
+            ),
+            SparklineDataPoint(
+              label: 'Jum',
+              value: 8,
+              headline: '8 Titipan',
+              badgeText: '+19%',
+            ),
+            SparklineDataPoint(
+              label: 'Sab',
+              value: 11,
+              headline: '11 Titipan',
+              badgeText: '+31%',
+            ),
+          ]
+        : [
+            SparklineDataPoint(
+              label: 'Sen',
+              value: 18,
+              headline: 'Rp 18.000',
+              badgeText: '3 Antar',
+            ),
+            SparklineDataPoint(
+              label: 'Sel',
+              value: 24,
+              headline: 'Rp 24.000',
+              badgeText: '4 Antar',
+            ),
+            SparklineDataPoint(
+              label: 'Rab',
+              value: 21,
+              headline: 'Rp 21.000',
+              badgeText: '3 Antar',
+            ),
+            SparklineDataPoint(
+              label: 'Kam',
+              value: (32 + acceptedCount * 5 + completedCount * 4).toDouble(),
+              headline: 'Rp ${32 + acceptedCount * 5 + completedCount * 4}.000',
+              badgeText: '+22%',
+            ),
+            SparklineDataPoint(
+              label: 'Jum',
+              value: 29,
+              headline: 'Rp 29.000',
+              badgeText: '5 Antar',
+            ),
+            SparklineDataPoint(
+              label: 'Sab',
+              value: 38,
+              headline: 'Rp 38.000',
+              badgeText: '6 Antar',
+            ),
+          ];
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F7F9),
-      body: SafeArea(
-        bottom: false,
-        child: SingleChildScrollView(
-          child: ResponsiveContainer(
-            maxWidth: 650,
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 92),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // 0. Inline Non-Sticky Greeting Bar (scrolls naturally with page)
-                FadeSlideEntry.staggered(
-                  index: 0,
-                  child: _buildInlineGreetingHeader(context, userName, userInitial),
-                ),
-                const SizedBox(height: 14),
-
-                // 1. Seamless Hero Banner (Same-hue tonal fade, no harsh seam)
-                FadeSlideEntry.staggered(
-                  index: 1,
-                  child: _buildHeroBanner(),
-                ),
-                const SizedBox(height: 18),
-
-                // 2. Compact Segmented Guide (Cara Kerja TitipJalur)
-                FadeSlideEntry.staggered(
-                  index: 2,
-                  child: _buildTutorialSection(context),
-                ),
-                const SizedBox(height: 18),
-
-                // 3. Quick Actions (Mau Titip Apa Hari Ini?)
-                FadeSlideEntry.staggered(
-                  index: 3,
+      backgroundColor: Colors.white,
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // 1. Curved Emerald Atmospheric Stage (scrolls naturally, not locked)
+            EmeraldStageHeader(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 650),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildQuickActionsHeader(),
-                      const SizedBox(height: 10),
-                      _buildQuickActionsGrid(context),
+                      // Inline user greeting & frosted notification button
+                      FadeSlideEntry.staggered(
+                        index: 0,
+                        child: _buildStageHeaderBar(
+                          context,
+                          userName,
+                          userInitial,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+
+                      // Frosted dual-mode segmented switcher (matching reference Income|Expenses)
+                      FadeSlideEntry.staggered(
+                        index: 1,
+                        child: Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(24),
+                          ),
+                          child: Row(
+                            children: [
+                              _buildStageToggleChip(
+                                label: 'Aktivitas Titipan',
+                                icon: Icons.shopping_bag_outlined,
+                                isSelected: _activeAnalyticsMode == 0,
+                                onTap: () =>
+                                    setState(() => _activeAnalyticsMode = 0),
+                              ),
+                              _buildStageToggleChip(
+                                label: 'Tip Komuter',
+                                icon: Icons.two_wheeler_rounded,
+                                isSelected: _activeAnalyticsMode == 1,
+                                onTap: () =>
+                                    setState(() => _activeAnalyticsMode = 1),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+
+                      // Growth pill + Hero Title + Large Tabular Readout + Feed shortcut
+                      FadeSlideEntry.staggered(
+                        index: 1,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color:
+                                          Colors.white.withValues(alpha: 0.16),
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: const Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          Icons.trending_up_rounded,
+                                          color: Color(0xFFA7F3D0),
+                                          size: 13,
+                                        ),
+                                        SizedBox(width: 5),
+                                        Flexible(
+                                          child: Text(
+                                            'Kampus Nol Emisi • ~12 Mnt',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              fontFamily: 'Roboto',
+                                              color: Colors.white,
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  KineticTextReveal(
+                                    text: _activeAnalyticsMode == 0
+                                        ? '${openCount > 0 ? openCount : 6} Titipan'
+                                        : 'Rp ${(82 + completedCount * 6)}.000',
+                                    mutedColor: const Color(0xFFA7F3D0),
+                                    style: const TextStyle(
+                                      fontFamily: 'Roboto',
+                                      color: Colors.white,
+                                      fontSize: 30,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: -0.8,
+                                      fontFeatures: [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  const Text(
+                                    'Titip Jalur: Nol Emisi, Hemat Waktu',
+                                    style: TextStyle(
+                                      fontFamily: 'Roboto',
+                                      color: Color(0xFFD1FAE5),
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            FrostedCircleIcon(
+                              icon: Icons.radar_rounded,
+                              tooltip: 'Buka Feed Rute',
+                              size: 40,
+                              onPressed: () {
+                                if (widget.onExploreFeed != null) {
+                                  widget.onExploreFeed!();
+                                } else {
+                                  Navigator.of(context)
+                                      .pushNamed(AppRoutes.dashboard);
+                                }
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+
+                      // Interactive Area Sparkline Chart + Matte Black Floating Tooltip
+                      FadeSlideEntry.staggered(
+                        index: 2,
+                        child: ActivitySparklineChart(
+                          key: ValueKey('chart_$_activeAnalyticsMode'),
+                          points: chartPoints,
+                          initialSelectedIndex: 3,
+                        ),
+                      ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 18),
-
-                // 4. Live Stats Kampus
-                FadeSlideEntry.staggered(
-                  index: 4,
-                  child: _buildLiveStatsSection(context, feedState),
-                ),
-              ],
+              ),
             ),
-          ),
+
+            // 2. Clean White Lower Canvas (Cara Kerja -> Categories -> Live Stats)
+            ResponsiveContainer(
+              maxWidth: 650,
+              padding: const EdgeInsets.fromLTRB(16, 20, 16, 94),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Section A: Cara Kerja TitipJalur (positioned ABOVE Mau Titip Apa)
+                  FadeSlideEntry.staggered(
+                    index: 2,
+                    child: _buildTutorialSection(context),
+                  ),
+                  const SizedBox(height: 22),
+
+                  // Section B: Mau Titip Apa Hari Ini? (Reference Categories Bento Grid)
+                  FadeSlideEntry.staggered(
+                    index: 3,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildQuickActionsHeader(context),
+                        const SizedBox(height: 12),
+                        _buildQuickActionsGrid(context),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+
+                  // Section C: Ringkasan Ekosistem Kampus
+                  FadeSlideEntry.staggered(
+                    index: 4,
+                    child: _buildLiveStatsSection(context, feedState),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
       floatingActionButton: BentoPressScale(
@@ -125,13 +361,14 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
         child: FloatingActionButton.extended(
           heroTag: 'homepage_create_errand_fab',
           tooltip: 'Buat pesanan titipan baru',
-          onPressed: () => Navigator.of(context).pushNamed(AppRoutes.createErrand),
-          backgroundColor: _primaryEmerald,
+          onPressed: () =>
+              Navigator.of(context).pushNamed(AppRoutes.createErrand),
+          backgroundColor: _matteBlack,
           foregroundColor: Colors.white,
           elevation: 0,
           highlightElevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(28),
           ),
           icon: const Icon(Icons.add_rounded, size: 19),
           label: const Text(
@@ -147,7 +384,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
     );
   }
 
-  Widget _buildInlineGreetingHeader(
+  Widget _buildStageHeaderBar(
     BuildContext context,
     String userName,
     String userInitial,
@@ -157,7 +394,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
         Hero(
           tag: 'titipjalur_logo',
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(11),
             child: SizedBox(
               width: 36,
               height: 36,
@@ -166,12 +403,12 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
                 fit: BoxFit.cover,
                 errorBuilder: (_, __, ___) => CircleAvatar(
                   radius: 18,
-                  backgroundColor: _tonalMint,
+                  backgroundColor: Colors.white.withValues(alpha: 0.18),
                   child: Text(
                     userInitial,
                     style: const TextStyle(
                       fontFamily: 'Roboto',
-                      color: _primaryEmerald,
+                      color: Colors.white,
                       fontWeight: FontWeight.bold,
                       fontSize: 15,
                     ),
@@ -189,9 +426,10 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
             children: [
               KineticTextReveal(
                 text: 'Halo, $userName',
+                mutedColor: const Color(0xFFA7F3D0),
                 style: const TextStyle(
                   fontFamily: 'Roboto',
-                  color: _charcoalInk,
+                  color: Colors.white,
                   fontSize: 15.5,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.2,
@@ -203,10 +441,10 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
               Row(
                 children: [
                   Container(
-                    width: 7,
-                    height: 7,
+                    width: 6.5,
+                    height: 6.5,
                     decoration: const BoxDecoration(
-                      color: _primaryEmerald,
+                      color: Color(0xFF6EE7B7),
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -215,7 +453,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
                     'Komuter Siap Bantu',
                     style: TextStyle(
                       fontFamily: 'Roboto',
-                      color: Color(0xFF6B7280),
+                      color: Color(0xFFD1FAE5),
                       fontSize: 11.5,
                       fontWeight: FontWeight.w500,
                     ),
@@ -225,249 +463,74 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
             ],
           ),
         ),
-        CircleAvatar(
-          radius: 19,
-          backgroundColor: Colors.white,
-          child: IconButton(
-            tooltip: 'Notifikasi',
-            padding: EdgeInsets.zero,
-            icon: const Icon(
-              Icons.notifications_none_rounded,
-              color: _charcoalInk,
-              size: 20,
-            ),
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Belum ada notifikasi baru.'),
-                  duration: Duration(seconds: 2),
-                ),
-              );
-            },
-          ),
+        FrostedCircleIcon(
+          icon: Icons.notifications_none_rounded,
+          tooltip: 'Notifikasi',
+          onPressed: () {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Belum ada notifikasi baru.'),
+                duration: Duration(seconds: 2),
+              ),
+            );
+          },
         ),
       ],
     );
   }
 
-  // --- 1. SEAMLESS HERO BANNER ---
-  Widget _buildHeroBanner() {
-    return Container(
-      width: double.infinity,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: _darkEmerald,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Stack(
-        children: [
-          Positioned(
-            right: 0,
-            top: 0,
-            bottom: 0,
-            width: 215,
-            child: Image.asset(
-              'assets/images/hero_commuter.png',
-              fit: BoxFit.cover,
-              alignment: Alignment.centerRight,
-              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-            ),
+  Widget _buildStageToggleChip({
+    required String label,
+    required IconData icon,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          curve: BentoCurves.expoOut,
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? Colors.white.withValues(alpha: 0.22)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(20),
           ),
-          // Same-hue tonal scrim so text remains legible without a hard vertical border
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    _darkEmerald,
-                    _darkEmerald.withValues(alpha: 0.94),
-                    _darkEmerald.withValues(alpha: 0.55),
-                    _darkEmerald.withValues(alpha: 0.0),
-                  ],
-                  stops: const [0.0, 0.42, 0.68, 1.0],
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 15, color: Colors.white),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: 'Roboto',
+                    fontSize: 12,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                    color: Colors.white.withValues(alpha: isSelected ? 1.0 : 0.8),
+                  ),
                 ),
               ),
-            ),
+            ],
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 18, 132, 18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.eco_rounded, color: Color(0xFFA7F3D0), size: 12),
-                      SizedBox(width: 5),
-                      Flexible(
-                        child: Text(
-                          'Kampus Nol Emisi',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontFamily: 'Roboto',
-                            color: Colors.white,
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 10),
-                const KineticTextReveal(
-                  text: 'Titip Jalur: Nol Emisi, Hemat Waktu',
-                  mutedColor: Color(0xFFA7F3D0),
-                  style: TextStyle(
-                    fontFamily: 'Roboto',
-                    color: Colors.white,
-                    fontSize: 17.5,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.3,
-                    height: 1.2,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Hubungkan kebutuhan titipan dengan rute komuter kampus yang searah.',
-                  style: TextStyle(
-                    fontFamily: 'Roboto',
-                    color: Colors.white.withValues(alpha: 0.9),
-                    fontSize: 11.5,
-                    height: 1.4,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
 
-  // --- 2. QUICK ACTIONS ---
-  Widget _buildQuickActionsHeader() {
-    return const Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Mau Titip Apa Hari Ini?',
-          style: TextStyle(
-            fontFamily: 'Roboto',
-            fontSize: 16.5,
-            fontWeight: FontWeight.w700,
-            color: _charcoalInk,
-            letterSpacing: -0.2,
-          ),
-        ),
-        SizedBox(height: 2),
-        Text(
-          'Pilih kategori cepat untuk membuat permintaan titip',
-          style: TextStyle(
-            fontFamily: 'Roboto',
-            fontSize: 12.5,
-            color: Color(0xFF6B7280),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildQuickActionsGrid(BuildContext context) {
-    const actions = ErrandCategorySpec.presets;
-
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 10,
-        mainAxisSpacing: 10,
-        childAspectRatio: 2.7,
-      ),
-      itemCount: actions.length,
-      itemBuilder: (context, index) {
-        final item = actions[index];
-        return BentoPressScale(
-          pressedScale: 0.96,
-          onTap: () => Navigator.of(context).pushNamed(
-            AppRoutes.createErrand,
-            arguments: item.key,
-          ),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: _hairlineBorder, width: 1),
-            ),
-            child: Row(
-              children: [
-                CircleAvatar(
-                  radius: 18,
-                  backgroundColor: item.backgroundColor,
-                  child: Icon(
-                    item.icon,
-                    size: 18,
-                    color: item.foregroundColor,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        item.quickTitle,
-                        style: const TextStyle(
-                          fontFamily: 'Roboto',
-                          fontWeight: FontWeight.w700,
-                          fontSize: 12.5,
-                          color: _charcoalInk,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 1),
-                      Text(
-                        item.quickSubtitle,
-                        style: const TextStyle(
-                          fontFamily: 'Roboto',
-                          fontSize: 10.5,
-                          color: Color(0xFF6B7280),
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  // --- 3. COMPACT SEGMENTED TUTORIAL ---
+  // --- SECTION A: COMPACT SEGMENTED TUTORIAL ---
   Widget _buildTutorialSection(BuildContext context) {
     final activeStep = _tutorialSteps[_activeStepIndex];
 
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _surfaceBento,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: _hairlineBorder, width: 1),
       ),
@@ -479,7 +542,11 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
             children: [
               const Row(
                 children: [
-                  Icon(Icons.auto_stories_rounded, color: _primaryEmerald, size: 18),
+                  Icon(
+                    Icons.auto_stories_rounded,
+                    color: _primaryEmerald,
+                    size: 18,
+                  ),
                   SizedBox(width: 8),
                   Text(
                     'Cara Kerja TitipJalur',
@@ -523,11 +590,11 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
           ),
           const SizedBox(height: 12),
 
-          // CollectUI-style segmented step pills
+          // CollectUI segmented pills with matte black active contrast
           Container(
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
-              color: const Color(0xFFF3F4F6),
+              color: const Color(0xFFEDF0F4),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
@@ -542,7 +609,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
                       curve: BentoCurves.expoOut,
                       padding: const EdgeInsets.symmetric(vertical: 7),
                       decoration: BoxDecoration(
-                        color: isSelected ? Colors.white : Colors.transparent,
+                        color: isSelected ? _matteBlack : Colors.transparent,
                         borderRadius: BorderRadius.circular(9),
                       ),
                       child: Text(
@@ -551,8 +618,11 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
                         style: TextStyle(
                           fontFamily: 'Roboto',
                           fontSize: 11.5,
-                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                          color: isSelected ? _primaryEmerald : const Color(0xFF6B7280),
+                          fontWeight:
+                              isSelected ? FontWeight.w700 : FontWeight.w500,
+                          color: isSelected
+                              ? Colors.white
+                              : const Color(0xFF6B7280),
                         ),
                       ),
                     ),
@@ -597,13 +667,156 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
     );
   }
 
-  // --- 4. LIVE STATS KAMPUS ---
+  // --- SECTION B: CATEGORIES BENTO GRID ---
+  Widget _buildQuickActionsHeader(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        const Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Mau Titip Apa Hari Ini?',
+                style: TextStyle(
+                  fontFamily: 'Roboto',
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  color: _charcoalInk,
+                  letterSpacing: -0.2,
+                ),
+              ),
+              SizedBox(height: 2),
+              Text(
+                'Pilih kategori cepat untuk membuat permintaan titip',
+                style: TextStyle(
+                  fontFamily: 'Roboto',
+                  fontSize: 12,
+                  color: Color(0xFF6B7280),
+                ),
+              ),
+            ],
+          ),
+        ),
+        TextButton(
+          onPressed: () {
+            if (widget.onExploreFeed != null) {
+              widget.onExploreFeed!();
+            } else {
+              Navigator.of(context).pushNamed(AppRoutes.dashboard);
+            }
+          },
+          style: TextButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            minimumSize: Size.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+          child: const Text(
+            'Lihat Semua',
+            style: TextStyle(
+              fontFamily: 'Roboto',
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF6B7280),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildQuickActionsGrid(BuildContext context) {
+    const actions = ErrandCategorySpec.presets;
+
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        crossAxisSpacing: 10,
+        mainAxisSpacing: 10,
+        childAspectRatio: 2.35,
+      ),
+      itemCount: actions.length,
+      itemBuilder: (context, index) {
+        final item = actions[index];
+        return BentoPressScale(
+          pressedScale: 0.96,
+          onTap: () => Navigator.of(context).pushNamed(
+            AppRoutes.createErrand,
+            arguments: item.key,
+          ),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
+            decoration: BoxDecoration(
+              color: _surfaceBento,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: _hairlineBorder, width: 1),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        item.quickTitle,
+                        style: const TextStyle(
+                          fontFamily: 'Roboto',
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12.5,
+                          color: _charcoalInk,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Container(
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        color: item.backgroundColor,
+                        borderRadius: BorderRadius.circular(9),
+                        border: Border.all(color: item.borderColor, width: 1),
+                      ),
+                      child: Icon(
+                        item.icon,
+                        size: 15,
+                        color: item.foregroundColor,
+                      ),
+                    ),
+                  ],
+                ),
+                Text(
+                  item.quickSubtitle,
+                  style: const TextStyle(
+                    fontFamily: 'Roboto',
+                    fontSize: 11,
+                    color: Color(0xFF6B7280),
+                    fontWeight: FontWeight.w500,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  // --- SECTION C: LIVE STATS KAMPUS ---
   Widget _buildLiveStatsSection(
     BuildContext context,
     AsyncValue<List<ErrandModel>> feedState,
   ) {
     final errands = feedState.valueOrNull ?? [];
-    final activeCount = errands.where((e) => e.status == OrderStatus.open).length;
+    final activeCount =
+        errands.where((e) => e.status == OrderStatus.open).length;
     final displayActive = activeCount > 0 ? '$activeCount Titipan' : '5 Titipan';
 
     return Column(
@@ -669,17 +882,31 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _surfaceBento,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: _hairlineBorder, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CircleAvatar(
-            radius: 15,
-            backgroundColor: _tonalMint,
-            child: Icon(icon, size: 16, color: _primaryEmerald),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontFamily: 'Roboto',
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w500,
+                    color: Color(0xFF6B7280),
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              Icon(icon, size: 15, color: _primaryEmerald),
+            ],
           ),
           const SizedBox(height: 10),
           Text(
@@ -690,18 +917,6 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
               fontWeight: FontWeight.w800,
               color: _charcoalInk,
               fontFeatures: [FontFeature.tabularFigures()],
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: 2),
-          Text(
-            title,
-            style: const TextStyle(
-              fontFamily: 'Roboto',
-              fontSize: 10.5,
-              fontWeight: FontWeight.w500,
-              color: Color(0xFF6B7280),
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -719,24 +934,37 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: _hairlineBorder),
+          side: const BorderSide(color: Color(0xFFECEEF2)),
         ),
         title: const Row(
           children: [
             Icon(Icons.hub_outlined, color: _primaryEmerald),
             SizedBox(width: 8),
-            Text('Konsep Peer-to-Peer', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            Text(
+              'Konsep Peer-to-Peer',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+            ),
           ],
         ),
         content: const Text(
           'TitipJalur bukan jasa kurir komersil, melainkan komunitas gotong royong antar sesama mahasiswa.\n\n'
           'Sambil kamu berjalan kaki atau naik motor ke kelas atau kosan, kamu bisa membantu membelikan barang pesanan teman yang searah tanpa membuang waktu tambahan.',
-          style: TextStyle(fontSize: 13, height: 1.5, color: Color(0xFF4B5563)),
+          style: TextStyle(
+            fontSize: 13,
+            height: 1.5,
+            color: Color(0xFF4B5563),
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Mengerti', style: TextStyle(color: _primaryEmerald, fontWeight: FontWeight.w600)),
+            child: const Text(
+              'Mengerti',
+              style: TextStyle(
+                color: _primaryEmerald,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
         ],
       ),
