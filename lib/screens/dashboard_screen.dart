@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../controllers/errand_feed_notifier.dart';
 import '../models/errand_model.dart';
 import '../routes/app_routes.dart';
-import '../services/auth_service.dart';
 import '../widgets/bento_motion.dart';
 import '../widgets/errand_card.dart';
 import '../widgets/fade_slide_entry.dart';
@@ -140,167 +139,108 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final user = AuthService.instance.currentUser;
-    final userName = user?.name ?? 'Mahasiswa';
-
     final feedState = ref.watch(errandFeedNotifierProvider);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF6F7F9),
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        titleSpacing: 16,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
           children: [
-            Row(
-              children: [
-                Flexible(
-                  child: KineticTextReveal(
-                    text: 'Halo, $userName',
-                    overflow: TextOverflow.ellipsis,
-                    maxLines: 1,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF111827),
-                      letterSpacing: -0.2,
-                    ),
-                  ),
+            // Pinned Clean Filter Panel (Radius Slider + Refresh + Category Chips)
+            Container(
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                border: Border(
+                  bottom: BorderSide(color: Color(0xFFECEEF2)),
                 ),
-                const SizedBox(width: 6),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFECFDF5),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Text(
-                    'Komuter Aktif',
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF059669),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const Text(
-              'Rute Searah Kampus Bersama',
-              style: TextStyle(
-                fontSize: 11.5,
-                color: Color(0xFF6B7280),
-                fontWeight: FontWeight.w400,
               ),
-            ),
-          ],
-        ),
-        actions: [
-          CircleAvatar(
-            radius: 18,
-            backgroundColor: const Color(0xFFF3F4F6),
-            child: IconButton(
-              tooltip: 'Muat Ulang Feed',
-              padding: EdgeInsets.zero,
-              icon: const Icon(
-                Icons.refresh_rounded,
-                size: 18,
-                color: Color(0xFF111827),
-              ),
-              onPressed: () {
-                ref.read(errandFeedNotifierProvider.notifier).loadErrands();
-              },
-            ),
-          ),
-          const SizedBox(width: 4),
-          IconButton(
-            tooltip: 'Profil Saya',
-            icon: const CircleAvatar(
-              radius: 17,
-              backgroundColor: Color(0xFFECFDF5),
-              child: Icon(Icons.person_outline_rounded, size: 18, color: Color(0xFF059669)),
-            ),
-            onPressed: () {
-              Navigator.pushNamed(context, AppRoutes.profile);
-            },
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
-      body: Column(
-        children: [
-          // Pinned Clean Filter Panel (Radius Slider + Category Chips)
-          Container(
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              border: Border(
-                top: BorderSide(color: Color(0xFFECEEF2)),
-                bottom: BorderSide(color: Color(0xFFECEEF2)),
-              ),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            child: ResponsiveContainer(
-              maxWidth: 960,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Compact Radius Header Row
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.radar_rounded,
-                        size: 16,
-                        color: Color(0xFF059669),
-                      ),
-                      const SizedBox(width: 6),
-                      const Flexible(
-                        child: Text(
-                          'Radius Pengantaran:',
-                          overflow: TextOverflow.ellipsis,
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+              child: ResponsiveContainer(
+                maxWidth: 960,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Compact Radius Header Row + Refresh action
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.radar_rounded,
+                          size: 16,
+                          color: Color(0xFF059669),
+                        ),
+                        const SizedBox(width: 6),
+                        const Flexible(
+                          child: Text(
+                            'Radius Pengantaran:',
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF1E293B),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF059669)
+                                .withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            '${_radiusKm.toStringAsFixed(1)} km',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF059669),
+                            ),
+                          ),
+                        ),
+                        const Spacer(),
+                        Text(
+                          'Max 5 km',
                           style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFF1E293B),
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w500,
+                            color: Colors.grey.shade500,
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF059669)
-                              .withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          '${_radiusKm.toStringAsFixed(1)} km',
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF059669),
+                        const SizedBox(width: 8),
+                        Container(
+                          width: 32,
+                          height: 32,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFFF3F4F6),
+                            shape: BoxShape.circle,
+                          ),
+                          child: IconButton(
+                            tooltip: 'Muat Ulang Feed',
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(
+                              minWidth: 32,
+                              minHeight: 32,
+                            ),
+                            icon: const Icon(
+                              Icons.refresh_rounded,
+                              size: 17,
+                              color: Color(0xFF111827),
+                            ),
+                            onPressed: () {
+                              ref
+                                  .read(errandFeedNotifierProvider.notifier)
+                                  .loadErrands();
+                            },
                           ),
                         ),
-                      ),
-                      const Spacer(),
-                      Text(
-                        'Max 5 km',
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.grey.shade500,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
+                      ],
+                    ),
+                    const SizedBox(height: 2),
 
                   // Ultra-compact Slider with zero default vertical margin
                   SliderTheme(
@@ -484,7 +424,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                               final isWide = constraints.maxWidth >= 680;
                               if (isWide) {
                                 return GridView.builder(
-                                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 92),
                                   gridDelegate:
                                       const SliverGridDelegateWithFixedCrossAxisCount(
                                     crossAxisCount: 2,
@@ -519,7 +459,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                               return ListView.builder(
                                 padding: const EdgeInsets.only(
                                   top: 4,
-                                  bottom: 24,
+                                  bottom: 92,
                                 ),
                                 itemCount: filtered.length,
                                 itemBuilder: (context, index) {
@@ -559,9 +499,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           ),
         ],
       ),
+      ),
       floatingActionButton: BentoPressScale(
         pressedScale: 0.96,
         child: FloatingActionButton.extended(
+          heroTag: 'dashboard_create_errand_fab',
           tooltip: 'Buat pesanan titipan baru',
           onPressed: _openCreateErrandScreen,
           backgroundColor: const Color(0xFF059669),

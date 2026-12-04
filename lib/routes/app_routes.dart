@@ -64,8 +64,10 @@ class AppRoutes {
           settings: settings,
         );
       case createErrand:
+        final initialCategory =
+            settings.arguments is String ? settings.arguments as String : null;
         return MaterialPageRoute(
-          builder: (_) => const CreateErrandScreen(),
+          builder: (_) => CreateErrandScreen(initialCategory: initialCategory),
           settings: settings,
         );
       default:

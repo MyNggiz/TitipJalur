@@ -9,7 +9,12 @@ import '../widgets/primary_button.dart';
 import '../widgets/responsive_container.dart';
 
 class CreateErrandScreen extends ConsumerStatefulWidget {
-  const CreateErrandScreen({super.key});
+  final String? initialCategory;
+
+  const CreateErrandScreen({
+    super.key,
+    this.initialCategory,
+  });
 
   @override
   ConsumerState<CreateErrandScreen> createState() => _CreateErrandScreenState();
@@ -41,7 +46,12 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
       final notifier = ref.read(errandFormNotifierProvider.notifier);
       notifier.reset();
       notifier.setTip(_tipController.text);
-      notifier.setCategory('Kantin');
+      final initialCat = widget.initialCategory;
+      notifier.setCategory(
+        (initialCat != null && _categoryOptions.contains(initialCat))
+            ? initialCat
+            : 'Kantin',
+      );
     });
   }
 

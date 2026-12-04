@@ -3,7 +3,7 @@
 > **Aplikasi:** TitipJalur (`version: 1.1.0+2` di [`pubspec.yaml`](../pubspec.yaml))  
 > **Repositori:** [`https://github.com/MyNggiz/TitipJalur`](https://github.com/MyNggiz/TitipJalur)  
 > **Pola Arsitektur:** **Layer-First Modular Architecture + Repository Pattern (Riverpod)**  
-> **Total Kode Produksi (`lib/`):** **37 file Dart** | **Analisis Statis:** `0` issues (`flutter analyze lib`) | **Pengujian:** **218/218** lulus (`23` file test)
+> **Total Kode Produksi (`lib/`):** **37 file Dart** | **Analisis Statis:** `0` issues (`flutter analyze lib`) | **Pengujian:** **221/221** lulus (`23` file test)
 
 ---
 
@@ -104,7 +104,7 @@ Hasil verifikasi impor langsung di `lib/`:
 
 ### A. Mengapa **Layer-First + Repository Pattern** (bukan *Flat Folder*)?
 1. **Pemisahan Tanggung Jawab (*Separation of Concerns*):** Perubahan desain UI pada `screens/` atau `widgets/` (seperti redesign Clean Minimalist di P11) tidak pernah menyentuh aturan validasi bisnis (`errand_business_validator.dart`) maupun logika penyimpanan (`errand_local_storage_service.dart`).
-2. **Testabilitas Tinggi melalui Abstraksi & Dependency Injection:** Kontrak abstrak pada `repositories/` (`ErrandRepository`, `ProfileRepository`) dan `services/` (`IPodCameraService`, `IGeoLocationService`, `IAppNotificationService`) memungkinkan Riverpod *provider override* di `test/` sehingga seluruh **218 unit & widget test** dapat berjalan deterministik di CI tanpa emulator Android, GPS nyata, kamera fisik, maupun server backend aktif.
+2. **Testabilitas Tinggi melalui Abstraksi & Dependency Injection:** Kontrak abstrak pada `repositories/` (`ErrandRepository`, `ProfileRepository`) dan `services/` (`IPodCameraService`, `IGeoLocationService`, `IAppNotificationService`) memungkinkan Riverpod *provider override* di `test/` sehingga seluruh **221 unit & widget test** dapat berjalan deterministik di CI tanpa emulator Android, GPS nyata, kamera fisik, maupun server backend aktif.
 3. **Orkestrasi Tunggal yang Aman:** [`ErrandRepositoryImpl`](../lib/repositories/errand_repository.dart#L32) menyatukan validasi bisnis, panggilan API, persistensi lokal dengan *rollback* saat gagal tulis, dan notifikasi lokal di satu tempat — mencegah duplikasi logika lintas halaman.
 
 ### B. Mengapa **Layer-First** (bukan *Deep Feature-First* seperti Rancangan Awal P2)?
@@ -138,5 +138,5 @@ Sebagai bentuk evaluasi rekayasa yang jujur untuk presentasi P12:
 | **Kontrol Versi & Branching** | `v1.0` (baseline `8d8c81c`), `v1.0_dev` (bugfix & fitur), `V1.1` (live release) |
 | **Pelacakan Issue** | GitHub Issues `#1`–`#10` (`#1`–`#5` bug ditutup, `#6`–`#10` fitur/backlog) — detail di [`P11/README.md`](../P11/README.md) |
 | **CI/CD Gatekeeper** | [`.github/workflows/ci_cd.yml`](../.github/workflows/ci_cd.yml): `flutter analyze lib` + `flutter test` wajib hijau sebelum `flutter build apk --release` |
-| **Kualitas & Uji Otomatis** | `flutter analyze lib`: **0 issues** \| `flutter test`: **218/218 lulus** pada `23` file uji |
+| **Kualitas & Uji Otomatis** | `flutter analyze lib`: **0 issues** \| `flutter test`: **221/221 lulus** pada `23` file uji |
 | **Rilis APK Android** | APK release dibangun di GitHub Actions & terpublikasi di GitHub Release `V1.1` (salinan RC sebelumnya juga terdokumentasi di [`P10/README.md`](../P10/README.md)) |

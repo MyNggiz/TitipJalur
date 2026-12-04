@@ -10,6 +10,7 @@ import 'package:titip_jalur/routes/app_routes.dart';
 import 'package:titip_jalur/screens/create_errand_screen.dart';
 import 'package:titip_jalur/screens/dashboard_screen.dart';
 import 'package:titip_jalur/screens/errand_orders_page.dart';
+import 'package:titip_jalur/screens/homepage_screen.dart';
 import 'package:titip_jalur/screens/login_screen.dart';
 import 'package:titip_jalur/services/auth_service.dart';
 import 'package:titip_jalur/services/errand_local_storage_service.dart';
@@ -1080,6 +1081,99 @@ void main() {
 
       await tester.pumpAndSettle();
       expect(find.text('Titip Jalur Kampus'), findsOneWidget);
+    });
+
+    testWidgets(
+        '6.6 HomepageScreen puts inline Halo inside scroll body, Cara Kerja above Mau Titip Apa Hari Ini, and bottom-right FAB',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final repo = ErrandRepositoryImpl(initialErrands: []);
+      final notifier = ErrandFeedNotifier(repo);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            errandRepositoryProvider.overrideWithValue(repo),
+            errandFeedNotifierProvider.overrideWith((ref) => notifier),
+          ],
+          child: const MaterialApp(
+            onGenerateRoute: AppRoutes.onGenerateRoute,
+            home: HomepageScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AppBar), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(SingleChildScrollView),
+          matching: find.textContaining('Halo,'),
+        ),
+        findsOneWidget,
+      );
+
+      final caraKerjaDy = tester.getTopLeft(find.text('Cara Kerja TitipJalur')).dy;
+      final quickActionsDy = tester.getTopLeft(find.text('Mau Titip Apa Hari Ini?')).dy;
+      expect(caraKerjaDy, lessThan(quickActionsDy));
+
+      expect(find.text('Buat Permintaan Titip Baru'), findsNothing);
+      expect(find.textContaining('Jelajahi Feed Komuter'), findsNothing);
+      expect(find.byType(FloatingActionButton), findsOneWidget);
+      expect(find.text('Titip Cepat'), findsOneWidget);
+    });
+
+    testWidgets('6.7 DashboardScreen removes Halo AppBar header while retaining refresh and filter controls',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final repo = ErrandRepositoryImpl(initialErrands: []);
+      final notifier = ErrandFeedNotifier(repo);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            errandRepositoryProvider.overrideWithValue(repo),
+            errandFeedNotifierProvider.overrideWith((ref) => notifier),
+          ],
+          child: const MaterialApp(home: DashboardScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AppBar), findsNothing);
+      expect(find.textContaining('Halo,'), findsNothing);
+      expect(find.byTooltip('Muat Ulang Feed'), findsOneWidget);
+      expect(find.textContaining('Radius Pengantaran:'), findsOneWidget);
+    });
+
+    testWidgets('6.8 Tapping Homepage quick action category prefills CreateErrandScreen',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final repo = ErrandRepositoryImpl(initialErrands: []);
+      final notifier = ErrandFeedNotifier(repo);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            errandRepositoryProvider.overrideWithValue(repo),
+            errandFeedNotifierProvider.overrideWith((ref) => notifier),
+          ],
+          child: const MaterialApp(
+            onGenerateRoute: AppRoutes.onGenerateRoute,
+            home: HomepageScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final atkCard = find.text('Titip ATK/Print');
+      await tester.ensureVisible(atkCard);
+      await tester.tap(atkCard);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CreateErrandScreen), findsOneWidget);
+      final atkChip = tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'ATK'));
+      expect(atkChip.selected, isTrue);
     });
   });
 }
