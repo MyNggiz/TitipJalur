@@ -11,17 +11,20 @@ import 'package:titip_jalur/routes/app_routes.dart';
 import 'package:titip_jalur/screens/account_settings_screen.dart';
 import 'package:titip_jalur/screens/create_errand_screen.dart';
 import 'package:titip_jalur/screens/dashboard_screen.dart';
+import 'package:titip_jalur/screens/detail_screen.dart';
 import 'package:titip_jalur/screens/errand_orders_page.dart';
 import 'package:titip_jalur/screens/homepage_screen.dart';
 import 'package:titip_jalur/screens/login_screen.dart';
 import 'package:titip_jalur/screens/main_shell_screen.dart';
 import 'package:titip_jalur/services/auth_service.dart';
 import 'package:titip_jalur/services/errand_local_storage_service.dart';
+import 'package:titip_jalur/services/geo_location_service.dart';
 import 'package:titip_jalur/controllers/errand_feed_notifier.dart';
 import 'package:titip_jalur/widgets/app_text_field.dart';
 import 'package:titip_jalur/widgets/bento_motion.dart';
 import 'package:titip_jalur/widgets/emerald_stage_header.dart';
 import 'package:titip_jalur/widgets/errand_card.dart';
+import 'package:titip_jalur/widgets/location_verification_card.dart';
 import '../font_loader_helper.dart';
 
 void main() {
@@ -1944,4 +1947,336 @@ void main() {
       expect(find.text('Halo, Citra Kirana'), findsOneWidget);
     });
   });
+
+  group('P13 Live Phone GPS Location & Coordinate Sharing', () {
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      await AuthService.instance.loginAsGuest(role: 'Mahasiswa');
+    });
+
+    test('13.1 ErrandModel round-trips pickup and dropoff coordinates cleanly', () {
+      const errand = ErrandModel(
+        id: 'err_gps_1',
+        item: 'Kopi Susu',
+        pickup: 'Kantin Utama',
+        dropoff: 'Lab RPL',
+        tip: 5000,
+        requester: 'Rina',
+        latitude: -7.3112,
+        longitude: 112.7279,
+        dropoffLatitude: -7.3125,
+        dropoffLongitude: 112.7286,
+      );
+
+      final jsonMap = errand.toMap();
+      final decoded = ErrandModel.fromJson(jsonMap);
+      final fromMapDecoded = ErrandModel.fromMap(jsonMap);
+
+      expect(decoded, equals(errand));
+      expect(fromMapDecoded, equals(errand));
+      expect(decoded.hasPickupCoordinates, isTrue);
+      expect(decoded.hasDropoffCoordinates, isTrue);
+      expect(decoded.formattedPickupCoordinates, '-7.3112, 112.7279');
+      expect(decoded.formattedDropoffCoordinates, '-7.3125, 112.7286');
+    });
+
+    testWidgets(
+      '13.2 CreateErrandScreen captures and saves pickup & dropoff GPS coordinates',
+      (tester) async {
+        final fakeGeo = _ScriptedGeoLocationService(
+          sequence: const [
+            GeoCoordinates(latitude: -7.3112, longitude: 112.7279),
+            GeoCoordinates(latitude: -7.3185, longitude: 112.7342),
+          ],
+        );
+        final repo = ErrandRepositoryImpl(initialErrands: []);
+        final notifier = ErrandFeedNotifier(repo);
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              geoLocationServiceProvider.overrideWithValue(fakeGeo),
+              errandRepositoryProvider.overrideWithValue(repo),
+              errandFeedNotifierProvider.overrideWith((ref) => notifier),
+            ],
+            child: MaterialApp(
+              home: Scaffold(
+                body: Builder(
+                  builder: (ctx) => ElevatedButton(
+                    onPressed: () {
+                      Navigator.of(ctx).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const CreateErrandScreen(),
+                        ),
+                      );
+                    },
+                    child: const Text('Buka Form'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Buka Form'));
+        await tester.pumpAndSettle();
+
+        await tester.enterText(
+          find.widgetWithText(AppTextField, 'Nama Barang / Pesanan'),
+          'Paket Modul Praktikum',
+        );
+
+        await tester.tap(find.byTooltip('Gunakan Koordinat GPS Kampus'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byTooltip('Gunakan Koordinat GPS Tujuan Antar'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('GPS Pengambilan Aktif'), findsOneWidget);
+        expect(find.text('GPS Tujuan Antar Aktif'), findsOneWidget);
+
+        final submitBtn = find.text('Kirim Permintaan Titipan');
+        await tester.ensureVisible(submitBtn);
+        await tester.tap(submitBtn);
+        await tester.pumpAndSettle();
+
+        final createdList = await tester.runAsync(() => repo.getErrands());
+        expect(createdList, hasLength(1));
+        final created = createdList!.first;
+        expect(created.latitude, -7.3112);
+        expect(created.longitude, 112.7279);
+        expect(created.dropoffLatitude, -7.3185);
+        expect(created.dropoffLongitude, 112.7342);
+        expect(created.distanceKm, 1.1);
+      },
+    );
+
+    testWidgets(
+      '13.3 DashboardScreen computes live Haversine distance when phone GPS is activated and handles denial gracefully',
+      (tester) async {
+        final errands = [
+          const ErrandModel(
+            id: 'err_near',
+            item: 'Titipan Dekat Ponsel',
+            pickup: 'Kantin Barat',
+            dropoff: 'Gedung A',
+            tip: 5000,
+            requester: 'Adi',
+            distanceKm: 4.5, // stale static distance > 3.0 default slider
+            latitude: -7.3114,
+            longitude: 112.7280,
+          ),
+          const ErrandModel(
+            id: 'err_far',
+            item: 'Titipan Jauh Dari Ponsel',
+            pickup: 'Warung Luar Kota',
+            dropoff: 'Gedung Z',
+            tip: 8000,
+            requester: 'Bela',
+            distanceKm: 0.4, // stale static distance < 3.0 default slider
+            latitude: -7.3500,
+            longitude: 112.7800,
+          ),
+        ];
+
+        final repo = ErrandRepositoryImpl(initialErrands: errands);
+        final notifier = ErrandFeedNotifier(repo);
+        final fakeGeo = _ScriptedGeoLocationService(
+          sequence: const [
+            GeoCoordinates(latitude: -7.3112, longitude: 112.7279),
+          ],
+          ready: false,
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              geoLocationServiceProvider.overrideWithValue(fakeGeo),
+              errandRepositoryProvider.overrideWithValue(repo),
+              errandFeedNotifierProvider.overrideWith((ref) => notifier),
+            ],
+            child: const MaterialApp(home: DashboardScreen()),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Initially uses static distanceKm before user activates GPS
+        expect(find.text('Titipan Jauh Dari Ponsel'), findsOneWidget);
+        expect(find.text('Titipan Dekat Ponsel'), findsNothing);
+
+        await tester.tap(find.text('Akses Lokasi'));
+        await tester.pumpAndSettle();
+
+        // After phone GPS activation, Haversine updates distances
+        expect(find.textContaining('GPS Ponsel Aktif'), findsOneWidget);
+        expect(find.text('GPS Live'), findsOneWidget);
+        expect(find.text('Titipan Dekat Ponsel'), findsOneWidget);
+        expect(find.text('Titipan Jauh Dari Ponsel'), findsNothing);
+
+        // Verify graceful denial handling
+        final deniedRepo = ErrandRepositoryImpl(initialErrands: [errands.last]);
+        final deniedNotifier = ErrandFeedNotifier(deniedRepo);
+        final deniedGeo = _ScriptedGeoLocationService(
+          errorToThrow: const LocationPermissionDeniedException(),
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              geoLocationServiceProvider.overrideWithValue(deniedGeo),
+              errandRepositoryProvider.overrideWithValue(deniedRepo),
+              errandFeedNotifierProvider.overrideWith((ref) => deniedNotifier),
+            ],
+            child: const MaterialApp(
+              key: ValueKey('denied_gps_dashboard'),
+              home: DashboardScreen(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Akses Lokasi'));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.textContaining('Izin akses lokasi GPS ditolak'),
+          findsWidgets,
+        );
+        expect(find.text('Titipan Jauh Dari Ponsel'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      '13.4 DetailScreen & ErrandOrdersPage verify phone GPS against requester dropoff target',
+      (tester) async {
+        const targetErrand = ErrandModel(
+          id: 'err_verify_1',
+          item: 'Steak Ayam Crispy',
+          pickup: 'Kantin Timur',
+          dropoff: 'Lab Komputer Gedung C',
+          tip: 6000,
+          requester: 'Nadia',
+          status: OrderStatus.accepted,
+          runnerId: 'usr_mhs_01',
+          runnerName: 'Mahasiswa',
+          latitude: -7.3112,
+          longitude: 112.7279,
+          dropoffLatitude: -7.3180,
+          dropoffLongitude: 112.7350,
+        );
+
+        final fakeGeoMatched = _ScriptedGeoLocationService(
+          sequence: const [
+            GeoCoordinates(latitude: -7.3181, longitude: 112.7351),
+          ],
+          ready: false,
+        );
+
+        final repo = ErrandRepositoryImpl(initialErrands: [targetErrand]);
+        final notifier = ErrandFeedNotifier(repo);
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              geoLocationServiceProvider.overrideWithValue(fakeGeoMatched),
+              errandRepositoryProvider.overrideWithValue(repo),
+              errandFeedNotifierProvider.overrideWith((ref) => notifier),
+            ],
+            child: const MaterialApp(
+              home: DetailScreen(errand: targetErrand),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Pin GPS Ambil: -7.3112, 112.7279'), findsOneWidget);
+        expect(find.text('Pin GPS Antar: -7.3180, 112.7350'), findsOneWidget);
+
+        final checkBtn = find.text('Cek Lokasi Ponsel Sekarang');
+        await tester.ensureVisible(checkBtn);
+        await tester.tap(checkBtn);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(LocationVerificationCard), findsOneWidget);
+        expect(
+          find.textContaining('Sesuai lokasi tujuan penitip'),
+          findsOneWidget,
+        );
+
+        // Also verify in ErrandOrdersPage Runner completion dialog
+        final fakeGeoFar = _ScriptedGeoLocationService(
+          sequence: const [
+            GeoCoordinates(latitude: -7.3112, longitude: 112.7279),
+          ],
+          ready: false,
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              geoLocationServiceProvider.overrideWithValue(fakeGeoFar),
+              errandRepositoryProvider.overrideWithValue(repo),
+              errandFeedNotifierProvider.overrideWith((ref) => notifier),
+            ],
+            child: const MaterialApp(
+              key: ValueKey('orders_gps_verify'),
+              home: Scaffold(body: ErrandOrdersPage()),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Switch to 'Tugas Belanja / Antar' tab
+        await tester.tap(find.text('Tugas Belanja / Antar'));
+        await tester.pumpAndSettle();
+
+        final completeBtn = find.text('Selesaikan Tugas');
+        await tester.ensureVisible(completeBtn);
+        await tester.tap(completeBtn);
+        await tester.pumpAndSettle();
+
+        expect(find.text('Selesaikan Tugas?'), findsOneWidget);
+        await tester.tap(find.text('Cek Lokasi Ponsel Sekarang'));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.textContaining('dari tujuan penitip'),
+          findsOneWidget,
+        );
+      },
+    );
+  });
+}
+
+class _ScriptedGeoLocationService extends GeoLocationService {
+  final List<GeoCoordinates> sequence;
+  final bool ready;
+  final Object? errorToThrow;
+  int _index = 0;
+
+  _ScriptedGeoLocationService({
+    this.sequence = const [],
+    this.ready = true,
+    this.errorToThrow,
+  });
+
+  @override
+  Future<bool> isLocationServiceReady() async => ready;
+
+  @override
+  Future<GeoCoordinates> getCurrentLocation() async {
+    if (errorToThrow != null) {
+      throw errorToThrow!;
+    }
+    if (sequence.isEmpty) {
+      return const GeoCoordinates(
+        latitude: GeoLocationService.campusDefaultLat,
+        longitude: GeoLocationService.campusDefaultLng,
+      );
+    }
+    final result = sequence[_index % sequence.length];
+    _index++;
+    return result;
+  }
 }

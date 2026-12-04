@@ -153,3 +153,90 @@ class GeoLocationService implements IGeoLocationService {
     return degrees * (math.pi / 180.0);
   }
 }
+
+/// Status kesesuaian lokasi ponsel pengguna terhadap titik GPS yang diatur penitip.
+enum LocationMatchStatus {
+  matched,
+  nearby,
+  far,
+  unavailable,
+}
+
+/// Hasil evaluasi jarak real-time antara koordinat ponsel pengguna dan koordinat target.
+class LocationProximityResult {
+  final LocationMatchStatus status;
+  final double? distanceKm;
+  final double? targetLatitude;
+  final double? targetLongitude;
+  final bool usedFallbackPickup;
+
+  const LocationProximityResult({
+    required this.status,
+    this.distanceKm,
+    this.targetLatitude,
+    this.targetLongitude,
+    this.usedFallbackPickup = false,
+  });
+
+  bool get hasDistance => distanceKm != null;
+  bool get isMatched => status == LocationMatchStatus.matched;
+
+  String get formattedDistance {
+    final km = distanceKm;
+    if (km == null) return '-';
+    if (km <= 0.05) return '< 50 m';
+    if (km < 1.0) return '${(km * 1000).round()} m';
+    return '${km.toStringAsFixed(1)} km';
+  }
+}
+
+/// Memformat pasangan koordinat GPS menjadi teks ringkas 4 desimal.
+String formatGeoCoordinates(GeoCoordinates coords) {
+  return '${coords.latitude.toStringAsFixed(4)}, ${coords.longitude.toStringAsFixed(4)}';
+}
+
+/// Mengevaluasi kesesuaian lokasi ponsel pengguna terhadap titik tujuan (atau titik ambil) penitip.
+LocationProximityResult evaluateLocationProximity({
+  required IGeoLocationService geoService,
+  required GeoCoordinates userLocation,
+  double? targetLatitude,
+  double? targetLongitude,
+  double? fallbackLatitude,
+  double? fallbackLongitude,
+  double matchedThresholdKm = 0.2,
+  double nearbyThresholdKm = 0.8,
+}) {
+  final hasPrimary = targetLatitude != null && targetLongitude != null;
+  final hasFallback = fallbackLatitude != null && fallbackLongitude != null;
+
+  if (!hasPrimary && !hasFallback) {
+    return const LocationProximityResult(status: LocationMatchStatus.unavailable);
+  }
+
+  final resolvedLat = hasPrimary ? targetLatitude : fallbackLatitude!;
+  final resolvedLng = hasPrimary ? targetLongitude : fallbackLongitude!;
+
+  final km = geoService.calculateDistanceKm(
+    startLatitude: userLocation.latitude,
+    startLongitude: userLocation.longitude,
+    endLatitude: resolvedLat,
+    endLongitude: resolvedLng,
+  );
+
+  final LocationMatchStatus status;
+  if (km <= matchedThresholdKm) {
+    status = LocationMatchStatus.matched;
+  } else if (km <= nearbyThresholdKm) {
+    status = LocationMatchStatus.nearby;
+  } else {
+    status = LocationMatchStatus.far;
+  }
+
+  return LocationProximityResult(
+    status: status,
+    distanceKm: km,
+    targetLatitude: resolvedLat,
+    targetLongitude: resolvedLng,
+    usedFallbackPickup: !hasPrimary && hasFallback,
+  );
+}

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/errand_model.dart';
 import '../repositories/errand_repository.dart';
+import '../services/geo_location_service.dart';
 
 class ErrandFormState {
   const ErrandFormState({
@@ -9,6 +10,10 @@ class ErrandFormState {
     this.dropoff = '',
     this.tip = '',
     this.category = 'Makanan',
+    this.pickupLatitude,
+    this.pickupLongitude,
+    this.dropoffLatitude,
+    this.dropoffLongitude,
     this.itemError,
     this.pickupError,
     this.dropoffError,
@@ -24,6 +29,10 @@ class ErrandFormState {
   final String dropoff;
   final String tip;
   final String category;
+  final double? pickupLatitude;
+  final double? pickupLongitude;
+  final double? dropoffLatitude;
+  final double? dropoffLongitude;
   final String? itemError;
   final String? pickupError;
   final String? dropoffError;
@@ -32,6 +41,11 @@ class ErrandFormState {
   final String? submitError;
   final bool isSuccess;
   final ErrandModel? lastCreatedErrand;
+
+  bool get hasPickupCoordinates =>
+      pickupLatitude != null && pickupLongitude != null;
+  bool get hasDropoffCoordinates =>
+      dropoffLatitude != null && dropoffLongitude != null;
 
   int get parsedTip {
     final cleanTip = tip.replaceAll(RegExp(r'[^0-9]'), '').trim();
@@ -52,6 +66,10 @@ class ErrandFormState {
     String? dropoff,
     String? tip,
     String? category,
+    Object? pickupLatitude = _sentinel,
+    Object? pickupLongitude = _sentinel,
+    Object? dropoffLatitude = _sentinel,
+    Object? dropoffLongitude = _sentinel,
     Object? itemError = _sentinel,
     Object? pickupError = _sentinel,
     Object? dropoffError = _sentinel,
@@ -67,6 +85,18 @@ class ErrandFormState {
       dropoff: dropoff ?? this.dropoff,
       tip: tip ?? this.tip,
       category: category ?? this.category,
+      pickupLatitude: identical(pickupLatitude, _sentinel)
+          ? this.pickupLatitude
+          : pickupLatitude as double?,
+      pickupLongitude: identical(pickupLongitude, _sentinel)
+          ? this.pickupLongitude
+          : pickupLongitude as double?,
+      dropoffLatitude: identical(dropoffLatitude, _sentinel)
+          ? this.dropoffLatitude
+          : dropoffLatitude as double?,
+      dropoffLongitude: identical(dropoffLongitude, _sentinel)
+          ? this.dropoffLongitude
+          : dropoffLongitude as double?,
       itemError: identical(itemError, _sentinel)
           ? this.itemError
           : itemError as String?,
@@ -121,7 +151,23 @@ class ErrandFormNotifier extends StateNotifier<ErrandFormState> {
         error = null;
       }
     }
+    if (value.trim().isEmpty) {
+      state = state.copyWith(
+        pickup: value,
+        pickupError: error,
+        pickupLatitude: null,
+        pickupLongitude: null,
+      );
+      return;
+    }
     state = state.copyWith(pickup: value, pickupError: error);
+  }
+
+  void setPickupCoordinates(double latitude, double longitude) {
+    state = state.copyWith(
+      pickupLatitude: latitude,
+      pickupLongitude: longitude,
+    );
   }
 
   void setDropoff(String value) {
@@ -136,7 +182,23 @@ class ErrandFormNotifier extends StateNotifier<ErrandFormState> {
         error = null;
       }
     }
+    if (value.trim().isEmpty) {
+      state = state.copyWith(
+        dropoff: value,
+        dropoffError: error,
+        dropoffLatitude: null,
+        dropoffLongitude: null,
+      );
+      return;
+    }
     state = state.copyWith(dropoff: value, dropoffError: error);
+  }
+
+  void setDropoffCoordinates(double latitude, double longitude) {
+    state = state.copyWith(
+      dropoffLatitude: latitude,
+      dropoffLongitude: longitude,
+    );
   }
 
   void setTip(String value) {
@@ -227,6 +289,16 @@ class ErrandFormNotifier extends StateNotifier<ErrandFormState> {
       final parsedTip =
           int.tryParse(cleanTip.isEmpty ? state.tip.trim() : cleanTip) ?? 0;
 
+      final double computedDistanceKm =
+          (state.hasPickupCoordinates && state.hasDropoffCoordinates)
+              ? GeoLocationService().calculateDistanceKm(
+                  startLatitude: state.pickupLatitude!,
+                  startLongitude: state.pickupLongitude!,
+                  endLatitude: state.dropoffLatitude!,
+                  endLongitude: state.dropoffLongitude!,
+                )
+              : 0.8;
+
       final newErrand = ErrandModel(
         id: 'err_${DateTime.now().millisecondsSinceEpoch}',
         item: state.item.trim(),
@@ -235,8 +307,12 @@ class ErrandFormNotifier extends StateNotifier<ErrandFormState> {
         tip: parsedTip,
         requester: requesterName,
         status: OrderStatus.open,
-        distanceKm: 0.8,
+        distanceKm: computedDistanceKm,
         category: state.category.isNotEmpty ? state.category : 'Makanan',
+        latitude: state.pickupLatitude,
+        longitude: state.pickupLongitude,
+        dropoffLatitude: state.dropoffLatitude,
+        dropoffLongitude: state.dropoffLongitude,
       );
 
       final created = await repository.createErrand(

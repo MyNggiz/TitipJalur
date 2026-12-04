@@ -368,6 +368,12 @@ class _CustomFormNotifier extends StateNotifier<ErrandFormState>
   void setPickup(String val) {}
 
   @override
+  void setPickupCoordinates(double latitude, double longitude) {}
+
+  @override
+  void setDropoffCoordinates(double latitude, double longitude) {}
+
+  @override
   void setTip(String val) {}
 
   @override

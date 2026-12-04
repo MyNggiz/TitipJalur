@@ -7,9 +7,11 @@ import '../models/errand_model.dart';
 import '../repositories/errand_repository.dart';
 import '../routes/app_routes.dart';
 import '../services/auth_service.dart';
+import '../services/geo_location_service.dart';
 import '../widgets/emerald_stage_header.dart';
 import '../widgets/errand_card.dart';
 import '../widgets/fade_slide_entry.dart';
+import '../widgets/location_verification_card.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/responsive_container.dart';
 import '../widgets/state_view.dart';
@@ -114,6 +116,9 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
   Future<void> _handleCompleteErrand(ErrandModel errand) async {
     String? selectedPhotoPath;
     String? permissionError;
+    GeoCoordinates? checkedLocation;
+    bool isCheckingLocation = false;
+    String? locationCheckError;
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -158,7 +163,40 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
                         color: Color(0xFF475569),
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 14),
+                    LocationVerificationCard(
+                      compact: true,
+                      errand: errand,
+                      geoService: ref.read(geoLocationServiceProvider),
+                      userLocation: checkedLocation,
+                      isChecking: isCheckingLocation,
+                      errorMessage: locationCheckError,
+                      onVerifyPressed: () async {
+                        setDialogState(() {
+                          isCheckingLocation = true;
+                          locationCheckError = null;
+                        });
+                        try {
+                          final coords = await ref
+                              .read(geoLocationServiceProvider)
+                              .getCurrentLocation();
+                          if (!context.mounted) return;
+                          setDialogState(() {
+                            checkedLocation = coords;
+                            isCheckingLocation = false;
+                            locationCheckError = null;
+                          });
+                        } catch (e) {
+                          if (!context.mounted) return;
+                          setDialogState(() {
+                            isCheckingLocation = false;
+                            locationCheckError =
+                                e.toString().replaceFirst('Exception: ', '');
+                          });
+                        }
+                      },
+                    ),
+                    const SizedBox(height: 14),
                     const Text(
                       'Bukti Foto Serah Terima (Kamera POD):',
                       style: TextStyle(

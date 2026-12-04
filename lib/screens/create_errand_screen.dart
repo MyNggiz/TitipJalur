@@ -6,6 +6,7 @@ import '../controllers/errand_form_notifier.dart';
 import '../models/errand_model.dart';
 import '../repositories/errand_repository.dart';
 import '../services/auth_service.dart';
+import '../services/geo_location_service.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/responsive_container.dart';
@@ -71,6 +72,55 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
   void _setExactTip(int amount) {
     _tipController.text = amount.toString();
     ref.read(errandFormNotifierProvider.notifier).setTip(amount.toString());
+  }
+
+  Future<void> _captureLocationForField({required bool isPickup}) async {
+    final formNotifier = ref.read(errandFormNotifierProvider.notifier);
+    try {
+      final coords =
+          await ref.read(geoLocationServiceProvider).getCurrentLocation();
+      final coordText = formatGeoCoordinates(coords);
+
+      if (isPickup) {
+        final existing = _pickupController.text.trim();
+        if (existing.isEmpty || existing.startsWith('Kantin Kampus UNESA (')) {
+          _pickupController.text = 'Kantin Kampus UNESA ($coordText)';
+        }
+        formNotifier.setPickup(_pickupController.text);
+        formNotifier.setPickupCoordinates(coords.latitude, coords.longitude);
+      } else {
+        final existing = _dropoffController.text.trim();
+        if (existing.isEmpty || existing.startsWith('Titik Antar Saya (')) {
+          _dropoffController.text = 'Titik Antar Saya ($coordText)';
+        }
+        formNotifier.setDropoff(_dropoffController.text);
+        formNotifier.setDropoffCoordinates(coords.latitude, coords.longitude);
+      }
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isPickup
+                ? 'Titik koordinat GPS berhasil disematkan ke formulir!'
+                : 'Lokasi tujuan antar berhasil disematkan untuk panduan Runner!',
+          ),
+          backgroundColor: const Color(0xFF059669),
+          duration: const Duration(seconds: 2),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Lokasi GPS: $e'),
+          backgroundColor: const Color(0xFFDC2626),
+          duration: const Duration(seconds: 3),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
   }
 
   Future<void> _handleSubmit() async {
@@ -288,40 +338,7 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
                       ),
                       onPressed: formState.isSubmitting
                           ? null
-                          : () async {
-                              try {
-                                final coords = await ref
-                                    .read(geoLocationServiceProvider)
-                                    .getCurrentLocation();
-                                final locationStr =
-                                    'Kantin Kampus UNESA (${coords.latitude.toStringAsFixed(4)}, ${coords.longitude.toStringAsFixed(4)})';
-                                _pickupController.text = locationStr;
-                                formNotifier.setPickup(locationStr);
-                                if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text(
-                                        'Titik koordinat GPS berhasil disematkan ke formulir!',
-                                      ),
-                                      backgroundColor: Color(0xFF059669),
-                                      duration: Duration(seconds: 2),
-                                      behavior: SnackBarBehavior.floating,
-                                    ),
-                                  );
-                                }
-                              } catch (e) {
-                                if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text('Lokasi GPS: $e'),
-                                      backgroundColor: const Color(0xFFDC2626),
-                                      duration: const Duration(seconds: 3),
-                                      behavior: SnackBarBehavior.floating,
-                                    ),
-                                  );
-                                }
-                              }
-                            },
+                          : () => _captureLocationForField(isPickup: true),
                     ),
                     errorText: formState.pickupError,
                     enabled: !formState.isSubmitting,
@@ -334,6 +351,17 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
                     controller: _dropoffController,
                     prefixIcon: PhosphorIconsRegular.mapPin,
                     textInputAction: TextInputAction.next,
+                    suffixIcon: IconButton(
+                      tooltip: 'Gunakan Koordinat GPS Tujuan Antar',
+                      icon: const Icon(
+                        PhosphorIconsBold.mapPinArea,
+                        color: Color(0xFF059669),
+                        size: 20,
+                      ),
+                      onPressed: formState.isSubmitting
+                          ? null
+                          : () => _captureLocationForField(isPickup: false),
+                    ),
                     errorText: formState.dropoffError,
                     enabled: !formState.isSubmitting,
                     onChanged: formNotifier.setDropoff,
@@ -358,6 +386,11 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
                     ],
                   );
                 },
+              ),
+              const SizedBox(height: 10),
+              _GpsSharingHintBanner(
+                hasPickupCoords: formState.hasPickupCoordinates,
+                hasDropoffCoords: formState.hasDropoffCoordinates,
               ),
               const SizedBox(height: 16),
               // Tip Amount
@@ -532,6 +565,115 @@ class _QuickTipChip extends StatelessWidget {
             color: isExact ? const Color(0xFF0284C7) : const Color(0xFF334155),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _GpsSharingHintBanner extends StatelessWidget {
+  final bool hasPickupCoords;
+  final bool hasDropoffCoords;
+
+  const _GpsSharingHintBanner({
+    required this.hasPickupCoords,
+    required this.hasDropoffCoords,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final bool hasAny = hasPickupCoords || hasDropoffCoords;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: hasAny ? const Color(0xFFECFDF5) : const Color(0xFFF8FAFC),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: hasAny ? const Color(0xFFA7F3D0) : const Color(0xFFE2E8F0),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                hasAny
+                    ? PhosphorIconsBold.navigationArrow
+                    : PhosphorIconsRegular.compass,
+                size: 16,
+                color: hasAny
+                    ? const Color(0xFF059669)
+                    : const Color(0xFF64748B),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  hasAny
+                      ? 'Koordinat lokasi tersimpan untuk membantu Runner menemukan titik ambil & antar serta memverifikasi lokasi.'
+                      : 'Tip: Ketuk ikon GPS pada Pengambilan & Tujuan agar Runner mudah menuju titik antar serta memverifikasi lokasi.',
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    height: 1.35,
+                    color: hasAny
+                        ? const Color(0xFF065F46)
+                        : const Color(0xFF475569),
+                    fontWeight: hasAny ? FontWeight.w600 : FontWeight.w500,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (hasAny) ...[
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                if (hasPickupCoords)
+                  const _CoordStatusChip(label: 'GPS Pengambilan Aktif'),
+                if (hasDropoffCoords)
+                  const _CoordStatusChip(label: 'GPS Tujuan Antar Aktif'),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _CoordStatusChip extends StatelessWidget {
+  final String label;
+
+  const _CoordStatusChip({required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: const Color(0xFFD1FAE5),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            PhosphorIconsFill.checkCircle,
+            size: 13,
+            color: Color(0xFF047857),
+          ),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF065F46),
+            ),
+          ),
+        ],
       ),
     );
   }

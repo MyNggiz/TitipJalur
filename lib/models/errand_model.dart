@@ -56,6 +56,8 @@ class ErrandModel {
   final String? proofOfDeliveryPath;
   final double? latitude;
   final double? longitude;
+  final double? dropoffLatitude;
+  final double? dropoffLongitude;
 
   const ErrandModel({
     required this.id,
@@ -73,7 +75,22 @@ class ErrandModel {
     this.proofOfDeliveryPath,
     this.latitude,
     this.longitude,
+    this.dropoffLatitude,
+    this.dropoffLongitude,
   });
+
+  bool get hasPickupCoordinates => latitude != null && longitude != null;
+  bool get hasDropoffCoordinates =>
+      dropoffLatitude != null && dropoffLongitude != null;
+  bool get hasAnyCoordinates => hasDropoffCoordinates || hasPickupCoordinates;
+
+  String? get formattedPickupCoordinates => hasPickupCoordinates
+      ? '${latitude!.toStringAsFixed(4)}, ${longitude!.toStringAsFixed(4)}'
+      : null;
+
+  String? get formattedDropoffCoordinates => hasDropoffCoordinates
+      ? '${dropoffLatitude!.toStringAsFixed(4)}, ${dropoffLongitude!.toStringAsFixed(4)}'
+      : null;
   String get formattedTip {
     if (tip <= 0) return 'Rp 0';
     final tipStr = tip.toString();
@@ -103,6 +120,8 @@ class ErrandModel {
     String? proofOfDeliveryPath,
     double? latitude,
     double? longitude,
+    double? dropoffLatitude,
+    double? dropoffLongitude,
   }) {
     return ErrandModel(
       id: id ?? this.id,
@@ -120,6 +139,8 @@ class ErrandModel {
       proofOfDeliveryPath: proofOfDeliveryPath ?? this.proofOfDeliveryPath,
       latitude: latitude ?? this.latitude,
       longitude: longitude ?? this.longitude,
+      dropoffLatitude: dropoffLatitude ?? this.dropoffLatitude,
+      dropoffLongitude: dropoffLongitude ?? this.dropoffLongitude,
     );
   }
 
@@ -140,6 +161,8 @@ class ErrandModel {
       if (proofOfDeliveryPath != null) 'proofOfDeliveryPath': proofOfDeliveryPath,
       if (latitude != null) 'latitude': latitude,
       if (longitude != null) 'longitude': longitude,
+      if (dropoffLatitude != null) 'dropoffLatitude': dropoffLatitude,
+      if (dropoffLongitude != null) 'dropoffLongitude': dropoffLongitude,
     };
   }
 
@@ -234,6 +257,8 @@ class ErrandModel {
     final podPath = json['proofOfDeliveryPath'] as String?;
     final lat = (json['latitude'] as num?)?.toDouble();
     final lng = (json['longitude'] as num?)?.toDouble();
+    final dropoffLat = (json['dropoffLatitude'] as num?)?.toDouble();
+    final dropoffLng = (json['dropoffLongitude'] as num?)?.toDouble();
     final requesterId = json['requesterId'] as String?;
     final runnerId = json['runnerId'] as String?;
     final runnerName = json['runnerName'] as String?;
@@ -254,6 +279,8 @@ class ErrandModel {
       proofOfDeliveryPath: podPath,
       latitude: lat,
       longitude: lng,
+      dropoffLatitude: dropoffLat,
+      dropoffLongitude: dropoffLng,
     );
   }
   factory ErrandModel.fromMap(Map<String, dynamic> map) {
@@ -287,13 +314,15 @@ class ErrandModel {
         proofOfDeliveryPath: map['proofOfDeliveryPath'] as String?,
         latitude: (map['latitude'] as num?)?.toDouble(),
         longitude: (map['longitude'] as num?)?.toDouble(),
+        dropoffLatitude: (map['dropoffLatitude'] as num?)?.toDouble(),
+        dropoffLongitude: (map['dropoffLongitude'] as num?)?.toDouble(),
       );
     }
   }
 
   @override
   String toString() {
-    return 'ErrandModel(id: $id, item: $item, pickup: $pickup, dropoff: $dropoff, tip: $tip, requester: $requester, status: $status, distanceKm: $distanceKm, category: $category, proofOfDeliveryPath: $proofOfDeliveryPath, latitude: $latitude, longitude: $longitude)';
+    return 'ErrandModel(id: $id, item: $item, pickup: $pickup, dropoff: $dropoff, tip: $tip, requester: $requester, status: $status, distanceKm: $distanceKm, category: $category, proofOfDeliveryPath: $proofOfDeliveryPath, latitude: $latitude, longitude: $longitude, dropoffLatitude: $dropoffLatitude, dropoffLongitude: $dropoffLongitude)';
   }
 
   @override
@@ -311,7 +340,9 @@ class ErrandModel {
         other.category == category &&
         other.proofOfDeliveryPath == proofOfDeliveryPath &&
         other.latitude == latitude &&
-        other.longitude == longitude;
+        other.longitude == longitude &&
+        other.dropoffLatitude == dropoffLatitude &&
+        other.dropoffLongitude == dropoffLongitude;
   }
 
   @override
@@ -327,7 +358,9 @@ class ErrandModel {
         category.hashCode ^
         proofOfDeliveryPath.hashCode ^
         latitude.hashCode ^
-        longitude.hashCode;
+        longitude.hashCode ^
+        dropoffLatitude.hashCode ^
+        dropoffLongitude.hashCode;
   }
 }
 

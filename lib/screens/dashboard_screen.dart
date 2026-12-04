@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../controllers/errand_feed_notifier.dart';
 import '../models/errand_model.dart';
+import '../repositories/errand_repository.dart';
 import '../routes/app_routes.dart';
+import '../services/geo_location_service.dart';
 import '../widgets/bento_motion.dart';
 import '../widgets/emerald_stage_header.dart';
 import '../widgets/errand_card.dart';
@@ -24,19 +26,119 @@ class DashboardScreen extends ConsumerStatefulWidget {
 class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   double _radiusKm = 3.0;
   String _selectedCategory = 'Semua';
+  GeoCoordinates? _userLocation;
+  bool _isLocating = false;
+  String? _locationError;
 
   static const Color _matteBlack = Color(0xFF09090B);
   static const Color _primaryEmerald = Color(0xFF059669);
 
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _tryAutoDetectLocation();
+    });
+  }
+
+  Future<void> _tryAutoDetectLocation() async {
+    try {
+      final geo = ref.read(geoLocationServiceProvider);
+      final ready = await geo.isLocationServiceReady();
+      if (!ready || !mounted) return;
+      await _activatePhoneLocation(showFeedback: false);
+    } catch (_) {
+      // Ignore silent auto-check errors in environments without GPS plugin/permission.
+    }
+  }
+
+  Future<void> _activatePhoneLocation({bool showFeedback = true}) async {
+    if (_isLocating) return;
+    setState(() {
+      _isLocating = true;
+      _locationError = null;
+    });
+
+    try {
+      final coords =
+          await ref.read(geoLocationServiceProvider).getCurrentLocation();
+      if (!mounted) return;
+      setState(() {
+        _userLocation = coords;
+        _isLocating = false;
+        _locationError = null;
+      });
+      if (showFeedback) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Lokasi ponsel aktif (${formatGeoCoordinates(coords)}). Jarak titipan diperbarui.',
+            ),
+            backgroundColor: _primaryEmerald,
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 2),
+          ),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      final cleanError = e.toString().replaceFirst('Exception: ', '');
+      setState(() {
+        _isLocating = false;
+        _locationError = cleanError;
+      });
+      if (showFeedback) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Akses lokasi ponsel: $cleanError'),
+            backgroundColor: const Color(0xFFB45309),
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      }
+    }
+  }
+
+  ErrandModel _withLiveDistance(
+    ErrandModel errand,
+    IGeoLocationService geo,
+  ) {
+    final userLoc = _userLocation;
+    if (userLoc == null) return errand;
+
+    final double? targetLat = errand.latitude ?? errand.dropoffLatitude;
+    final double? targetLng = errand.longitude ?? errand.dropoffLongitude;
+    if (targetLat == null || targetLng == null) return errand;
+
+    final liveKm = geo.calculateDistanceKm(
+      startLatitude: userLoc.latitude,
+      startLongitude: userLoc.longitude,
+      endLatitude: targetLat,
+      endLongitude: targetLng,
+    );
+    return errand.copyWith(distanceKm: liveKm);
+  }
+
   List<String> get _categories => ErrandCategorySpec.filterCategories;
 
-  List<ErrandModel> _filterErrands(List<ErrandModel> errands) {
-    return errands.where((errand) {
+  List<ErrandModel> _filterErrands(
+    List<ErrandModel> errands,
+    IGeoLocationService geo,
+  ) {
+    final result = errands
+        .map((e) => _withLiveDistance(e, geo))
+        .where((errand) {
       final inRadius = errand.distanceKm <= _radiusKm;
       final inCategory =
           ErrandCategorySpec.matchesFilter(errand, _selectedCategory);
       return inRadius && inCategory;
     }).toList();
+
+    if (_userLocation != null) {
+      result.sort((a, b) => a.distanceKm.compareTo(b.distanceKm));
+    }
+    return result;
   }
 
   Future<void> _handleAcceptErrand(ErrandModel errand) async {
@@ -292,6 +394,79 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                               ),
                             ),
                           ),
+                          const SizedBox(height: 6),
+                          Row(
+                            children: [
+                              Icon(
+                                _userLocation != null
+                                    ? PhosphorIconsFill.mapPin
+                                    : PhosphorIconsBold.navigationArrow,
+                                size: 13,
+                                color: _userLocation != null
+                                    ? const Color(0xFFA7F3D0)
+                                    : Colors.white.withValues(alpha: 0.8),
+                              ),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  _userLocation != null
+                                      ? 'GPS Ponsel Aktif (${formatGeoCoordinates(_userLocation!)})'
+                                      : (_locationError ??
+                                          'Akses GPS ponsel untuk jarak real-time'),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontFamily: 'Roboto',
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w500,
+                                    color: _locationError != null
+                                        ? const Color(0xFFFDE68A)
+                                        : const Color(0xFFD1FAE5),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              InkWell(
+                                borderRadius: BorderRadius.circular(999),
+                                onTap: _isLocating
+                                    ? null
+                                    : () => _activatePhoneLocation(
+                                          showFeedback: true,
+                                        ),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 9,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: _userLocation != null
+                                        ? const Color(0xFF047857)
+                                        : _matteBlack,
+                                    borderRadius: BorderRadius.circular(999),
+                                    border: Border.all(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.28,
+                                      ),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    _isLocating
+                                        ? 'Mencari...'
+                                        : (_userLocation != null
+                                            ? 'Perbarui GPS'
+                                            : 'Akses Lokasi'),
+                                    style: const TextStyle(
+                                      fontFamily: 'Roboto',
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
                         ],
                       ),
                     ),
@@ -414,8 +589,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     );
                   }
 
-                  // Filter berdasarkan slider radius dan kategori
-                  final filtered = _filterErrands(errands);
+                  // Filter berdasarkan slider radius, lokasi ponsel & kategori
+                  final geo = ref.read(geoLocationServiceProvider);
+                  final filtered = _filterErrands(errands, geo);
 
                   if (filtered.isEmpty) {
                     return EmptyStateView(
@@ -472,16 +648,22 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                   vertical: 3,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFF3F4F6),
+                                  color: _userLocation != null
+                                      ? const Color(0xFFECFDF5)
+                                      : const Color(0xFFF3F4F6),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
-                                child: const Text(
-                                  'P2P Kampus',
+                                child: Text(
+                                  _userLocation != null
+                                      ? 'GPS Live'
+                                      : 'P2P Kampus',
                                   style: TextStyle(
                                     fontFamily: 'Roboto',
                                     fontSize: 10.5,
                                     fontWeight: FontWeight.w600,
-                                    color: Color(0xFF6B7280),
+                                    color: _userLocation != null
+                                        ? const Color(0xFF047857)
+                                        : const Color(0xFF6B7280),
                                   ),
                                 ),
                               ),

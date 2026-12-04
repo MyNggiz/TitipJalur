@@ -3,7 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../controllers/errand_feed_notifier.dart';
 import '../models/errand_model.dart';
+import '../repositories/errand_repository.dart';
+import '../services/geo_location_service.dart';
 import '../services/mock_data_service.dart';
+import '../widgets/location_verification_card.dart';
 import '../widgets/primary_button.dart';
 
 class DetailScreen extends ConsumerStatefulWidget {
@@ -18,11 +21,60 @@ class DetailScreen extends ConsumerStatefulWidget {
 class _DetailScreenState extends ConsumerState<DetailScreen> {
   late ErrandModel _currentErrand;
   bool _isAccepting = false;
+  GeoCoordinates? _userLocation;
+  bool _isCheckingLocation = false;
+  String? _locationError;
 
   @override
   void initState() {
     super.initState();
     _currentErrand = widget.errand ?? MockDataService.getInitialErrands().first;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _tryAutoCheckLocation();
+    });
+  }
+
+  IGeoLocationService _resolveGeoService() {
+    try {
+      return ProviderScope.containerOf(context, listen: false)
+          .read(geoLocationServiceProvider);
+    } catch (_) {
+      return GeoLocationService();
+    }
+  }
+
+  Future<void> _tryAutoCheckLocation() async {
+    try {
+      final geo = _resolveGeoService();
+      if (await geo.isLocationServiceReady() && mounted) {
+        await _verifyPhoneLocation();
+      }
+    } catch (_) {
+      // Ignore silent auto-check errors in environments without GPS permission.
+    }
+  }
+
+  Future<void> _verifyPhoneLocation() async {
+    if (_isCheckingLocation) return;
+    setState(() {
+      _isCheckingLocation = true;
+      _locationError = null;
+    });
+    try {
+      final coords = await _resolveGeoService().getCurrentLocation();
+      if (!mounted) return;
+      setState(() {
+        _userLocation = coords;
+        _isCheckingLocation = false;
+        _locationError = null;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isCheckingLocation = false;
+        _locationError = e.toString().replaceFirst('Exception: ', '');
+      });
+    }
   }
 
   Future<void> _handleAcceptErrand() async {
@@ -418,6 +470,15 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
                                 color: Color(0xFF0F172A),
                               ),
                             ),
+                            if (errand.formattedPickupCoordinates != null) ...[
+                              const SizedBox(height: 6),
+                              _CoordinateBadge(
+                                label:
+                                    'Pin GPS Ambil: ${errand.formattedPickupCoordinates}',
+                                color: const Color(0xFF047857),
+                                bgColor: const Color(0xFFECFDF5),
+                              ),
+                            ],
                           ],
                         ),
                       ),
@@ -470,10 +531,28 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
                                 color: Color(0xFF0F172A),
                               ),
                             ),
+                            if (errand.formattedDropoffCoordinates != null) ...[
+                              const SizedBox(height: 6),
+                              _CoordinateBadge(
+                                label:
+                                    'Pin GPS Antar: ${errand.formattedDropoffCoordinates}',
+                                color: const Color(0xFFB91C1C),
+                                bgColor: const Color(0xFFFEF2F2),
+                              ),
+                            ],
                           ],
                         ),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 14),
+                  LocationVerificationCard(
+                    errand: errand,
+                    geoService: _resolveGeoService(),
+                    userLocation: _userLocation,
+                    isChecking: _isCheckingLocation,
+                    errorMessage: _locationError,
+                    onVerifyPressed: _verifyPhoneLocation,
                   ),
                 ],
               ),
@@ -681,6 +760,46 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
             const SizedBox(height: 24),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _CoordinateBadge extends StatelessWidget {
+  final String label;
+  final Color color;
+  final Color bgColor;
+
+  const _CoordinateBadge({
+    required this.label,
+    required this.color,
+    required this.bgColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(PhosphorIconsBold.mapPinLine, size: 12, color: color),
+          const SizedBox(width: 5),
+          Flexible(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: color,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -15,6 +15,10 @@ class MockDataService {
         status: OrderStatus.open,
         distanceKm: 0.4,
         category: 'Makanan',
+        latitude: -7.3112,
+        longitude: 112.7279,
+        dropoffLatitude: -7.3125,
+        dropoffLongitude: 112.7286,
       ),
       const ErrandModel(
         id: 'err_002',
@@ -26,6 +30,10 @@ class MockDataService {
         status: OrderStatus.open,
         distanceKm: 0.8,
         category: 'Dokumen',
+        latitude: -7.3134,
+        longitude: 112.7262,
+        dropoffLatitude: -7.3120,
+        dropoffLongitude: 112.7295,
       ),
       const ErrandModel(
         id: 'err_003',
@@ -37,6 +45,10 @@ class MockDataService {
         status: OrderStatus.accepted,
         distanceKm: 0.3,
         category: 'Minuman',
+        latitude: -7.3109,
+        longitude: 112.7269,
+        dropoffLatitude: -7.3119,
+        dropoffLongitude: 112.7278,
       ),
       const ErrandModel(
         id: 'err_004',
@@ -48,6 +60,10 @@ class MockDataService {
         status: OrderStatus.open,
         distanceKm: 1.2,
         category: 'Logistik',
+        latitude: -7.3180,
+        longitude: 112.7235,
+        dropoffLatitude: -7.3210,
+        dropoffLongitude: 112.7310,
       ),
       const ErrandModel(
         id: 'err_005',
@@ -59,6 +75,10 @@ class MockDataService {
         status: OrderStatus.completed,
         distanceKm: 0.5,
         category: 'Elektronik',
+        latitude: -7.3122,
+        longitude: 112.7285,
+        dropoffLatitude: -7.3115,
+        dropoffLongitude: 112.7268,
       ),
       const ErrandModel(
         id: 'err_006',
@@ -70,6 +90,10 @@ class MockDataService {
         status: OrderStatus.open,
         distanceKm: 0.9,
         category: 'Obat',
+        latitude: -7.3155,
+        longitude: 112.7312,
+        dropoffLatitude: -7.3130,
+        dropoffLongitude: 112.7290,
       ),
       const ErrandModel(
         id: 'err_007',
@@ -81,6 +105,10 @@ class MockDataService {
         status: OrderStatus.open,
         distanceKm: 1.1,
         category: 'Belanja',
+        latitude: -7.3075,
+        longitude: 112.7340,
+        dropoffLatitude: -7.3132,
+        dropoffLongitude: 112.7274,
       ),
       const ErrandModel(
         id: 'err_008',
@@ -92,6 +120,10 @@ class MockDataService {
         status: OrderStatus.open,
         distanceKm: 1.4,
         category: 'Laundry',
+        latitude: -7.3220,
+        longitude: 112.7205,
+        dropoffLatitude: -7.3185,
+        dropoffLongitude: 112.7342,
       ),
     ];
   }
