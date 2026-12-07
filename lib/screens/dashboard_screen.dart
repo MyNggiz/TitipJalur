@@ -6,6 +6,7 @@ import '../models/errand_model.dart';
 import '../repositories/errand_repository.dart';
 import '../routes/app_routes.dart';
 import '../services/geo_location_service.dart';
+import '../theme/app_design_tokens.dart';
 import '../widgets/bento_motion.dart';
 import '../widgets/emerald_stage_header.dart';
 import '../widgets/errand_card.dart';
@@ -30,8 +31,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   bool _isLocating = false;
   String? _locationError;
 
-  static const Color _matteBlack = Color(0xFF09090B);
-  static const Color _primaryEmerald = Color(0xFF059669);
+  static const Color _matteBlack = AppDesignTokens.inkStrong;
+  static const Color _primaryEmerald = AppDesignTokens.primaryEmerald;
 
   @override
   void initState() {
@@ -158,7 +159,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 color: Colors.white,
                 size: 20,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppDesignTokens.spaceSm),
               Expanded(
                 child: Text(
                   'Titipan "${errand.item}" berhasil diambil!',
@@ -169,8 +170,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           ),
           backgroundColor: _primaryEmerald,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
+          shape: const RoundedRectangleBorder(
+            borderRadius: AppDesignTokens.borderRadiusSm,
           ),
           duration: const Duration(seconds: 2),
         ),
@@ -208,7 +209,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         children: [
           // 1. Standardized Curved Emerald Stage Header (matching Home & Akun)
           EmeraldStageHeader(
-            padding: EdgeInsets.fromLTRB(16, topInset + 12, 16, 16),
+            padding: EdgeInsets.fromLTRB(
+              AppDesignTokens.pageMargin,
+              topInset + AppDesignTokens.spaceMd,
+              AppDesignTokens.pageMargin,
+              AppDesignTokens.cardPadding,
+            ),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 960),
@@ -232,10 +238,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                             height: 36,
                             decoration: BoxDecoration(
                               color: Colors.white.withValues(alpha: 0.16),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.24),
-                              ),
+                              borderRadius: AppDesignTokens.borderRadiusSm,
                             ),
                             child: const Icon(
                               PhosphorIconsBold.compass,
@@ -243,8 +246,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                               color: Colors.white,
                             ),
                           ),
-                        const SizedBox(width: 11),
-                        const Expanded(
+                        const SizedBox(width: AppDesignTokens.spaceMd),
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -252,30 +255,27 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                 'Feed Rute Komuter',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontFamily: 'Roboto',
-                                  fontSize: 16,
+                                style: AppDesignTokens.subhead(
                                   fontWeight: FontWeight.w800,
                                   color: Colors.white,
                                   letterSpacing: -0.25,
+                                  height: AppDesignTokens.lineHeightTight,
                                 ),
                               ),
-                              SizedBox(height: 1),
+                              const SizedBox(height: 2),
                               Text(
                                 'Titipan searah di sekitar jalur kampus Anda',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontFamily: 'Roboto',
-                                  fontSize: 11.5,
-                                  color: Color(0xFFD1FAE5),
+                                style: AppDesignTokens.xs(
+                                  color: const Color(0xFFD1FAE5),
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
                             ],
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: AppDesignTokens.spaceSm),
                         FrostedCircleIcon(
                           icon: PhosphorIconsBold.arrowsClockwise,
                           tooltip: 'Muat Ulang Feed',
@@ -288,17 +288,19 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppDesignTokens.spaceMd),
 
                     // Frosted Hyperlocal Radius Filter Container
                     Container(
-                      padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+                      padding: const EdgeInsets.fromLTRB(
+                        AppDesignTokens.spaceMd,
+                        AppDesignTokens.spaceMd,
+                        AppDesignTokens.spaceMd,
+                        AppDesignTokens.spaceSm,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.14),
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.22),
-                        ),
+                        borderRadius: AppDesignTokens.borderRadiusMd,
                       ),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
@@ -313,54 +315,51 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                       size: 15,
                                       color: Color(0xFFA7F3D0),
                                     ),
-                                    const SizedBox(width: 6),
-                                    const Flexible(
+                                    const SizedBox(
+                                      width: AppDesignTokens.spaceXs,
+                                    ),
+                                    Flexible(
                                       child: Text(
                                         'Radius Pengantaran:',
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontFamily: 'Roboto',
-                                          fontSize: 12.5,
+                                        style: AppDesignTokens.sm(
                                           fontWeight: FontWeight.w600,
                                           color: Colors.white,
                                         ),
                                       ),
                                     ),
-                                    const SizedBox(width: 8),
+                                    const SizedBox(
+                                      width: AppDesignTokens.spaceSm,
+                                    ),
                                     Container(
                                       padding: const EdgeInsets.symmetric(
-                                        horizontal: 8,
+                                        horizontal: AppDesignTokens.spaceSm,
                                         vertical: 2,
                                       ),
-                                      decoration: BoxDecoration(
+                                      decoration: const BoxDecoration(
                                         color: _matteBlack,
-                                        borderRadius: BorderRadius.circular(12),
+                                        borderRadius:
+                                            AppDesignTokens.borderRadiusPill,
                                       ),
                                       child: Text(
                                         '${_radiusKm.toStringAsFixed(1)} km',
-                                        style: const TextStyle(
-                                          fontFamily: 'Roboto',
-                                          fontSize: 11,
+                                        style: AppDesignTokens.xs(
                                           fontWeight: FontWeight.w700,
                                           color: Colors.white,
-                                          fontFeatures: [
-                                            FontFeature.tabularFigures(),
-                                          ],
+                                          tabular: true,
                                         ),
                                       ),
                                     ),
                                   ],
                                 ),
                               ),
-                              const SizedBox(width: 8),
-                              const Text(
+                              const SizedBox(width: AppDesignTokens.spaceSm),
+                              Text(
                                 'Max 5 km',
-                                style: TextStyle(
-                                  fontFamily: 'Roboto',
-                                  fontSize: 11,
+                                style: AppDesignTokens.xs(
                                   fontWeight: FontWeight.w500,
-                                  color: Color(0xFFD1FAE5),
+                                  color: const Color(0xFFD1FAE5),
                                 ),
                               ),
                             ],
@@ -394,7 +393,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                               ),
                             ),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: AppDesignTokens.spaceSm),
                           Row(
                             children: [
                               Icon(
@@ -406,7 +405,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                     ? const Color(0xFFA7F3D0)
                                     : Colors.white.withValues(alpha: 0.8),
                               ),
-                              const SizedBox(width: 6),
+                              const SizedBox(width: AppDesignTokens.spaceXs),
                               Expanded(
                                 child: Text(
                                   _userLocation != null
@@ -415,9 +414,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                           'Akses GPS ponsel untuk jarak real-time'),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontFamily: 'Roboto',
-                                    fontSize: 11,
+                                  style: AppDesignTokens.xs(
                                     fontWeight: FontWeight.w500,
                                     color: _locationError != null
                                         ? const Color(0xFFFDE68A)
@@ -425,9 +422,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 8),
+                              const SizedBox(width: AppDesignTokens.spaceSm),
                               InkWell(
-                                borderRadius: BorderRadius.circular(999),
+                                borderRadius: AppDesignTokens.borderRadiusPill,
                                 onTap: _isLocating
                                     ? null
                                     : () => _activatePhoneLocation(
@@ -435,19 +432,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                         ),
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal: 9,
-                                    vertical: 4,
+                                    horizontal: AppDesignTokens.spaceMd,
+                                    vertical: AppDesignTokens.spaceXs,
                                   ),
                                   decoration: BoxDecoration(
                                     color: _userLocation != null
                                         ? const Color(0xFF047857)
                                         : _matteBlack,
-                                    borderRadius: BorderRadius.circular(999),
-                                    border: Border.all(
-                                      color: Colors.white.withValues(
-                                        alpha: 0.28,
-                                      ),
-                                    ),
+                                    borderRadius:
+                                        AppDesignTokens.borderRadiusPill,
                                   ),
                                   child: Text(
                                     _isLocating
@@ -455,9 +448,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                         : (_userLocation != null
                                             ? 'Perbarui GPS'
                                             : 'Akses Lokasi'),
-                                    style: const TextStyle(
-                                      fontFamily: 'Roboto',
-                                      fontSize: 10.5,
+                                    style: AppDesignTokens.xs(
                                       fontWeight: FontWeight.w700,
                                       color: Colors.white,
                                     ),
@@ -466,7 +457,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 4),
                         ],
                       ),
                     ),
@@ -478,12 +468,17 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
           // 2. Clean White Category Chip Strip
           Container(
-            color: Colors.white,
-            padding: const EdgeInsets.fromLTRB(0, 12, 0, 8),
+            color: AppDesignTokens.surfaceWhite,
+            padding: const EdgeInsets.fromLTRB(
+              0,
+              AppDesignTokens.spaceMd,
+              0,
+              AppDesignTokens.spaceSm,
+            ),
             child: ResponsiveContainer(
               maxWidth: 960,
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: AppDesignTokens.pageHorizontalInsets,
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: _categories.map((cat) {
@@ -494,38 +489,38 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     final activeColor =
                         spec?.foregroundColor ?? _matteBlack;
                     final idleBg =
-                        spec?.backgroundColor ?? const Color(0xFFF3F4F6);
+                        spec?.backgroundColor ?? AppDesignTokens.surfaceMuted;
                     final idleFg =
-                        spec?.foregroundColor ?? const Color(0xFF374151);
-                    final idleBorder =
-                        spec?.borderColor ?? const Color(0xFFE5E7EB);
+                        spec?.foregroundColor ?? AppDesignTokens.inkSecondary;
 
                     return Padding(
-                      padding: const EdgeInsets.only(right: 8),
+                      padding: const EdgeInsets.only(
+                        right: AppDesignTokens.spaceSm,
+                      ),
                       child: FilterChip(
                         visualDensity: VisualDensity.compact,
                         materialTapTargetSize:
                             MaterialTapTargetSize.shrinkWrap,
+                        elevation: 0,
+                        pressElevation: 0,
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 2,
+                          horizontal: AppDesignTokens.spaceSm,
+                          vertical: AppDesignTokens.spaceXs,
                         ),
                         selected: isSelected,
                         avatar: spec != null
                             ? Icon(
                                 spec.icon,
-                                size: 13.5,
+                                size: 14,
                                 color: isSelected ? Colors.white : idleFg,
                               )
                             : Icon(
                                 PhosphorIconsBold.funnel,
-                                size: 12.5,
+                                size: 13,
                                 color: isSelected ? Colors.white : idleFg,
                               ),
                         label: Text(cat),
-                        labelStyle: TextStyle(
-                          fontFamily: 'Roboto',
-                          fontSize: 11.5,
+                        labelStyle: AppDesignTokens.sm(
                           fontWeight:
                               isSelected ? FontWeight.w700 : FontWeight.w600,
                           color: isSelected ? Colors.white : idleFg,
@@ -534,12 +529,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                         selectedColor: activeColor,
                         checkmarkColor: Colors.white,
                         showCheckmark: false,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
-                          side: BorderSide(
-                            color: isSelected ? activeColor : idleBorder,
-                            width: 1,
-                          ),
+                        side: BorderSide.none,
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: AppDesignTokens.borderRadiusPill,
                         ),
                         onSelected: (selected) {
                           setState(() {
@@ -621,11 +613,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     child: Column(
                       children: [
                         Padding(
-                          padding: const EdgeInsets.only(
-                            left: 16,
-                            right: 16,
-                            top: 6,
-                            bottom: 8,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppDesignTokens.pageMargin,
+                            vertical: AppDesignTokens.spaceSm,
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -635,35 +625,34 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                   'Titipan Tersedia (${filtered.length})',
                                   overflow: TextOverflow.ellipsis,
                                   style: theme.textTheme.titleSmall?.copyWith(
-                                    fontFamily: 'Roboto',
+                                    fontFamily: AppDesignTokens.fontFamily,
                                     fontWeight: FontWeight.w700,
-                                    color: const Color(0xFF111827),
+                                    color: AppDesignTokens.inkPrimary,
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 8),
+                              const SizedBox(width: AppDesignTokens.spaceSm),
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 3,
+                                  horizontal: AppDesignTokens.spaceSm,
+                                  vertical: AppDesignTokens.spaceXs,
                                 ),
                                 decoration: BoxDecoration(
                                   color: _userLocation != null
-                                      ? const Color(0xFFECFDF5)
-                                      : const Color(0xFFF3F4F6),
-                                  borderRadius: BorderRadius.circular(12),
+                                      ? AppDesignTokens.emeraldSoftBg
+                                      : AppDesignTokens.surfaceMuted,
+                                  borderRadius:
+                                      AppDesignTokens.borderRadiusPill,
                                 ),
                                 child: Text(
                                   _userLocation != null
                                       ? 'GPS Live'
                                       : 'P2P Kampus',
-                                  style: TextStyle(
-                                    fontFamily: 'Roboto',
-                                    fontSize: 10.5,
+                                  style: AppDesignTokens.xs(
                                     fontWeight: FontWeight.w600,
                                     color: _userLocation != null
-                                        ? const Color(0xFF047857)
-                                        : const Color(0xFF6B7280),
+                                        ? AppDesignTokens.successText
+                                        : AppDesignTokens.inkMuted,
                                   ),
                                 ),
                               ),
@@ -677,17 +666,19 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                               if (isWide) {
                                 return GridView.builder(
                                   padding: const EdgeInsets.fromLTRB(
-                                    16,
-                                    4,
-                                    16,
+                                    AppDesignTokens.pageMargin,
+                                    AppDesignTokens.spaceXs,
+                                    AppDesignTokens.pageMargin,
                                     96,
                                   ),
                                   gridDelegate:
                                       const SliverGridDelegateWithFixedCrossAxisCount(
                                     crossAxisCount: 2,
-                                    mainAxisExtent: 244,
-                                    crossAxisSpacing: 14,
-                                    mainAxisSpacing: 14,
+                                    mainAxisExtent: 260,
+                                    crossAxisSpacing:
+                                        AppDesignTokens.cardPadding,
+                                    mainAxisSpacing:
+                                        AppDesignTokens.cardPadding,
                                   ),
                                   itemCount: filtered.length,
                                   itemBuilder: (context, index) {
@@ -716,7 +707,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                               }
                               return ListView.builder(
                                 padding: const EdgeInsets.only(
-                                  top: 4,
+                                  top: AppDesignTokens.spaceXs,
                                   bottom: 96,
                                 ),
                                 itemCount: filtered.length,
@@ -726,8 +717,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                     index: index,
                                     child: ErrandCard(
                                       margin: const EdgeInsets.symmetric(
-                                        horizontal: 16,
-                                        vertical: 6,
+                                        horizontal: AppDesignTokens.pageMargin,
+                                        vertical: AppDesignTokens.spaceSm,
                                       ),
                                       errand: errand,
                                       onTap: () {
@@ -768,16 +759,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           foregroundColor: Colors.white,
           elevation: 0,
           highlightElevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(28),
+          shape: const RoundedRectangleBorder(
+            borderRadius: AppDesignTokens.borderRadiusPill,
           ),
           icon: const Icon(PhosphorIconsBold.plus, size: 18),
-          label: const Text(
+          label: Text(
             'Titip Cepat',
-            style: TextStyle(
-              fontFamily: 'Roboto',
-              fontSize: 13,
+            style: AppDesignTokens.body(
               fontWeight: FontWeight.w700,
+              color: Colors.white,
             ),
           ),
         ),

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+import '../theme/app_design_tokens.dart';
 import 'bento_motion.dart';
 
 /// Shared monochrome emerald tonal depth backdrop matching the clean
@@ -36,12 +37,17 @@ class EmeraldStageHeader extends StatelessWidget {
       decoration: const BoxDecoration(
         gradient: emeraldDepthGradient,
         borderRadius: BorderRadius.vertical(
-          bottom: Radius.circular(32),
+          bottom: Radius.circular(AppDesignTokens.space3xl),
         ),
       ),
       child: Padding(
         padding: padding ??
-            EdgeInsets.fromLTRB(18, topInset + 14, 18, 22),
+            EdgeInsets.fromLTRB(
+              AppDesignTokens.pageMargin,
+              topInset + AppDesignTokens.spaceMd,
+              AppDesignTokens.pageMargin,
+              AppDesignTokens.sectionSpacing,
+            ),
         child: child,
       ),
     );
@@ -70,33 +76,30 @@ class FrostedPillButton extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onPressed,
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: AppDesignTokens.borderRadiusPill,
           child: Container(
-            height: 40,
-            padding: const EdgeInsets.symmetric(horizontal: 14),
+            constraints: const BoxConstraints(minHeight: 48),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppDesignTokens.cardPadding,
+              vertical: AppDesignTokens.spaceSm,
+            ),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.24),
-                width: 1,
-              ),
+              borderRadius: AppDesignTokens.borderRadiusPill,
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 if (icon != null) ...[
                   Icon(icon, size: 16, color: Colors.white),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: AppDesignTokens.spaceSm),
                 ],
                 Flexible(
                   child: Text(
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontFamily: 'Roboto',
-                      fontSize: 12.5,
+                    style: AppDesignTokens.sm(
                       fontWeight: FontWeight.w600,
                       color: Colors.white,
                     ),
@@ -132,12 +135,8 @@ class FrostedCircleIcon extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.14),
+        color: Colors.white.withValues(alpha: 0.16),
         shape: BoxShape.circle,
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.22),
-          width: 1,
-        ),
       ),
       child: IconButton(
         tooltip: tooltip,
@@ -242,7 +241,7 @@ class _ActivitySparklineChartState extends State<ActivitySparklineChart> {
             final activeOffset = offsets[_selectedIndex];
             final activePoint = widget.points[_selectedIndex];
 
-            const pillWidth = 154.0;
+            const pillWidth = 164.0;
             final rawLeft = activeOffset.dx - (pillWidth / 2);
             final clampedLeft = rawLeft
                 .clamp(0.0, math.max(0.0, width - pillWidth))
@@ -277,12 +276,12 @@ class _ActivitySparklineChartState extends State<ActivitySparklineChart> {
                       width: pillWidth,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 6,
+                          horizontal: AppDesignTokens.spaceSm,
+                          vertical: AppDesignTokens.spaceXs,
                         ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF09090B),
-                          borderRadius: BorderRadius.circular(12),
+                        decoration: const BoxDecoration(
+                          color: AppDesignTokens.inkStrong,
+                          borderRadius: AppDesignTokens.borderRadiusSm,
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -296,39 +295,35 @@ class _ActivitySparklineChartState extends State<ActivitySparklineChart> {
                                     activePoint.headline,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontFamily: 'Roboto',
-                                      fontSize: 12,
+                                    style: AppDesignTokens.sm(
                                       fontWeight: FontWeight.w700,
                                       color: Colors.white,
-                                      fontFeatures: [
-                                        FontFeature.tabularFigures(),
-                                      ],
+                                      height: AppDesignTokens.lineHeightTight,
+                                      tabular: true,
                                     ),
                                   ),
                                   Text(
                                     activePoint.label,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontFamily: 'Roboto',
-                                      fontSize: 9.5,
+                                    style: AppDesignTokens.xs(
                                       color:
-                                          Colors.white.withValues(alpha: 0.68),
+                                          Colors.white.withValues(alpha: 0.72),
+                                      height: AppDesignTokens.lineHeightTight,
                                     ),
                                   ),
                                 ],
                               ),
                             ),
-                            const SizedBox(width: 6),
+                            const SizedBox(width: AppDesignTokens.spaceXs),
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
+                                horizontal: AppDesignTokens.spaceXs,
                                 vertical: 2,
                               ),
-                              decoration: BoxDecoration(
+                              decoration: const BoxDecoration(
                                 color: Colors.white,
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: AppDesignTokens.borderRadiusPill,
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -336,16 +331,15 @@ class _ActivitySparklineChartState extends State<ActivitySparklineChart> {
                                   const Icon(
                                     PhosphorIconsBold.arrowUpRight,
                                     size: 10,
-                                    color: Color(0xFF09090B),
+                                    color: AppDesignTokens.inkStrong,
                                   ),
                                   const SizedBox(width: 2),
                                   Text(
                                     activePoint.badgeText,
-                                    style: const TextStyle(
-                                      fontFamily: 'Roboto',
-                                      fontSize: 9.5,
+                                    style: AppDesignTokens.xs(
                                       fontWeight: FontWeight.w700,
-                                      color: Color(0xFF09090B),
+                                      color: AppDesignTokens.inkStrong,
+                                      height: AppDesignTokens.lineHeightTight,
                                     ),
                                   ),
                                 ],
@@ -361,7 +355,7 @@ class _ActivitySparklineChartState extends State<ActivitySparklineChart> {
             );
           },
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppDesignTokens.spaceSm),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: List.generate(widget.points.length, (idx) {
@@ -370,11 +364,9 @@ class _ActivitySparklineChartState extends State<ActivitySparklineChart> {
               onTap: () => setState(() => _selectedIndex = idx),
               child: Text(
                 widget.points[idx].label,
-                style: TextStyle(
-                  fontFamily: 'Roboto',
-                  fontSize: 10.5,
+                style: AppDesignTokens.xs(
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: Colors.white.withValues(alpha: isSelected ? 1.0 : 0.65),
+                  color: Colors.white.withValues(alpha: isSelected ? 1.0 : 0.72),
                 ),
               ),
             );

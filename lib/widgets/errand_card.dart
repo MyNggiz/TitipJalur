@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../models/errand_model.dart';
+import '../theme/app_design_tokens.dart';
 import 'bento_motion.dart';
 
 class ErrandCard extends StatelessWidget {
@@ -22,16 +23,17 @@ class ErrandCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final categorySpec = ErrandCategorySpec.resolve(errand.category);
-    const matteBlack = Color(0xFF09090B);
-    const inkSecondary = Color(0xFF374151);
 
     final cardWidget = BentoPressScale(
       pressedScale: 0.985,
       hoverScale: 1.0,
       onTap: onTap,
       child: Container(
-        margin: margin ?? const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        clipBehavior: Clip.antiAlias,
+        margin: margin ??
+            const EdgeInsets.symmetric(
+              horizontal: AppDesignTokens.pageMargin,
+              vertical: AppDesignTokens.spaceSm,
+            ),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
@@ -39,333 +41,315 @@ class ErrandCard extends StatelessWidget {
             colors: categorySpec.gradientColors,
             stops: const [0.0, 0.55, 1.0],
           ),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: categorySpec.borderColor.withValues(alpha: 0.85),
-            width: 1.1,
-          ),
+          borderRadius: AppDesignTokens.borderRadiusCard,
+          boxShadow: AppDesignTokens.shadowCard,
         ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(20),
-            splashColor: categorySpec.foregroundColor.withValues(alpha: 0.08),
-            highlightColor: Colors.white.withValues(alpha: 0.25),
-            child: Padding(
-              padding: const EdgeInsets.all(15),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Header row: Clean frosted neutral category label + requester + status pill
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.88),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.95),
-                            width: 1,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              categorySpec.icon,
-                              size: 13,
-                              color: matteBlack,
-                            ),
-                            const SizedBox(width: 5),
-                            Text(
-                              errand.category,
-                              style: const TextStyle(
-                                fontFamily: 'Roboto',
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: matteBlack,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'Oleh ${errand.requester}',
-                          style: const TextStyle(
-                            fontFamily: 'Roboto',
-                            fontSize: 12,
-                            color: inkSecondary,
-                            fontWeight: FontWeight.w500,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.90),
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color: errand.status.color.withValues(alpha: 0.28),
-                            width: 1,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 5.5,
-                              height: 5.5,
-                              decoration: BoxDecoration(
-                                color: errand.status.color,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 5),
-                            Text(
-                              errand.status.label,
-                              style: TextStyle(
-                                fontFamily: 'Roboto',
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: errand.status.color,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 11),
-
-                  // Title
-                  Text(
-                    errand.item,
-                    style: const TextStyle(
-                      fontFamily: 'Roboto',
-                      fontSize: 15.5,
-                      fontWeight: FontWeight.w800,
-                      color: matteBlack,
-                      letterSpacing: -0.25,
-                      height: 1.28,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 11),
-
-                  // Clean route indicator
-                  Padding(
-                    padding: const EdgeInsets.only(left: 2),
-                    child: Column(
+        child: ClipRRect(
+          borderRadius: AppDesignTokens.borderRadiusCard,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: AppDesignTokens.borderRadiusCard,
+              splashColor: categorySpec.foregroundColor.withValues(alpha: 0.08),
+              highlightColor: Colors.white.withValues(alpha: 0.25),
+              child: Padding(
+                padding: AppDesignTokens.cardInsets,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Header row: Clean borderless frosted category pill + requester + status pill
+                    Row(
                       children: [
-                        Row(
-                          children: [
-                            Container(
-                              width: 7.5,
-                              height: 7.5,
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.9),
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: categorySpec.foregroundColor,
-                                  width: 1.8,
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppDesignTokens.spaceSm,
+                            vertical: AppDesignTokens.spaceXs,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.80),
+                            borderRadius: AppDesignTokens.borderRadiusPill,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                categorySpec.icon,
+                                size: 13,
+                                color: AppDesignTokens.inkStrong,
+                              ),
+                              const SizedBox(width: AppDesignTokens.spaceXs),
+                              Text(
+                                errand.category,
+                                style: AppDesignTokens.xs(
+                                  fontWeight: FontWeight.w700,
+                                  color: AppDesignTokens.inkStrong,
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                errand.pickup,
-                                style: const TextStyle(
-                                  fontFamily: 'Roboto',
-                                  fontSize: 12.5,
-                                  color: inkSecondary,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.only(left: 3.2),
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: SizedBox(
-                              height: 10,
-                              child: VerticalDivider(
-                                color: categorySpec.foregroundColor
-                                    .withValues(alpha: 0.35),
-                                thickness: 1.5,
-                                width: 1.5,
-                              ),
-                            ),
+                            ],
                           ),
                         ),
-                        Row(
-                          children: [
-                            Container(
-                              width: 7.5,
-                              height: 7.5,
-                              decoration: BoxDecoration(
-                                color: categorySpec.foregroundColor,
-                                shape: BoxShape.circle,
-                              ),
+                        const SizedBox(width: AppDesignTokens.spaceSm),
+                        Expanded(
+                          child: Text(
+                            'Oleh ${errand.requester}',
+                            style: AppDesignTokens.sm(
+                              color: AppDesignTokens.inkSecondary,
+                              fontWeight: FontWeight.w500,
                             ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                errand.dropoff,
-                                style: const TextStyle(
-                                  fontFamily: 'Roboto',
-                                  fontSize: 12.5,
-                                  color: matteBlack,
-                                  fontWeight: FontWeight.w700,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: AppDesignTokens.spaceXs),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppDesignTokens.spaceSm,
+                            vertical: AppDesignTokens.spaceXs,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.84),
+                            borderRadius: AppDesignTokens.borderRadiusPill,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 6,
+                                height: 6,
+                                decoration: BoxDecoration(
+                                  color: errand.status.color,
+                                  shape: BoxShape.circle,
                                 ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                               ),
-                            ),
-                          ],
+                              const SizedBox(width: AppDesignTokens.spaceXs),
+                              Text(
+                                errand.status.label,
+                                style: AppDesignTokens.xs(
+                                  fontWeight: FontWeight.w700,
+                                  color: errand.status.color,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  Divider(
-                    height: 1,
-                    color: categorySpec.foregroundColor.withValues(alpha: 0.14),
-                  ),
-                  const SizedBox(height: 11),
+                    const SizedBox(height: AppDesignTokens.spaceMd),
 
-                  // Footer: tip, distance, and crisp matte-charcoal / frosted action pill
-                  Row(
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                    // Title
+                    Text(
+                      errand.item,
+                      style: AppDesignTokens.subhead(
+                        fontWeight: FontWeight.w800,
+                        color: AppDesignTokens.inkStrong,
+                        letterSpacing: -0.25,
+                        height: AppDesignTokens.lineHeightTitle,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: AppDesignTokens.spaceMd),
+
+                    // Clean borderless route indicator
+                    Padding(
+                      padding: const EdgeInsets.only(left: 2),
+                      child: Column(
                         children: [
-                          Text(
-                            errand.formattedTip,
-                            style: const TextStyle(
-                              fontFamily: 'Roboto',
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              color: matteBlack,
-                              letterSpacing: -0.25,
-                              fontFeatures: [FontFeature.tabularFigures()],
-                            ),
-                          ),
-                          const SizedBox(height: 2),
                           Row(
                             children: [
-                              const Icon(
-                                PhosphorIconsBold.navigationArrow,
-                                size: 11.5,
-                                color: inkSecondary,
+                              Container(
+                                width: 8,
+                                height: 8,
+                                decoration: BoxDecoration(
+                                  color: categorySpec.foregroundColor
+                                      .withValues(alpha: 0.24),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Center(
+                                  child: Container(
+                                    width: 4,
+                                    height: 4,
+                                    decoration: BoxDecoration(
+                                      color: categorySpec.foregroundColor,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                ),
                               ),
-                              const SizedBox(width: 4),
-                              Text(
-                                '${errand.distanceKm.toStringAsFixed(1)} km',
-                                style: const TextStyle(
-                                  fontFamily: 'Roboto',
-                                  fontSize: 11.5,
-                                  color: inkSecondary,
-                                  fontWeight: FontWeight.w600,
-                                  fontFeatures: [FontFeature.tabularFigures()],
+                              const SizedBox(width: AppDesignTokens.spaceSm),
+                              Expanded(
+                                child: Text(
+                                  errand.pickup,
+                                  style: AppDesignTokens.sm(
+                                    color: AppDesignTokens.inkSecondary,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(left: 3.25),
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: SizedBox(
+                                height: AppDesignTokens.spaceSm,
+                                child: VerticalDivider(
+                                  color: categorySpec.foregroundColor
+                                      .withValues(alpha: 0.35),
+                                  thickness: 1.5,
+                                  width: 1.5,
+                                ),
+                              ),
+                            ),
+                          ),
+                          Row(
+                            children: [
+                              Container(
+                                width: 8,
+                                height: 8,
+                                decoration: BoxDecoration(
+                                  color: categorySpec.foregroundColor,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              const SizedBox(width: AppDesignTokens.spaceSm),
+                              Expanded(
+                                child: Text(
+                                  errand.dropoff,
+                                  style: AppDesignTokens.sm(
+                                    color: AppDesignTokens.inkStrong,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                               ),
                             ],
                           ),
                         ],
                       ),
-                      const Spacer(),
-                      if (showAction && errand.status == OrderStatus.open)
-                        Semantics(
-                          button: true,
-                          label: 'Ambil titipan ${errand.item}',
-                          child: SizedBox(
-                            height: 36,
-                            child: ElevatedButton(
-                              onPressed: onAccept,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: matteBlack,
-                                foregroundColor: Colors.white,
-                                elevation: 0,
-                                shadowColor: Colors.transparent,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 6,
-                                ),
-                                minimumSize: Size.zero,
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                textStyle: const TextStyle(
-                                  fontFamily: 'Roboto',
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
+                    ),
+                    const SizedBox(height: AppDesignTokens.spaceMd),
+                    Divider(
+                      height: 1,
+                      color:
+                          categorySpec.foregroundColor.withValues(alpha: 0.14),
+                    ),
+                    const SizedBox(height: AppDesignTokens.spaceMd),
+
+                    // Footer: tip, distance, and matte-charcoal / frosted action pill
+                    Row(
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              errand.formattedTip,
+                              style: AppDesignTokens.subhead(
+                                fontWeight: FontWeight.w800,
+                                color: AppDesignTokens.inkStrong,
+                                letterSpacing: -0.25,
+                                tabular: true,
                               ),
-                              child: const Text('Ambil Titipan'),
                             ),
-                          ),
-                        )
-                      else if (onTap != null)
-                        Semantics(
-                          button: true,
-                          label: 'Lihat detail titipan ${errand.item}',
-                          child: SizedBox(
-                            height: 36,
-                            child: TextButton.icon(
-                              onPressed: onTap,
-                              icon: const Icon(
-                                PhosphorIconsBold.arrowRight,
-                                size: 13.5,
-                              ),
-                              label: const Text('Detail'),
-                              iconAlignment: IconAlignment.end,
-                              style: TextButton.styleFrom(
-                                backgroundColor:
-                                    Colors.white.withValues(alpha: 0.88),
-                                foregroundColor: matteBlack,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
-                                  vertical: 6,
+                            const SizedBox(height: AppDesignTokens.spaceXs),
+                            Row(
+                              children: [
+                                const Icon(
+                                  PhosphorIconsBold.navigationArrow,
+                                  size: 12,
+                                  color: AppDesignTokens.inkSecondary,
                                 ),
-                                minimumSize: Size.zero,
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(20),
-                                  side: BorderSide(
-                                    color: Colors.white.withValues(alpha: 0.95),
+                                const SizedBox(width: AppDesignTokens.spaceXs),
+                                Text(
+                                  '${errand.distanceKm.toStringAsFixed(1)} km',
+                                  style: AppDesignTokens.xs(
+                                    color: AppDesignTokens.inkSecondary,
+                                    fontWeight: FontWeight.w600,
+                                    tabular: true,
                                   ),
                                 ),
-                                textStyle: const TextStyle(
-                                  fontFamily: 'Roboto',
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
+                              ],
+                            ),
+                          ],
+                        ),
+                        const Spacer(),
+                        if (showAction && errand.status == OrderStatus.open)
+                          Semantics(
+                            button: true,
+                            label: 'Ambil titipan ${errand.item}',
+                            child: SizedBox(
+                              height: 36,
+                              child: ElevatedButton(
+                                onPressed: onAccept,
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppDesignTokens.inkStrong,
+                                  foregroundColor: Colors.white,
+                                  elevation: 0,
+                                  shadowColor: Colors.transparent,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: AppDesignTokens.cardPadding,
+                                    vertical: AppDesignTokens.spaceXs,
+                                  ),
+                                  minimumSize: Size.zero,
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                  textStyle: AppDesignTokens.sm(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                  shape: const RoundedRectangleBorder(
+                                    borderRadius:
+                                        AppDesignTokens.borderRadiusPill,
+                                  ),
+                                ),
+                                child: const Text('Ambil Titipan'),
+                              ),
+                            ),
+                          )
+                        else if (onTap != null)
+                          Semantics(
+                            button: true,
+                            label: 'Lihat detail titipan ${errand.item}',
+                            child: SizedBox(
+                              height: 36,
+                              child: TextButton.icon(
+                                onPressed: onTap,
+                                icon: const Icon(
+                                  PhosphorIconsBold.arrowRight,
+                                  size: 14,
+                                ),
+                                label: const Text('Detail'),
+                                iconAlignment: IconAlignment.end,
+                                style: TextButton.styleFrom(
+                                  backgroundColor:
+                                      Colors.white.withValues(alpha: 0.84),
+                                  foregroundColor: AppDesignTokens.inkStrong,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: AppDesignTokens.cardPadding,
+                                    vertical: AppDesignTokens.spaceXs,
+                                  ),
+                                  minimumSize: Size.zero,
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                  shape: const RoundedRectangleBorder(
+                                    borderRadius:
+                                        AppDesignTokens.borderRadiusPill,
+                                  ),
+                                  textStyle: AppDesignTokens.sm(
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
