@@ -3,10 +3,12 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../routes/app_routes.dart';
 import '../services/auth_service.dart';
 import '../services/profile_validator.dart';
+import '../theme/app_design_tokens.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/bento_motion.dart';
 import '../widgets/fade_slide_entry.dart';
 import '../widgets/primary_button.dart';
+import '../widgets/responsive_container.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -30,10 +32,6 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _isLoading = false;
   bool _isQuickLoginLoading = false;
   String? _authErrorMessage;
-
-  static const Color _primaryEmerald = Color(0xFF059669);
-  static const Color _charcoalInk = Color(0xFF111827);
-  static const Color _hairlineBorder = Color(0xFFECEEF2);
 
   @override
   void dispose() {
@@ -126,7 +124,7 @@ class _LoginScreenState extends State<LoginScreen> {
         content: const Row(
           children: [
             Icon(PhosphorIconsBold.checkCircle, color: Colors.white, size: 18),
-            SizedBox(width: 8),
+            SizedBox(width: AppDesignTokens.spaceSm),
             Expanded(
               child: Text(
                 'Kata sandi berhasil diperbarui. Silakan masuk dengan sandi baru.',
@@ -134,9 +132,11 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ],
         ),
-        backgroundColor: _primaryEmerald,
+        backgroundColor: AppDesignTokens.primaryEmerald,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        shape: const RoundedRectangleBorder(
+          borderRadius: AppDesignTokens.borderRadiusSm,
+        ),
       ),
     );
   }
@@ -147,14 +147,17 @@ class _LoginScreenState extends State<LoginScreen> {
 
     return Scaffold(
       resizeToAvoidBottomInset: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppDesignTokens.surfaceWhite,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppDesignTokens.pageMargin,
+              vertical: AppDesignTokens.sectionSpacingLg,
+            ),
+            child: ResponsiveContainer(
+              maxWidth: 420,
               child: Form(
                 key: _formKey,
                 child: Column(
@@ -166,12 +169,12 @@ class _LoginScreenState extends State<LoginScreen> {
                       logo: Hero(
                         tag: 'titipjalur_logo',
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: AppDesignTokens.borderRadiusCard,
                           child: Image.asset(
                             'assets/images/logo_titipjalur.png',
                             fit: BoxFit.cover,
                             errorBuilder: (_, __, ___) => Container(
-                              color: const Color(0xFF065F46),
+                              color: AppDesignTokens.emeraldDark,
                               child: const Icon(
                                 PhosphorIconsBold.moped,
                                 size: 38,
@@ -182,61 +185,61 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppDesignTokens.spaceLg),
                     Center(
                       child: KineticTextReveal(
                         text: 'TitipJalur',
                         textAlign: TextAlign.center,
                         style: theme.textTheme.headlineMedium?.copyWith(
+                              fontSize: AppDesignTokens.fontSizeDisplay,
                               fontWeight: FontWeight.w800,
-                              color: _charcoalInk,
+                              color: AppDesignTokens.inkPrimary,
                               letterSpacing: -0.6,
                             ) ??
-                            const TextStyle(
-                              fontSize: 28,
-                              fontWeight: FontWeight.w800,
-                              color: _charcoalInk,
+                            AppDesignTokens.display(
+                              color: AppDesignTokens.inkPrimary,
                               letterSpacing: -0.6,
+                              tabular: false,
                             ),
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: AppDesignTokens.spaceXs),
                     FadeSlideEntry.staggered(
                       index: 1,
                       child: Text(
                         'P2P Micro-Errand & Commuter Delivery Kampus',
                         textAlign: TextAlign.center,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: const Color(0xFF6B7280),
+                        style: AppDesignTokens.sm(
+                          color: AppDesignTokens.inkMuted,
                           fontWeight: FontWeight.w500,
-                          fontSize: 13,
                         ),
                       ),
                     ),
-                    const SizedBox(height: 28),
+                    const SizedBox(height: AppDesignTokens.sectionSpacingLg),
 
                     // CollectUI-style segmented Login / Register card
                     FadeSlideEntry.staggered(
                       index: 2,
                       child: Container(
-                        padding: const EdgeInsets.all(22),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFAFAFC),
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color: _hairlineBorder,
-                            width: 1.0,
-                          ),
+                        padding: const EdgeInsets.all(
+                          AppDesignTokens.sectionSpacing,
+                        ),
+                        decoration: const BoxDecoration(
+                          color: AppDesignTokens.surfaceSubtle,
+                          borderRadius: AppDesignTokens.borderRadiusCard,
+                          boxShadow: AppDesignTokens.shadowCard,
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             // Segmented Mode Toggle
                             Container(
-                              padding: const EdgeInsets.all(4),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFF1F5F9),
-                                borderRadius: BorderRadius.circular(12),
+                              padding: const EdgeInsets.all(
+                                AppDesignTokens.spaceXs,
+                              ),
+                              decoration: const BoxDecoration(
+                                color: AppDesignTokens.surfaceMuted,
+                                borderRadius: AppDesignTokens.borderRadiusSm,
                               ),
                               child: Row(
                                 children: [
@@ -253,40 +256,37 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ],
                               ),
                             ),
-                            const SizedBox(height: 16),
+                            const SizedBox(height: AppDesignTokens.spaceLg),
 
                             Text(
                               _isRegisterMode
                                   ? 'Buat Akun Mahasiswa'
                                   : 'Masuk ke Akun Anda',
-                              style: const TextStyle(
+                              style: AppDesignTokens.subhead(
                                 fontWeight: FontWeight.w700,
-                                color: _charcoalInk,
-                                fontSize: 16.5,
+                                color: AppDesignTokens.inkPrimary,
                                 letterSpacing: -0.2,
                               ),
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: AppDesignTokens.spaceXs),
                             Text(
                               _isRegisterMode
                                   ? 'Lengkapi data mahasiswa agar akun tersimpan persisten.'
                                   : 'Masukkan email kampus dan kata sandi akun terdaftar.',
-                              style: const TextStyle(
-                                fontSize: 12.5,
-                                color: Color(0xFF6B7280),
+                              style: AppDesignTokens.sm(
+                                color: AppDesignTokens.inkMuted,
                               ),
                             ),
-                            const SizedBox(height: 16),
+                            const SizedBox(height: AppDesignTokens.spaceLg),
 
                             if (_authErrorMessage != null) ...[
                               Container(
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFFEF2F2),
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: const Color(0xFFFECACA),
-                                  ),
+                                padding: const EdgeInsets.all(
+                                  AppDesignTokens.spaceMd,
+                                ),
+                                decoration: const BoxDecoration(
+                                  color: AppDesignTokens.dangerBg,
+                                  borderRadius: AppDesignTokens.borderRadiusSm,
                                 ),
                                 child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -294,24 +294,24 @@ class _LoginScreenState extends State<LoginScreen> {
                                     const Icon(
                                       PhosphorIconsBold.warningCircle,
                                       size: 18,
-                                      color: Color(0xFFDC2626),
+                                      color: AppDesignTokens.dangerText,
                                     ),
-                                    const SizedBox(width: 8),
+                                    const SizedBox(
+                                      width: AppDesignTokens.spaceSm,
+                                    ),
                                     Expanded(
                                       child: Text(
                                         _authErrorMessage!,
-                                        style: const TextStyle(
-                                          fontSize: 12,
-                                          color: Color(0xFFB91C1C),
+                                        style: AppDesignTokens.sm(
+                                          color: AppDesignTokens.dangerText,
                                           fontWeight: FontWeight.w500,
-                                          height: 1.35,
                                         ),
                                       ),
                                     ),
                                   ],
                                 ),
                               ),
-                              const SizedBox(height: 14),
+                              const SizedBox(height: AppDesignTokens.spaceMd),
                             ],
 
                             if (_isRegisterMode) ...[
@@ -321,7 +321,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                 controller: _nameController,
                                 prefixIcon: PhosphorIconsRegular.user,
                                 textInputAction: TextInputAction.next,
-                                borderRadius: 14,
+                                borderRadius: AppDesignTokens.radiusSm,
+                                fillColor: AppDesignTokens.surfaceWhite,
                                 validator: ProfileValidator.validateName,
                                 onChanged: (_) {
                                   if (_authErrorMessage != null) {
@@ -329,15 +330,17 @@ class _LoginScreenState extends State<LoginScreen> {
                                   }
                                 },
                               ),
-                              const SizedBox(height: 14),
+                              const SizedBox(height: AppDesignTokens.spaceMd),
                               AppTextField(
                                 label: 'NIM',
                                 hint: '8-15 digit NIM (contoh: 22051204001)',
                                 controller: _nimController,
                                 keyboardType: TextInputType.number,
-                                prefixIcon: PhosphorIconsRegular.identificationCard,
+                                prefixIcon:
+                                    PhosphorIconsRegular.identificationCard,
                                 textInputAction: TextInputAction.next,
-                                borderRadius: 14,
+                                borderRadius: AppDesignTokens.radiusSm,
+                                fillColor: AppDesignTokens.surfaceWhite,
                                 validator: ProfileValidator.validateNim,
                                 onChanged: (_) {
                                   if (_authErrorMessage != null) {
@@ -345,7 +348,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   }
                                 },
                               ),
-                              const SizedBox(height: 14),
+                              const SizedBox(height: AppDesignTokens.spaceMd),
                             ],
 
                             AppTextField(
@@ -355,7 +358,8 @@ class _LoginScreenState extends State<LoginScreen> {
                               keyboardType: TextInputType.emailAddress,
                               prefixIcon: PhosphorIconsRegular.envelopeSimple,
                               textInputAction: TextInputAction.next,
-                              borderRadius: 14,
+                              borderRadius: AppDesignTokens.radiusSm,
+                              fillColor: AppDesignTokens.surfaceWhite,
                               validator: ProfileValidator.validateEmail,
                               onChanged: (_) {
                                 if (_authErrorMessage != null) {
@@ -363,7 +367,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 }
                               },
                             ),
-                            const SizedBox(height: 14),
+                            const SizedBox(height: AppDesignTokens.spaceMd),
 
                             AppTextField(
                               label: 'Kata Sandi',
@@ -376,7 +380,8 @@ class _LoginScreenState extends State<LoginScreen> {
                               onFieldSubmitted:
                                   _isRegisterMode ? null : (_) => _handleSubmit(),
                               prefixIcon: PhosphorIconsRegular.lock,
-                              borderRadius: 14,
+                              borderRadius: AppDesignTokens.radiusSm,
+                              fillColor: AppDesignTokens.surfaceWhite,
                               onChanged: (_) {
                                 if (_authErrorMessage != null) {
                                   setState(() => _authErrorMessage = null);
@@ -390,7 +395,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   _obscurePassword
                                       ? PhosphorIconsRegular.eyeSlash
                                       : PhosphorIconsRegular.eye,
-                                  color: const Color(0xFF6B7280),
+                                  color: AppDesignTokens.inkMuted,
                                   size: 20,
                                 ),
                                 onPressed: () {
@@ -411,7 +416,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
 
                             if (_isRegisterMode) ...[
-                              const SizedBox(height: 14),
+                              const SizedBox(height: AppDesignTokens.spaceMd),
                               AppTextField(
                                 label: 'Konfirmasi Kata Sandi',
                                 hint: 'Ulangi kata sandi',
@@ -420,7 +425,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                 textInputAction: TextInputAction.done,
                                 onFieldSubmitted: (_) => _handleSubmit(),
                                 prefixIcon: PhosphorIconsRegular.shieldCheck,
-                                borderRadius: 14,
+                                borderRadius: AppDesignTokens.radiusSm,
+                                fillColor: AppDesignTokens.surfaceWhite,
                                 suffixIcon: IconButton(
                                   tooltip: _obscureConfirmPassword
                                       ? 'Tampilkan konfirmasi sandi'
@@ -429,7 +435,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     _obscureConfirmPassword
                                         ? PhosphorIconsRegular.eyeSlash
                                         : PhosphorIconsRegular.eye,
-                                    color: const Color(0xFF6B7280),
+                                    color: AppDesignTokens.inkMuted,
                                     size: 20,
                                   ),
                                   onPressed: () {
@@ -450,25 +456,26 @@ class _LoginScreenState extends State<LoginScreen> {
                                   return null;
                                 },
                               ),
-                              const SizedBox(height: 14),
-                              const Text(
+                              const SizedBox(height: AppDesignTokens.spaceMd),
+                              Text(
                                 'Peran Utama',
-                                style: TextStyle(
-                                  fontSize: 12.5,
+                                style: AppDesignTokens.sm(
                                   fontWeight: FontWeight.w600,
-                                  color: Color(0xFF374151),
+                                  color: AppDesignTokens.inkSecondary,
                                 ),
                               ),
-                              const SizedBox(height: 6),
+                              const SizedBox(height: AppDesignTokens.spaceSm),
                               Row(
                                 children: [
                                   _buildRoleChip('Mahasiswa', 'Pemohon Titipan'),
-                                  const SizedBox(width: 8),
+                                  const SizedBox(
+                                    width: AppDesignTokens.spaceSm,
+                                  ),
                                   _buildRoleChip('Runner', 'Komuter Pengantar'),
                                 ],
                               ),
                             ] else ...[
-                              const SizedBox(height: 6),
+                              const SizedBox(height: AppDesignTokens.spaceXs),
                               Align(
                                 alignment: Alignment.centerRight,
                                 child: TextButton(
@@ -477,18 +484,17 @@ class _LoginScreenState extends State<LoginScreen> {
                                       : _openForgotPasswordDialog,
                                   style: TextButton.styleFrom(
                                     padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 4,
+                                      horizontal: AppDesignTokens.spaceSm,
+                                      vertical: AppDesignTokens.spaceXs,
                                     ),
                                     minimumSize: const Size(0, 32),
                                     tapTargetSize:
                                         MaterialTapTargetSize.shrinkWrap,
                                   ),
-                                  child: const Text(
+                                  child: Text(
                                     'Lupa Password?',
-                                    style: TextStyle(
-                                      color: _primaryEmerald,
-                                      fontSize: 12.5,
+                                    style: AppDesignTokens.sm(
+                                      color: AppDesignTokens.primaryEmerald,
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -496,12 +502,12 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             ],
 
-                            const SizedBox(height: 16),
+                            const SizedBox(height: AppDesignTokens.spaceLg),
                             PrimaryButton(
                               label: _isRegisterMode ? 'Buat Akun' : 'Masuk',
                               height: 50,
-                              borderRadius: 14,
-                              color: _primaryEmerald,
+                              borderRadius: AppDesignTokens.radiusSm,
+                              color: AppDesignTokens.primaryEmerald,
                               icon: _isRegisterMode
                                   ? PhosphorIconsBold.userPlus
                                   : PhosphorIconsBold.signIn,
@@ -512,7 +518,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 22),
+                    const SizedBox(height: AppDesignTokens.sectionSpacing),
 
                     // Quick access remains available as requested
                     FadeSlideEntry.staggered(
@@ -523,49 +529,53 @@ class _LoginScreenState extends State<LoginScreen> {
                           Row(
                             children: [
                               const Expanded(
-                                child: Divider(color: _hairlineBorder),
+                                child: Divider(
+                                  color: AppDesignTokens.hairlineBorder,
+                                ),
                               ),
                               Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 14),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AppDesignTokens.spaceMd,
+                                ),
                                 child: Text(
                                   'ATAU',
-                                  style: theme.textTheme.labelSmall?.copyWith(
-                                    color: const Color(0xFF9CA3AF),
+                                  style: AppDesignTokens.xs(
+                                    color: AppDesignTokens.inkSubtle,
                                     fontWeight: FontWeight.w600,
                                     letterSpacing: 1.0,
                                   ),
                                 ),
                               ),
                               const Expanded(
-                                child: Divider(color: _hairlineBorder),
+                                child: Divider(
+                                  color: AppDesignTokens.hairlineBorder,
+                                ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: AppDesignTokens.spaceLg),
                           PrimaryButton(
                             label: 'Masuk Instan (Akses Mahasiswa)',
                             height: 48,
-                            borderRadius: 14,
+                            borderRadius: AppDesignTokens.radiusSm,
                             icon: PhosphorIconsBold.graduationCap,
                             isOutlined: true,
                             isLoading: _isQuickLoginLoading,
-                            color: _primaryEmerald,
+                            color: AppDesignTokens.primaryEmerald,
                             onPressed: _handleQuickAccess,
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: AppDesignTokens.sectionSpacingLg),
 
                     FadeSlideEntry.staggered(
                       index: 4,
-                      child: const Text(
+                      child: Text(
                         'TitipJalur • Komunitas Komuter Kampus',
                         textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Color(0xFF9CA3AF),
-                          fontSize: 11.5,
+                        style: AppDesignTokens.xs(
+                          color: AppDesignTokens.inkSubtle,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -591,18 +601,23 @@ class _LoginScreenState extends State<LoginScreen> {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           curve: BentoCurves.expoOut,
-          padding: const EdgeInsets.symmetric(vertical: 9),
+          padding: const EdgeInsets.symmetric(vertical: AppDesignTokens.spaceSm),
           decoration: BoxDecoration(
-            color: isSelected ? Colors.white : Colors.transparent,
-            borderRadius: BorderRadius.circular(9),
+            color:
+                isSelected ? AppDesignTokens.surfaceWhite : Colors.transparent,
+            borderRadius: BorderRadius.circular(AppDesignTokens.spaceSm),
+            boxShadow: isSelected
+                ? AppDesignTokens.shadowAmbientSm
+                : AppDesignTokens.shadowNone,
           ),
           child: Text(
             label,
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 12.5,
+            style: AppDesignTokens.sm(
               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-              color: isSelected ? _primaryEmerald : const Color(0xFF6B7280),
+              color: isSelected
+                  ? AppDesignTokens.primaryEmerald
+                  : AppDesignTokens.inkMuted,
             ),
           ),
         ),
@@ -615,35 +630,40 @@ class _LoginScreenState extends State<LoginScreen> {
     return Expanded(
       child: InkWell(
         onTap: () => setState(() => _selectedRole = role),
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        borderRadius: AppDesignTokens.borderRadiusSm,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppDesignTokens.spaceMd,
+            vertical: AppDesignTokens.spaceSm,
+          ),
           decoration: BoxDecoration(
-            color: isSelected ? const Color(0xFFECFDF5) : Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isSelected ? _primaryEmerald : _hairlineBorder,
-              width: 1,
-            ),
+            color: isSelected
+                ? AppDesignTokens.emeraldSoftBg
+                : AppDesignTokens.surfaceWhite,
+            borderRadius: AppDesignTokens.borderRadiusSm,
+            boxShadow: isSelected
+                ? AppDesignTokens.shadowEmeraldGlow
+                : AppDesignTokens.shadowAmbientSm,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 role,
-                style: TextStyle(
-                  fontSize: 12.5,
+                style: AppDesignTokens.sm(
                   fontWeight: FontWeight.w700,
-                  color: isSelected ? _primaryEmerald : _charcoalInk,
+                  color: isSelected
+                      ? AppDesignTokens.primaryEmerald
+                      : AppDesignTokens.inkPrimary,
                 ),
               ),
               Text(
                 subtitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 10.5,
-                  color: Color(0xFF6B7280),
+                style: AppDesignTokens.xs(
+                  color: AppDesignTokens.inkMuted,
                 ),
               ),
             ],
@@ -715,23 +735,23 @@ class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: Colors.white,
+      backgroundColor: AppDesignTokens.surfaceWhite,
       elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: Color(0xFFECEEF2)),
+      shape: const RoundedRectangleBorder(
+        borderRadius: AppDesignTokens.borderRadiusCard,
       ),
-      title: const Row(
+      title: Row(
         children: [
-          Icon(PhosphorIconsBold.key, color: Color(0xFF059669)),
-          SizedBox(width: 8),
+          const Icon(
+            PhosphorIconsBold.key,
+            color: AppDesignTokens.primaryEmerald,
+          ),
+          const SizedBox(width: AppDesignTokens.spaceSm),
           Expanded(
             child: Text(
               'Reset Kata Sandi',
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-                color: Color(0xFF111827),
+              style: AppDesignTokens.title(
+                color: AppDesignTokens.inkPrimary,
               ),
             ),
           ),
@@ -746,33 +766,30 @@ class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
+                Text(
                   'Verifikasi email kampus dan NIM terdaftar untuk mengganti kata sandi Anda.',
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    color: Color(0xFF6B7280),
-                    height: 1.4,
+                  style: AppDesignTokens.sm(
+                    color: AppDesignTokens.inkMuted,
+                    height: AppDesignTokens.lineHeightMeta,
                   ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: AppDesignTokens.spaceMd),
                 if (_dialogError != null) ...[
                   Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFEF2F2),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: const Color(0xFFFECACA)),
+                    padding: const EdgeInsets.all(AppDesignTokens.spaceMd),
+                    decoration: const BoxDecoration(
+                      color: AppDesignTokens.dangerBg,
+                      borderRadius: AppDesignTokens.borderRadiusSm,
                     ),
                     child: Text(
                       _dialogError!,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Color(0xFFB91C1C),
+                      style: AppDesignTokens.sm(
+                        color: AppDesignTokens.dangerText,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppDesignTokens.spaceMd),
                 ],
                 AppTextField(
                   label: 'Email Kampus Terdaftar',
@@ -780,27 +797,27 @@ class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
                   controller: _emailCtrl,
                   keyboardType: TextInputType.emailAddress,
                   prefixIcon: PhosphorIconsRegular.envelopeSimple,
-                  borderRadius: 12,
+                  borderRadius: AppDesignTokens.radiusSm,
                   validator: ProfileValidator.validateEmail,
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppDesignTokens.spaceMd),
                 AppTextField(
                   label: 'NIM Terdaftar',
                   hint: '8-15 digit NIM Anda',
                   controller: _nimCtrl,
                   keyboardType: TextInputType.number,
                   prefixIcon: PhosphorIconsRegular.identificationCard,
-                  borderRadius: 12,
+                  borderRadius: AppDesignTokens.radiusSm,
                   validator: ProfileValidator.validateNim,
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppDesignTokens.spaceMd),
                 AppTextField(
                   label: 'Kata Sandi Baru',
                   hint: 'Minimal 6 karakter',
                   controller: _newPassCtrl,
                   obscureText: _obscureNewPass,
                   prefixIcon: PhosphorIconsRegular.lock,
-                  borderRadius: 12,
+                  borderRadius: AppDesignTokens.radiusSm,
                   suffixIcon: IconButton(
                     tooltip: _obscureNewPass
                         ? 'Tampilkan sandi baru'
@@ -810,7 +827,7 @@ class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
                           ? PhosphorIconsRegular.eyeSlash
                           : PhosphorIconsRegular.eye,
                       size: 19,
-                      color: const Color(0xFF6B7280),
+                      color: AppDesignTokens.inkMuted,
                     ),
                     onPressed: () {
                       setState(() => _obscureNewPass = !_obscureNewPass);
@@ -826,14 +843,14 @@ class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
                     return null;
                   },
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppDesignTokens.spaceMd),
                 AppTextField(
                   label: 'Konfirmasi Sandi Baru',
                   hint: 'Ulangi kata sandi baru',
                   controller: _confirmPassCtrl,
                   obscureText: _obscureNewPass,
                   prefixIcon: PhosphorIconsRegular.shieldCheck,
-                  borderRadius: 12,
+                  borderRadius: AppDesignTokens.radiusSm,
                   validator: (val) {
                     if (val == null || val.trim().isEmpty) {
                       return 'Konfirmasi kata sandi wajib diisi';
@@ -852,19 +869,19 @@ class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
       actions: [
         TextButton(
           onPressed: _isSubmitting ? null : () => Navigator.of(context).pop(),
-          child: const Text(
+          child: Text(
             'Batal',
-            style: TextStyle(color: Color(0xFF6B7280)),
+            style: AppDesignTokens.sm(color: AppDesignTokens.inkMuted),
           ),
         ),
         ElevatedButton(
           onPressed: _isSubmitting ? null : _submitReset,
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF059669),
+            backgroundColor: AppDesignTokens.primaryEmerald,
             foregroundColor: Colors.white,
             elevation: 0,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
+            shape: const RoundedRectangleBorder(
+              borderRadius: AppDesignTokens.borderRadiusSm,
             ),
           ),
           child: _isSubmitting
@@ -876,9 +893,12 @@ class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
                     color: Colors.white,
                   ),
                 )
-              : const Text(
+              : Text(
                   'Simpan Sandi',
-                  style: TextStyle(fontWeight: FontWeight.w600),
+                  style: AppDesignTokens.body(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
         ),
       ],

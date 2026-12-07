@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../routes/app_routes.dart';
 import '../services/auth_service.dart';
-import '../widgets/profile_form.dart';
+import '../theme/app_design_tokens.dart';
 import '../widgets/primary_button.dart';
+import '../widgets/profile_form.dart';
+import '../widgets/responsive_container.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -19,12 +21,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text(
-          'Konfirmasi Keluar',
-          style: TextStyle(fontWeight: FontWeight.w700),
+        backgroundColor: AppDesignTokens.surfaceWhite,
+        elevation: 0,
+        shape: const RoundedRectangleBorder(
+          borderRadius: AppDesignTokens.borderRadiusCard,
         ),
-        content: const Text('Apakah Anda yakin ingin keluar dari akun TitipJalur?'),
+        title: Text(
+          'Konfirmasi Keluar',
+          style: AppDesignTokens.title(),
+        ),
+        content: Text(
+          'Apakah Anda yakin ingin keluar dari akun TitipJalur?',
+          style: AppDesignTokens.body(color: AppDesignTokens.inkSecondary),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -32,9 +41,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFEF4444),
+              backgroundColor: AppDesignTokens.dangerText,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              elevation: 0,
+              shape: const RoundedRectangleBorder(
+                borderRadius: AppDesignTokens.borderRadiusSm,
+              ),
             ),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Keluar'),
@@ -62,14 +74,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       builder: (ctx) {
         return Container(
           padding: EdgeInsets.only(
-            left: 20,
-            right: 20,
-            top: 20,
-            bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
+            left: AppDesignTokens.sectionSpacing,
+            right: AppDesignTokens.sectionSpacing,
+            top: AppDesignTokens.sectionSpacing,
+            bottom: MediaQuery.of(ctx).viewInsets.bottom +
+                AppDesignTokens.sectionSpacingLg,
           ),
           decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            color: AppDesignTokens.surfaceWhite,
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(AppDesignTokens.radiusLg),
+            ),
           ),
           child: SingleChildScrollView(
             child: Column(
@@ -79,12 +94,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
+                    Text(
                       'Perbarui Profil Mahasiswa',
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF0F172A),
+                      style: AppDesignTokens.title(
+                        color: AppDesignTokens.inkPrimary,
                       ),
                     ),
                     IconButton(
@@ -93,7 +106,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppDesignTokens.spaceMd),
                 ProfileForm(
                   initialUser: user,
                   onProfileSaved: (updated) {
@@ -102,7 +115,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text('Profil ${updated.name} berhasil diperbarui!'),
-                        backgroundColor: const Color(0xFF059669),
+                        backgroundColor: AppDesignTokens.primaryEmerald,
                         behavior: SnackBarBehavior.floating,
                       ),
                     );
@@ -125,38 +138,36 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }) {
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFFE4E4E7)),
+        padding: AppDesignTokens.cardInsets,
+        decoration: const BoxDecoration(
+          color: AppDesignTokens.surfaceWhite,
+          borderRadius: AppDesignTokens.borderRadiusCard,
+          boxShadow: AppDesignTokens.shadowCard,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(AppDesignTokens.spaceSm),
               decoration: BoxDecoration(
                 color: color.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: AppDesignTokens.borderRadiusSm,
               ),
               child: Icon(icon, color: color, size: 20),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppDesignTokens.spaceMd),
             Text(
               value,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF0F172A),
+              style: AppDesignTokens.title(
+                color: AppDesignTokens.inkPrimary,
+                tabular: true,
               ),
             ),
-            const SizedBox(height: 2),
+            const SizedBox(height: AppDesignTokens.spaceXs),
             Text(
               label,
-              style: const TextStyle(
-                fontSize: 11,
-                color: Color(0xFF64748B),
+              style: AppDesignTokens.xs(
+                color: AppDesignTokens.inkMuted,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -177,39 +188,41 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final userNim = user?.nim ?? '22051204001';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F7F9),
+      backgroundColor: AppDesignTokens.scaffoldBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppDesignTokens.surfaceWhite,
         elevation: 0,
         scrolledUnderElevation: 0,
-        title: const Text(
+        title: Text(
           'Profil Komuter',
-          style: TextStyle(
-            fontSize: 16,
+          style: AppDesignTokens.subhead(
             fontWeight: FontWeight.w700,
-            color: Color(0xFF0F172A),
+            color: AppDesignTokens.inkPrimary,
           ),
         ),
         actions: [
           IconButton(
             tooltip: 'Edit Profil Mahasiswa',
-            icon: const Icon(PhosphorIconsBold.pencilSimple, color: Color(0xFF059669)),
+            icon: const Icon(
+              PhosphorIconsBold.pencilSimple,
+              color: AppDesignTokens.primaryEmerald,
+            ),
             onPressed: () => _openEditProfileDialog(context, user),
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+      body: ResponsiveContainer.scrollable(
+        padding: AppDesignTokens.pageInsets,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // User Header Card
             Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFFE4E4E7)),
+              padding: AppDesignTokens.cardInsets,
+              decoration: const BoxDecoration(
+                color: AppDesignTokens.surfaceWhite,
+                borderRadius: AppDesignTokens.borderRadiusCard,
+                boxShadow: AppDesignTokens.shadowCard,
               ),
               child: Column(
                 children: [
@@ -218,78 +231,72 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     width: 76,
                     height: 76,
                     decoration: const BoxDecoration(
-                      color: Color(0xFF059669),
+                      color: AppDesignTokens.primaryEmerald,
                       shape: BoxShape.circle,
                     ),
                     child: Center(
                       child: Text(
                         userInitial,
-                        style: const TextStyle(
-                          fontSize: 32,
-                          fontWeight: FontWeight.w800,
+                        style: AppDesignTokens.display(
                           color: Colors.white,
+                          tabular: false,
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppDesignTokens.spaceMd),
                   Text(
                     userName,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF0F172A),
+                    style: AppDesignTokens.title(
+                      color: AppDesignTokens.inkPrimary,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppDesignTokens.spaceXs),
                   Text(
                     'NIM: $userNim • $userRole',
-                    style: const TextStyle(
-                      fontSize: 13,
+                    style: AppDesignTokens.sm(
                       fontWeight: FontWeight.w500,
-                      color: Color(0xFF64748B),
+                      color: AppDesignTokens.inkMuted,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppDesignTokens.spaceXs),
                   Text(
                     userEmail,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: Color(0xFF059669),
+                    style: AppDesignTokens.sm(
+                      color: AppDesignTokens.primaryEmerald,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppDesignTokens.spaceMd),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFECFDF5),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: const Color(0xFF059669).withValues(alpha: 0.3),
-                      ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppDesignTokens.spaceMd,
+                      vertical: AppDesignTokens.spaceXs,
                     ),
-                    child: const Row(
+                    decoration: const BoxDecoration(
+                      color: AppDesignTokens.emeraldSoftBg,
+                      borderRadius: AppDesignTokens.borderRadiusPill,
+                    ),
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
+                        const Icon(
                           PhosphorIconsFill.sealCheck,
-                          color: Color(0xFF059669),
+                          color: AppDesignTokens.primaryEmerald,
                           size: 14,
                         ),
-                        SizedBox(width: 4),
+                        const SizedBox(width: AppDesignTokens.spaceXs),
                         Text(
                           'SSO Mahasiswa Terverifikasi',
-                          style: TextStyle(
-                            fontSize: 11,
+                          style: AppDesignTokens.xs(
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF065F46),
+                            color: AppDesignTokens.emeraldDark,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppDesignTokens.spaceMd),
                   SizedBox(
                     width: double.infinity,
                     child: OutlinedButton.icon(
@@ -297,10 +304,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       icon: const Icon(PhosphorIconsBold.pencilSimple, size: 16),
                       label: const Text('Perbarui Informasi Profil'),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF059669),
-                        side: const BorderSide(color: Color(0xFFA7F3D0)),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
+                        backgroundColor: AppDesignTokens.emeraldSoftBg,
+                        foregroundColor: AppDesignTokens.primaryEmerald,
+                        side: BorderSide.none,
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppDesignTokens.spaceMd,
+                        ),
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: AppDesignTokens.borderRadiusSm,
                         ),
                       ),
                     ),
@@ -308,15 +319,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppDesignTokens.spaceLg),
 
             // Advanced Feature: Role Switcher Card (Requester vs Runner)
             Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFFE4E4E7)),
+              padding: AppDesignTokens.cardInsets,
+              decoration: const BoxDecoration(
+                color: AppDesignTokens.surfaceWhite,
+                borderRadius: AppDesignTokens.borderRadiusCard,
+                boxShadow: AppDesignTokens.shadowCard,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -325,54 +336,63 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     children: [
                       const Icon(
                         PhosphorIconsBold.arrowsLeftRight,
-                        color: Color(0xFF059669),
+                        color: AppDesignTokens.primaryEmerald,
                         size: 20,
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: AppDesignTokens.spaceSm),
                       Text(
                         'Mode & Peran Akun',
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w700,
-                          color: const Color(0xFF1E293B),
+                          color: AppDesignTokens.inkPrimary,
                         ),
                       ),
                       const Spacer(),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFECFDF5),
-                          borderRadius: BorderRadius.circular(12),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppDesignTokens.spaceSm,
+                          vertical: AppDesignTokens.spaceXs,
+                        ),
+                        decoration: const BoxDecoration(
+                          color: AppDesignTokens.emeraldSoftBg,
+                          borderRadius: AppDesignTokens.borderRadiusPill,
                         ),
                         child: Text(
                           userRole,
-                          style: const TextStyle(
-                            fontSize: 11,
+                          style: AppDesignTokens.xs(
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF059669),
+                            color: AppDesignTokens.primaryEmerald,
                           ),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
-                  const Text(
+                  const SizedBox(height: AppDesignTokens.spaceSm),
+                  Text(
                     'Ganti peran untuk mengakses aksi khusus pemohon titipan atau penolong komuter:',
-                    style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                    style: AppDesignTokens.sm(color: AppDesignTokens.inkMuted),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppDesignTokens.spaceMd),
                   Row(
                     children: [
                       Expanded(
                         child: ChoiceChip(
                           label: const Text('Mode Pemohon'),
                           selected: userRole != 'Runner',
-                          selectedColor: const Color(0xFF059669),
-                          backgroundColor: const Color(0xFFF1F5F9),
+                          selectedColor: AppDesignTokens.primaryEmerald,
+                          backgroundColor: AppDesignTokens.surfaceMuted,
+                          side: BorderSide.none,
+                          shape: const RoundedRectangleBorder(
+                            borderRadius: AppDesignTokens.borderRadiusSm,
+                          ),
                           showCheckmark: false,
-                          labelStyle: TextStyle(
-                            color: userRole != 'Runner' ? Colors.white : const Color(0xFF475569),
-                            fontWeight: userRole != 'Runner' ? FontWeight.w700 : FontWeight.w500,
-                            fontSize: 12,
+                          labelStyle: AppDesignTokens.sm(
+                            color: userRole != 'Runner'
+                                ? Colors.white
+                                : AppDesignTokens.inkSecondary,
+                            fontWeight: userRole != 'Runner'
+                                ? FontWeight.w700
+                                : FontWeight.w500,
                           ),
                           onSelected: (selected) async {
                             if (selected) {
@@ -382,7 +402,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
                                     content: Text('Beralih ke Mode Pemohon (Requester)!'),
-                                    backgroundColor: Color(0xFF059669),
+                                    backgroundColor:
+                                        AppDesignTokens.primaryEmerald,
                                     behavior: SnackBarBehavior.floating,
                                   ),
                                 );
@@ -391,18 +412,25 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           },
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: AppDesignTokens.spaceSm),
                       Expanded(
                         child: ChoiceChip(
                           label: const Text('Mode Komuter'),
                           selected: userRole == 'Runner',
-                          selectedColor: const Color(0xFF059669),
-                          backgroundColor: const Color(0xFFF1F5F9),
+                          selectedColor: AppDesignTokens.primaryEmerald,
+                          backgroundColor: AppDesignTokens.surfaceMuted,
+                          side: BorderSide.none,
+                          shape: const RoundedRectangleBorder(
+                            borderRadius: AppDesignTokens.borderRadiusSm,
+                          ),
                           showCheckmark: false,
-                          labelStyle: TextStyle(
-                            color: userRole == 'Runner' ? Colors.white : const Color(0xFF475569),
-                            fontWeight: userRole == 'Runner' ? FontWeight.w700 : FontWeight.w500,
-                            fontSize: 12,
+                          labelStyle: AppDesignTokens.sm(
+                            color: userRole == 'Runner'
+                                ? Colors.white
+                                : AppDesignTokens.inkSecondary,
+                            fontWeight: userRole == 'Runner'
+                                ? FontWeight.w700
+                                : FontWeight.w500,
                           ),
                           onSelected: (selected) async {
                             if (selected) {
@@ -412,7 +440,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
                                     content: Text('Beralih ke Mode Komuter (Runner)!'),
-                                    backgroundColor: Color(0xFF059669),
+                                    backgroundColor:
+                                        AppDesignTokens.primaryEmerald,
                                     behavior: SnackBarBehavior.floating,
                                   ),
                                 );
@@ -426,7 +455,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppDesignTokens.spaceLg),
             // Statistics Row
             Row(
               children: [
@@ -435,9 +464,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   value: '14',
                   label: 'Titipan Selesai',
                   icon: PhosphorIconsBold.checkCircle,
-                  color: const Color(0xFF059669),
+                  color: AppDesignTokens.primaryEmerald,
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppDesignTokens.spaceMd),
                 _buildStatCard(
                   context: context,
                   value: 'Rp 82.000',
@@ -447,15 +476,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppDesignTokens.spaceLg),
 
             // Commuter Info Card
             Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
+              padding: AppDesignTokens.cardInsets,
+              decoration: const BoxDecoration(
+                color: AppDesignTokens.surfaceWhite,
+                borderRadius: AppDesignTokens.borderRadiusCard,
+                boxShadow: AppDesignTokens.shadowCard,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -464,28 +493,33 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     'Informasi Komuter Kampus',
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w700,
-                      color: const Color(0xFF1E293B),
+                      color: AppDesignTokens.inkPrimary,
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  const Row(
+                  const SizedBox(height: AppDesignTokens.spaceLg),
+                  Row(
                     children: [
-                      Icon(PhosphorIconsBold.path, size: 20, color: Color(0xFF64748B)),
-                      SizedBox(width: 12),
+                      const Icon(
+                        PhosphorIconsBold.path,
+                        size: 20,
+                        color: AppDesignTokens.inkMuted,
+                      ),
+                      const SizedBox(width: AppDesignTokens.spaceMd),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               'Rute Rutin Harian',
-                              style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                              style: AppDesignTokens.xs(
+                                color: AppDesignTokens.inkMuted,
+                              ),
                             ),
                             Text(
                               'Gedung C - Kantin Barat / Lab Terpadu',
-                              style: TextStyle(
-                                fontSize: 13,
+                              style: AppDesignTokens.sm(
                                 fontWeight: FontWeight.w600,
-                                color: Color(0xFF0F172A),
+                                color: AppDesignTokens.inkPrimary,
                               ),
                             ),
                           ],
@@ -493,25 +527,34 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ),
                     ],
                   ),
-                  const Divider(height: 24, thickness: 1, color: Color(0xFFF1F5F9)),
-                  const Row(
+                  const Divider(
+                    height: AppDesignTokens.sectionSpacingLg,
+                    thickness: 1,
+                    color: AppDesignTokens.hairlineSubtle,
+                  ),
+                  Row(
                     children: [
-                      Icon(PhosphorIconsBold.moped, size: 20, color: Color(0xFF64748B)),
-                      SizedBox(width: 12),
+                      const Icon(
+                        PhosphorIconsBold.moped,
+                        size: 20,
+                        color: AppDesignTokens.inkMuted,
+                      ),
+                      const SizedBox(width: AppDesignTokens.spaceMd),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               'Moda Transportasi Komuter',
-                              style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                              style: AppDesignTokens.xs(
+                                color: AppDesignTokens.inkMuted,
+                              ),
                             ),
                             Text(
                               'Sepeda Motor & Jalan Kaki Searah',
-                              style: TextStyle(
-                                fontSize: 13,
+                              style: AppDesignTokens.sm(
                                 fontWeight: FontWeight.w600,
-                                color: Color(0xFF0F172A),
+                                color: AppDesignTokens.inkPrimary,
                               ),
                             ),
                           ],
@@ -519,25 +562,34 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ),
                     ],
                   ),
-                  const Divider(height: 24, thickness: 1, color: Color(0xFFF1F5F9)),
-                  const Row(
+                  const Divider(
+                    height: AppDesignTokens.sectionSpacingLg,
+                    thickness: 1,
+                    color: AppDesignTokens.hairlineSubtle,
+                  ),
+                  Row(
                     children: [
-                      Icon(PhosphorIconsFill.star, size: 20, color: Color(0xFFF59E0B)),
-                      SizedBox(width: 12),
+                      const Icon(
+                        PhosphorIconsFill.star,
+                        size: 20,
+                        color: Color(0xFFF59E0B),
+                      ),
+                      const SizedBox(width: AppDesignTokens.spaceMd),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               'Reputasi Komuter',
-                              style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                              style: AppDesignTokens.xs(
+                                color: AppDesignTokens.inkMuted,
+                              ),
                             ),
                             Text(
                               '4.9 / 5.0 (18 ulasan positif)',
-                              style: TextStyle(
-                                fontSize: 13,
+                              style: AppDesignTokens.sm(
                                 fontWeight: FontWeight.w600,
-                                color: Color(0xFF0F172A),
+                                color: AppDesignTokens.inkPrimary,
                               ),
                             ),
                           ],
@@ -548,16 +600,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 28),
+            const SizedBox(height: AppDesignTokens.sectionSpacingLg),
 
             // Logout Button
             PrimaryButton(
               label: 'Keluar dari Akun',
               icon: PhosphorIconsBold.signOut,
-              color: const Color(0xFFEF4444),
+              color: AppDesignTokens.dangerText,
               onPressed: () => _handleLogout(context),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppDesignTokens.spaceLg),
           ],
         ),
       ),

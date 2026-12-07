@@ -6,6 +6,7 @@ import '../controllers/errand_feed_notifier.dart';
 import '../models/errand_model.dart';
 import '../routes/app_routes.dart';
 import '../services/auth_service.dart';
+import '../theme/app_design_tokens.dart';
 import '../widgets/bento_motion.dart';
 import '../widgets/emerald_stage_header.dart';
 import '../widgets/fade_slide_entry.dart';
@@ -31,12 +32,6 @@ class HomepageScreen extends ConsumerStatefulWidget {
 class _HomepageScreenState extends ConsumerState<HomepageScreen> {
   int _activeStepIndex = 0;
   int _activeAnalyticsMode = 0; // 0 = Pemohon, 1 = Runner
-
-  static const Color _primaryEmerald = Color(0xFF059669);
-  static const Color _matteBlack = Color(0xFF09090B);
-  static const Color _surfaceBento = Color(0xFFF8F9FB);
-  static const Color _charcoalInk = Color(0xFF111827);
-  static const Color _hairlineBorder = Color(0xFFEDF0F4);
 
   static const List<_TutorialStepData> _tutorialSteps = [
     _TutorialStepData(
@@ -159,174 +154,170 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
           ];
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppDesignTokens.surfaceWhite,
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // 1. Curved Emerald Atmospheric Stage (scrolls naturally, not locked)
             EmeraldStageHeader(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 650),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Inline user greeting & frosted notification button
-                      FadeSlideEntry.staggered(
-                        index: 0,
-                        child: _buildStageHeaderBar(
-                          context,
-                          userName,
-                          userInitial,
-                        ),
+              child: ResponsiveContainer(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Inline user greeting & frosted notification button
+                    FadeSlideEntry.staggered(
+                      index: 0,
+                      child: _buildStageHeaderBar(
+                        context,
+                        userName,
+                        userInitial,
                       ),
-                      const SizedBox(height: 16),
+                    ),
+                    const SizedBox(height: AppDesignTokens.spaceLg),
 
-                      // Frosted dual-mode segmented switcher (matching reference Income|Expenses)
-                      FadeSlideEntry.staggered(
-                        index: 1,
-                        child: Container(
-                          padding: const EdgeInsets.all(4),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(24),
-                          ),
-                          child: Row(
-                            children: [
-                              _buildStageToggleChip(
-                                label: 'Aktivitas Titipan',
-                                icon: PhosphorIconsBold.shoppingBagOpen,
-                                isSelected: _activeAnalyticsMode == 0,
-                                onTap: () =>
-                                    setState(() => _activeAnalyticsMode = 0),
-                              ),
-                              _buildStageToggleChip(
-                                label: 'Tip Komuter',
-                                icon: PhosphorIconsBold.moped,
-                                isSelected: _activeAnalyticsMode == 1,
-                                onTap: () =>
-                                    setState(() => _activeAnalyticsMode = 1),
-                              ),
-                            ],
-                          ),
+                    // Frosted dual-mode segmented switcher (matching reference Income|Expenses)
+                    FadeSlideEntry.staggered(
+                      index: 1,
+                      child: Container(
+                        padding: const EdgeInsets.all(AppDesignTokens.spaceXs),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.14),
+                          borderRadius: AppDesignTokens.borderRadiusPill,
                         ),
-                      ),
-                      const SizedBox(height: 16),
-
-                      // Growth pill + Hero Title + Large Tabular Readout + Feed shortcut
-                      FadeSlideEntry.staggered(
-                        index: 1,
                         child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 4,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color:
-                                          Colors.white.withValues(alpha: 0.16),
-                                      borderRadius: BorderRadius.circular(20),
-                                    ),
-                                    child: const Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(
-                                          PhosphorIconsBold.trendUp,
-                                          color: Color(0xFFA7F3D0),
-                                          size: 13,
-                                        ),
-                                        SizedBox(width: 5),
-                                        Flexible(
-                                          child: Text(
-                                            'Kampus Nol Emisi • ~12 Mnt',
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: TextStyle(
-                                              fontFamily: 'Roboto',
-                                              color: Colors.white,
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(height: 10),
-                                  KineticTextReveal(
-                                    text: _activeAnalyticsMode == 0
-                                        ? '${openCount > 0 ? openCount : 6} Titipan'
-                                        : 'Rp ${(82 + completedCount * 6)}.000',
-                                    mutedColor: const Color(0xFFA7F3D0),
-                                    style: const TextStyle(
-                                      fontFamily: 'Roboto',
-                                      color: Colors.white,
-                                      fontSize: 30,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: -0.8,
-                                      fontFeatures: [
-                                        FontFeature.tabularFigures(),
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  const Text(
-                                    'Titip Jalur: Nol Emisi, Hemat Waktu',
-                                    style: TextStyle(
-                                      fontFamily: 'Roboto',
-                                      color: Color(0xFFD1FAE5),
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                            _buildStageToggleChip(
+                              label: 'Aktivitas Titipan',
+                              icon: PhosphorIconsBold.shoppingBagOpen,
+                              isSelected: _activeAnalyticsMode == 0,
+                              onTap: () =>
+                                  setState(() => _activeAnalyticsMode = 0),
                             ),
-                            const SizedBox(width: 12),
-                            FrostedCircleIcon(
-                              icon: PhosphorIconsBold.compass,
-                              tooltip: 'Buka Feed Rute',
-                              size: 40,
-                              onPressed: () {
-                                if (widget.onExploreFeed != null) {
-                                  widget.onExploreFeed!();
-                                } else {
-                                  Navigator.of(context)
-                                      .pushNamed(AppRoutes.dashboard);
-                                }
-                              },
+                            _buildStageToggleChip(
+                              label: 'Tip Komuter',
+                              icon: PhosphorIconsBold.moped,
+                              isSelected: _activeAnalyticsMode == 1,
+                              onTap: () =>
+                                  setState(() => _activeAnalyticsMode = 1),
                             ),
                           ],
                         ),
                       ),
-                      const SizedBox(height: 12),
+                    ),
+                    const SizedBox(height: AppDesignTokens.spaceLg),
 
-                      // Interactive Area Sparkline Chart + Matte Black Floating Tooltip
-                      FadeSlideEntry.staggered(
-                        index: 2,
-                        child: ActivitySparklineChart(
-                          key: ValueKey('chart_$_activeAnalyticsMode'),
-                          points: chartPoints,
-                          initialSelectedIndex: 3,
-                        ),
+                    // Growth pill + Hero Title + Large Tabular Readout + Feed shortcut
+                    FadeSlideEntry.staggered(
+                      index: 1,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: AppDesignTokens.spaceMd,
+                                    vertical: AppDesignTokens.spaceXs,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color:
+                                        Colors.white.withValues(alpha: 0.16),
+                                    borderRadius:
+                                        AppDesignTokens.borderRadiusPill,
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(
+                                        PhosphorIconsBold.trendUp,
+                                        color: Color(0xFFA7F3D0),
+                                        size: 13,
+                                      ),
+                                      const SizedBox(
+                                        width: AppDesignTokens.spaceXs,
+                                      ),
+                                      Flexible(
+                                        child: Text(
+                                          'Kampus Nol Emisi • ~12 Mnt',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: AppDesignTokens.xs(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(
+                                  height: AppDesignTokens.spaceSm,
+                                ),
+                                KineticTextReveal(
+                                  text: _activeAnalyticsMode == 0
+                                      ? '${openCount > 0 ? openCount : 6} Titipan'
+                                      : 'Rp ${(82 + completedCount * 6)}.000',
+                                  mutedColor: const Color(0xFFA7F3D0),
+                                  style: AppDesignTokens.display(
+                                    color: Colors.white,
+                                    letterSpacing: -0.8,
+                                  ),
+                                ),
+                                const SizedBox(height: AppDesignTokens.spaceXs),
+                                Text(
+                                  'Titip Jalur: Nol Emisi, Hemat Waktu',
+                                  style: AppDesignTokens.sm(
+                                    color: const Color(0xFFD1FAE5),
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: AppDesignTokens.spaceMd),
+                          FrostedCircleIcon(
+                            icon: PhosphorIconsBold.compass,
+                            tooltip: 'Buka Feed Rute',
+                            size: 40,
+                            onPressed: () {
+                              if (widget.onExploreFeed != null) {
+                                widget.onExploreFeed!();
+                              } else {
+                                Navigator.of(context)
+                                    .pushNamed(AppRoutes.dashboard);
+                              }
+                            },
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: AppDesignTokens.spaceMd),
+
+                    // Interactive Area Sparkline Chart + Matte Black Floating Tooltip
+                    FadeSlideEntry.staggered(
+                      index: 2,
+                      child: ActivitySparklineChart(
+                        key: ValueKey('chart_$_activeAnalyticsMode'),
+                        points: chartPoints,
+                        initialSelectedIndex: 3,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
 
             // 2. Clean White Lower Canvas (Cara Kerja -> Categories -> Live Stats)
             ResponsiveContainer(
-              maxWidth: 650,
-              padding: const EdgeInsets.fromLTRB(16, 20, 16, 94),
+              padding: const EdgeInsets.fromLTRB(
+                AppDesignTokens.pageMargin,
+                AppDesignTokens.sectionSpacing,
+                AppDesignTokens.pageMargin,
+                AppDesignTokens.space3xl * 3,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -335,7 +326,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
                     index: 2,
                     child: _buildTutorialSection(context),
                   ),
-                  const SizedBox(height: 22),
+                  const SizedBox(height: AppDesignTokens.sectionSpacingLg),
 
                   // Section B: Mau Titip Apa Hari Ini? (Compact 1.5s Auto Carousel)
                   FadeSlideEntry.staggered(
@@ -344,7 +335,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         _buildQuickActionsHeader(context),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: AppDesignTokens.spaceMd),
                         _QuickCategoryCarousel(
                           isActive: widget.isActive,
                           onSelectCategory: (categoryKey) {
@@ -357,7 +348,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 22),
+                  const SizedBox(height: AppDesignTokens.sectionSpacingLg),
 
                   // Section C: Ringkasan Ekosistem Kampus
                   FadeSlideEntry.staggered(
@@ -377,19 +368,18 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
           tooltip: 'Buat pesanan titipan baru',
           onPressed: () =>
               Navigator.of(context).pushNamed(AppRoutes.createErrand),
-          backgroundColor: _matteBlack,
+          backgroundColor: AppDesignTokens.inkStrong,
           foregroundColor: Colors.white,
           elevation: 0,
           highlightElevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(28),
+          shape: const RoundedRectangleBorder(
+            borderRadius: AppDesignTokens.borderRadiusPill,
           ),
           icon: const Icon(PhosphorIconsBold.plus, size: 18),
-          label: const Text(
+          label: Text(
             'Titip Cepat',
-            style: TextStyle(
-              fontFamily: 'Roboto',
-              fontSize: 13,
+            style: AppDesignTokens.sm(
+              color: Colors.white,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -408,7 +398,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
         Hero(
           tag: 'titipjalur_logo',
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(11),
+            borderRadius: AppDesignTokens.borderRadiusSm,
             child: SizedBox(
               width: 36,
               height: 36,
@@ -420,11 +410,9 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
                   backgroundColor: Colors.white.withValues(alpha: 0.18),
                   child: Text(
                     userInitial,
-                    style: const TextStyle(
-                      fontFamily: 'Roboto',
+                    style: AppDesignTokens.subhead(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
-                      fontSize: 15,
                     ),
                   ),
                 ),
@@ -432,7 +420,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
             ),
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: AppDesignTokens.spaceMd),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -441,17 +429,15 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
               KineticTextReveal(
                 text: 'Halo, $userName',
                 mutedColor: const Color(0xFFA7F3D0),
-                style: const TextStyle(
-                  fontFamily: 'Roboto',
+                style: AppDesignTokens.subhead(
                   color: Colors.white,
-                  fontSize: 15.5,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.2,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: AppDesignTokens.spaceXs),
               Row(
                 children: [
                   Container(
@@ -462,13 +448,11 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
                       shape: BoxShape.circle,
                     ),
                   ),
-                  const SizedBox(width: 6),
-                  const Text(
+                  const SizedBox(width: AppDesignTokens.spaceSm),
+                  Text(
                     'Komuter Siap Bantu',
-                    style: TextStyle(
-                      fontFamily: 'Roboto',
-                      color: Color(0xFFD1FAE5),
-                      fontSize: 11.5,
+                    style: AppDesignTokens.xs(
+                      color: const Color(0xFFD1FAE5),
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -505,26 +489,27 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           curve: BentoCurves.expoOut,
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+          padding: const EdgeInsets.symmetric(
+            vertical: AppDesignTokens.spaceSm,
+            horizontal: AppDesignTokens.spaceMd,
+          ),
           decoration: BoxDecoration(
             color: isSelected
                 ? Colors.white.withValues(alpha: 0.22)
                 : Colors.transparent,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: AppDesignTokens.borderRadiusPill,
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(icon, size: 15, color: Colors.white),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppDesignTokens.spaceSm),
               Flexible(
                 child: Text(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: 'Roboto',
-                    fontSize: 12,
+                  style: AppDesignTokens.sm(
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                     color: Colors.white.withValues(alpha: isSelected ? 1.0 : 0.8),
                   ),
@@ -542,11 +527,11 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
     final activeStep = _tutorialSteps[_activeStepIndex];
 
     return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: _surfaceBento,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: _hairlineBorder, width: 1),
+      padding: AppDesignTokens.cardInsets,
+      decoration: const BoxDecoration(
+        color: AppDesignTokens.surfaceSubtle,
+        borderRadius: AppDesignTokens.borderRadiusCard,
+        boxShadow: AppDesignTokens.shadowCard,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -554,54 +539,53 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Expanded(
+              Expanded(
                 child: Row(
                   children: [
-                    Icon(
+                    const Icon(
                       PhosphorIconsBold.bookOpenText,
-                      color: _primaryEmerald,
+                      color: AppDesignTokens.primaryEmerald,
                       size: 18,
                     ),
-                    SizedBox(width: 8),
+                    const SizedBox(width: AppDesignTokens.spaceSm),
                     Flexible(
                       child: Text(
                         'Cara Kerja TitipJalur',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontFamily: 'Roboto',
-                          fontSize: 15,
+                        style: AppDesignTokens.subhead(
                           fontWeight: FontWeight.w700,
-                          color: _charcoalInk,
+                          color: AppDesignTokens.inkPrimary,
                         ),
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppDesignTokens.spaceSm),
               InkWell(
                 onTap: () => _showP2PExplanationDialog(context),
-                borderRadius: BorderRadius.circular(12),
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                borderRadius: AppDesignTokens.borderRadiusSm,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppDesignTokens.spaceSm,
+                    vertical: AppDesignTokens.spaceXs,
+                  ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
                         'Info P2P',
-                        style: TextStyle(
-                          fontFamily: 'Roboto',
-                          fontSize: 11.5,
+                        style: AppDesignTokens.xs(
                           fontWeight: FontWeight.w600,
-                          color: _primaryEmerald,
+                          color: AppDesignTokens.primaryEmerald,
                         ),
                       ),
-                      SizedBox(width: 3),
-                      Icon(
+                      const SizedBox(width: AppDesignTokens.spaceXs),
+                      const Icon(
                         PhosphorIconsBold.arrowRight,
                         size: 13,
-                        color: _primaryEmerald,
+                        color: AppDesignTokens.primaryEmerald,
                       ),
                     ],
                   ),
@@ -609,14 +593,14 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppDesignTokens.spaceMd),
 
           // CollectUI segmented pills with matte black active contrast
           Container(
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              color: const Color(0xFFEDF0F4),
-              borderRadius: BorderRadius.circular(12),
+            padding: const EdgeInsets.all(AppDesignTokens.spaceXs),
+            decoration: const BoxDecoration(
+              color: AppDesignTokens.surfaceMuted,
+              borderRadius: AppDesignTokens.borderRadiusSm,
             ),
             child: Row(
               children: List.generate(_tutorialSteps.length, (index) {
@@ -628,22 +612,26 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 200),
                       curve: BentoCurves.expoOut,
-                      padding: const EdgeInsets.symmetric(vertical: 7),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppDesignTokens.spaceSm,
+                      ),
                       decoration: BoxDecoration(
-                        color: isSelected ? _matteBlack : Colors.transparent,
-                        borderRadius: BorderRadius.circular(9),
+                        color: isSelected
+                            ? AppDesignTokens.inkStrong
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(
+                          AppDesignTokens.spaceSm,
+                        ),
                       ),
                       child: Text(
                         step.shortTab,
                         textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontFamily: 'Roboto',
-                          fontSize: 11.5,
+                        style: AppDesignTokens.xs(
                           fontWeight:
                               isSelected ? FontWeight.w700 : FontWeight.w500,
                           color: isSelected
                               ? Colors.white
-                              : const Color(0xFF6B7280),
+                              : AppDesignTokens.inkMuted,
                         ),
                       ),
                     ),
@@ -652,7 +640,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
               }),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppDesignTokens.spaceMd),
 
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 220),
@@ -663,21 +651,17 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
               children: [
                 Text(
                   activeStep.title,
-                  style: const TextStyle(
-                    fontFamily: 'Roboto',
-                    fontSize: 14,
+                  style: AppDesignTokens.body(
                     fontWeight: FontWeight.w700,
-                    color: _charcoalInk,
+                    color: AppDesignTokens.inkPrimary,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppDesignTokens.spaceXs),
                 Text(
                   activeStep.description,
-                  style: const TextStyle(
-                    fontFamily: 'Roboto',
-                    fontSize: 12,
-                    color: Color(0xFF4B5563),
-                    height: 1.45,
+                  style: AppDesignTokens.sm(
+                    color: AppDesignTokens.inkTertiary,
+                    height: AppDesignTokens.lineHeightBody,
                   ),
                 ),
               ],
@@ -694,27 +678,22 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        const Expanded(
+        Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 'Mau Titip Apa Hari Ini?',
-                style: TextStyle(
-                  fontFamily: 'Roboto',
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                  color: _charcoalInk,
+                style: AppDesignTokens.title(
+                  color: AppDesignTokens.inkPrimary,
                   letterSpacing: -0.2,
                 ),
               ),
-              SizedBox(height: 2),
+              const SizedBox(height: AppDesignTokens.spaceXs),
               Text(
                 'Pilih kategori cepat untuk membuat permintaan titip',
-                style: TextStyle(
-                  fontFamily: 'Roboto',
-                  fontSize: 12,
-                  color: Color(0xFF6B7280),
+                style: AppDesignTokens.sm(
+                  color: AppDesignTokens.inkMuted,
                 ),
               ),
             ],
@@ -729,17 +708,18 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
             }
           },
           style: TextButton.styleFrom(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppDesignTokens.spaceSm,
+              vertical: AppDesignTokens.spaceXs,
+            ),
             minimumSize: Size.zero,
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
-          child: const Text(
+          child: Text(
             'Lihat Semua',
-            style: TextStyle(
-              fontFamily: 'Roboto',
-              fontSize: 12,
+            style: AppDesignTokens.sm(
               fontWeight: FontWeight.w600,
-              color: Color(0xFF6B7280),
+              color: AppDesignTokens.inkMuted,
             ),
           ),
         ),
@@ -760,17 +740,15 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Ringkasan Ekosistem Kampus',
-          style: TextStyle(
-            fontFamily: 'Roboto',
-            fontSize: 16,
+          style: AppDesignTokens.subhead(
             fontWeight: FontWeight.w700,
-            color: _charcoalInk,
+            color: AppDesignTokens.inkPrimary,
             letterSpacing: -0.2,
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppDesignTokens.spaceMd),
         Row(
           children: [
             Expanded(
@@ -790,7 +768,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
                 ),
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppDesignTokens.spaceSm),
             Expanded(
               child: _buildMetricCard(
                 title: 'Waktu Antar',
@@ -798,7 +776,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
                 icon: PhosphorIconsBold.clock,
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppDesignTokens.spaceSm),
             Expanded(
               child: _buildMetricCard(
                 title: 'Emisi Karbon',
@@ -818,11 +796,11 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
     required IconData icon,
   }) {
     return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: _surfaceBento,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: _hairlineBorder, width: 1),
+      padding: const EdgeInsets.all(AppDesignTokens.spaceMd),
+      decoration: const BoxDecoration(
+        color: AppDesignTokens.surfaceSubtle,
+        borderRadius: AppDesignTokens.borderRadiusMd,
+        boxShadow: AppDesignTokens.shadowAmbientSm,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -833,28 +811,24 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(
-                    fontFamily: 'Roboto',
-                    fontSize: 10.5,
+                  style: AppDesignTokens.xs(
                     fontWeight: FontWeight.w500,
-                    color: Color(0xFF6B7280),
+                    color: AppDesignTokens.inkMuted,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              Icon(icon, size: 15, color: _primaryEmerald),
+              Icon(icon, size: 15, color: AppDesignTokens.primaryEmerald),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppDesignTokens.spaceSm),
           Text(
             value,
-            style: const TextStyle(
-              fontFamily: 'Roboto',
-              fontSize: 13.5,
+            style: AppDesignTokens.body(
               fontWeight: FontWeight.w800,
-              color: _charcoalInk,
-              fontFeatures: [FontFeature.tabularFigures()],
+              color: AppDesignTokens.inkPrimary,
+              tabular: true,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -868,38 +842,39 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: AppDesignTokens.surfaceWhite,
         elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: Color(0xFFECEEF2)),
+        shape: const RoundedRectangleBorder(
+          borderRadius: AppDesignTokens.borderRadiusCard,
         ),
-        title: const Row(
+        title: Row(
           children: [
-            Icon(PhosphorIconsBold.sparkle, color: _primaryEmerald),
-            SizedBox(width: 8),
+            const Icon(
+              PhosphorIconsBold.sparkle,
+              color: AppDesignTokens.primaryEmerald,
+            ),
+            const SizedBox(width: AppDesignTokens.spaceSm),
             Text(
               'Konsep Peer-to-Peer',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              style: AppDesignTokens.subhead(fontWeight: FontWeight.w700),
             ),
           ],
         ),
-        content: const Text(
+        content: Text(
           'TitipJalur bukan jasa kurir komersil, melainkan komunitas gotong royong antar sesama mahasiswa.\n\n'
           'Sambil kamu berjalan kaki atau naik motor ke kelas atau kosan, kamu bisa membantu membelikan barang pesanan teman yang searah tanpa membuang waktu tambahan.',
-          style: TextStyle(
-            fontSize: 13,
-            height: 1.5,
-            color: Color(0xFF4B5563),
+          style: AppDesignTokens.sm(
+            height: AppDesignTokens.lineHeightBody,
+            color: AppDesignTokens.inkTertiary,
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text(
+            child: Text(
               'Mengerti',
-              style: TextStyle(
-                color: _primaryEmerald,
+              style: AppDesignTokens.sm(
+                color: AppDesignTokens.primaryEmerald,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -927,7 +902,7 @@ class _QuickCategoryCarouselState extends State<_QuickCategoryCarousel> {
   static const Duration _interval = Duration(milliseconds: 1500);
   static const Duration _pauseCooldown = Duration(milliseconds: 3000);
   static const double _cardWidth = 170.0;
-  static const double _cardGap = 10.0;
+  static const double _cardGap = AppDesignTokens.spaceMd;
 
   late final ScrollController _scrollController;
   Timer? _autoTimer;
@@ -1065,8 +1040,8 @@ class _QuickCategoryCarouselState extends State<_QuickCategoryCarousel> {
                           width: _cardWidth,
                           constraints: const BoxConstraints(minHeight: 62),
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 11,
-                            vertical: 9,
+                            horizontal: AppDesignTokens.spaceMd,
+                            vertical: AppDesignTokens.spaceSm,
                           ),
                           decoration: BoxDecoration(
                             gradient: isActive
@@ -1076,14 +1051,13 @@ class _QuickCategoryCarouselState extends State<_QuickCategoryCarousel> {
                                     colors: item.gradientColors,
                                   )
                                 : null,
-                            color: isActive ? null : const Color(0xFFF8F9FB),
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: isActive
-                                  ? item.borderColor
-                                  : const Color(0xFFEDF0F4),
-                              width: isActive ? 1.3 : 1.0,
-                            ),
+                            color: isActive
+                                ? null
+                                : AppDesignTokens.surfaceSubtle,
+                            borderRadius: AppDesignTokens.borderRadiusMd,
+                            boxShadow: isActive
+                                ? AppDesignTokens.shadowCard
+                                : AppDesignTokens.shadowAmbientSm,
                           ),
                           child: Row(
                             children: [
@@ -1094,13 +1068,7 @@ class _QuickCategoryCarouselState extends State<_QuickCategoryCarousel> {
                                   color: isActive
                                       ? Colors.white.withValues(alpha: 0.88)
                                       : item.backgroundColor,
-                                  borderRadius: BorderRadius.circular(11),
-                                  border: Border.all(
-                                    color: isActive
-                                        ? Colors.white
-                                        : item.borderColor,
-                                    width: 1,
-                                  ),
+                                  borderRadius: AppDesignTokens.borderRadiusSm,
                                 ),
                                 child: Icon(
                                   item.icon,
@@ -1108,7 +1076,7 @@ class _QuickCategoryCarouselState extends State<_QuickCategoryCarousel> {
                                   color: item.foregroundColor,
                                 ),
                               ),
-                              const SizedBox(width: 9),
+                              const SizedBox(width: AppDesignTokens.spaceSm),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1118,25 +1086,23 @@ class _QuickCategoryCarouselState extends State<_QuickCategoryCarousel> {
                                       item.quickTitle,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontFamily: 'Roboto',
+                                      style: AppDesignTokens.sm(
                                         fontWeight: FontWeight.w700,
-                                        fontSize: 12,
-                                        color: Color(0xFF111827),
+                                        color: AppDesignTokens.inkPrimary,
                                         letterSpacing: -0.15,
                                       ),
                                     ),
-                                    const SizedBox(height: 1),
+                                    const SizedBox(
+                                      height: AppDesignTokens.spaceXs,
+                                    ),
                                     Text(
                                       item.quickSubtitle,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontFamily: 'Roboto',
-                                        fontSize: 10.5,
+                                      style: AppDesignTokens.xs(
                                         color: isActive
-                                            ? const Color(0xFF374151)
-                                            : const Color(0xFF6B7280),
+                                            ? AppDesignTokens.inkSecondary
+                                            : AppDesignTokens.inkMuted,
                                         fontWeight: FontWeight.w500,
                                       ),
                                     ),
@@ -1154,7 +1120,7 @@ class _QuickCategoryCarouselState extends State<_QuickCategoryCarousel> {
             ),
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppDesignTokens.spaceSm),
         Row(
           children: [
             Expanded(
@@ -1173,9 +1139,9 @@ class _QuickCategoryCarouselState extends State<_QuickCategoryCarousel> {
                       },
                       child: Padding(
                         padding: const EdgeInsets.only(
-                          top: 6,
-                          bottom: 6,
-                          right: 5,
+                          top: AppDesignTokens.spaceXs,
+                          bottom: AppDesignTokens.spaceXs,
+                          right: AppDesignTokens.spaceXs,
                         ),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 220),
@@ -1186,7 +1152,7 @@ class _QuickCategoryCarouselState extends State<_QuickCategoryCarousel> {
                             color: isActive
                                 ? activeItem.foregroundColor
                                 : const Color(0xFFD1D5DB),
-                            borderRadius: BorderRadius.circular(4),
+                            borderRadius: AppDesignTokens.borderRadiusPill,
                           ),
                         ),
                       ),
@@ -1196,19 +1162,20 @@ class _QuickCategoryCarouselState extends State<_QuickCategoryCarousel> {
               ),
             ),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF3F4F6),
-                borderRadius: BorderRadius.circular(12),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppDesignTokens.spaceSm,
+                vertical: AppDesignTokens.spaceXs,
+              ),
+              decoration: const BoxDecoration(
+                color: AppDesignTokens.surfaceMuted,
+                borderRadius: AppDesignTokens.borderRadiusPill,
               ),
               child: Text(
                 '${activeItem.label} • ${_activeIndex + 1}/${actions.length}',
-                style: const TextStyle(
-                  fontFamily: 'Roboto',
-                  fontSize: 10.5,
+                style: AppDesignTokens.xs(
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF374151),
-                  fontFeatures: [FontFeature.tabularFigures()],
+                  color: AppDesignTokens.inkSecondary,
+                  tabular: true,
                 ),
               ),
             ),

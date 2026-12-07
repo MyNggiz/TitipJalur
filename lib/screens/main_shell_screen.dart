@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+import '../theme/app_design_tokens.dart';
 import '../widgets/interactive_bottom_nav.dart';
 import 'account_settings_screen.dart';
 import 'dashboard_screen.dart';
@@ -72,7 +73,7 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
     ];
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppDesignTokens.surfaceWhite,
       extendBody: false,
       body: IndexedStack(
         index: _currentIndex,
@@ -84,7 +85,7 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
           alignment: Alignment.bottomCenter,
           heightFactor: 1.0,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 600),
+            constraints: const BoxConstraints(maxWidth: 650),
             child: InteractiveBottomNav(
               currentIndex: _currentIndex,
               onTap: _onNavigateTab,

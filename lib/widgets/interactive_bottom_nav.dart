@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_design_tokens.dart';
 import 'bento_motion.dart';
 
 class NavItem {
@@ -32,10 +33,6 @@ class InteractiveBottomNav extends StatefulWidget {
 }
 
 class _InteractiveBottomNavState extends State<InteractiveBottomNav> {
-  static const Color _matteBlack = Color(0xFF09090B);
-  static const Color _inactiveGray = Color(0xFF6B7280);
-  static const Color _hairlineBorder = Color(0xFFE5E7EB);
-
   int? _hoveredIndex;
   int? _pressedIndex;
 
@@ -44,13 +41,21 @@ class _InteractiveBottomNavState extends State<InteractiveBottomNav> {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+        padding: const EdgeInsets.fromLTRB(
+          AppDesignTokens.pageMargin,
+          AppDesignTokens.spaceXs,
+          AppDesignTokens.pageMargin,
+          AppDesignTokens.spaceMd,
+        ),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(36),
-            border: Border.all(color: _hairlineBorder, width: 1),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppDesignTokens.spaceSm,
+            vertical: AppDesignTokens.spaceXs,
+          ),
+          decoration: const BoxDecoration(
+            color: AppDesignTokens.surfaceWhite,
+            borderRadius: AppDesignTokens.borderRadiusPill,
+            boxShadow: AppDesignTokens.shadowElevated,
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -100,8 +105,8 @@ class _InteractiveBottomNavState extends State<InteractiveBottomNav> {
                         child: Container(
                           constraints: const BoxConstraints(minHeight: 48),
                           padding: const EdgeInsets.symmetric(
-                            vertical: 2,
-                            horizontal: 4,
+                            vertical: AppDesignTokens.spaceXs,
+                            horizontal: AppDesignTokens.spaceXs,
                           ),
                           child: Stack(
                             clipBehavior: Clip.none,
@@ -117,9 +122,9 @@ class _InteractiveBottomNavState extends State<InteractiveBottomNav> {
                                     height: 34,
                                     decoration: BoxDecoration(
                                       color: isSelected
-                                          ? _matteBlack
+                                          ? AppDesignTokens.inkStrong
                                           : (isHovered
-                                              ? const Color(0xFFF3F4F6)
+                                              ? AppDesignTokens.surfaceMuted
                                               : Colors.transparent),
                                       shape: BoxShape.circle,
                                     ),
@@ -138,28 +143,27 @@ class _InteractiveBottomNavState extends State<InteractiveBottomNav> {
                                           key: ValueKey(
                                             '${item.label}_$isSelected',
                                           ),
-                                          size: 18.5,
+                                          size: 18,
                                           color: isSelected
                                               ? Colors.white
-                                              : _inactiveGray,
+                                              : AppDesignTokens.inkMuted,
                                         ),
                                       ),
                                     ),
                                   ),
-                                  const SizedBox(height: 2),
+                                  const SizedBox(height: AppDesignTokens.spaceXs),
                                   Text(
                                     item.label,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontFamily: 'Roboto',
-                                      fontSize: 10.5,
+                                    style: AppDesignTokens.xs(
                                       fontWeight: isSelected
                                           ? FontWeight.w700
                                           : FontWeight.w500,
                                       color: isSelected
-                                          ? _matteBlack
-                                          : _inactiveGray,
+                                          ? AppDesignTokens.inkStrong
+                                          : AppDesignTokens.inkMuted,
+                                      height: AppDesignTokens.lineHeightTight,
                                       letterSpacing: -0.1,
                                     ),
                                   ),
@@ -169,15 +173,16 @@ class _InteractiveBottomNavState extends State<InteractiveBottomNav> {
                                   item.badgeCount! > 0)
                                 Positioned(
                                   top: -2,
-                                  right: 10,
+                                  right: AppDesignTokens.spaceSm,
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
-                                      horizontal: 5,
+                                      horizontal: AppDesignTokens.spaceXs,
                                       vertical: 1,
                                     ),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFFEF4444),
-                                      borderRadius: BorderRadius.circular(10),
+                                    decoration: const BoxDecoration(
+                                      color: AppDesignTokens.dangerText,
+                                      borderRadius:
+                                          AppDesignTokens.borderRadiusPill,
                                     ),
                                     constraints: const BoxConstraints(
                                       minWidth: 16,
@@ -187,11 +192,11 @@ class _InteractiveBottomNavState extends State<InteractiveBottomNav> {
                                       item.badgeCount! > 99
                                           ? '99+'
                                           : '${item.badgeCount}',
-                                      style: const TextStyle(
-                                        fontFamily: 'Roboto',
+                                      style: AppDesignTokens.xs(
                                         color: Colors.white,
-                                        fontSize: 9,
                                         fontWeight: FontWeight.bold,
+                                        height: AppDesignTokens.lineHeightTight,
+                                        tabular: true,
                                       ),
                                       textAlign: TextAlign.center,
                                     ),

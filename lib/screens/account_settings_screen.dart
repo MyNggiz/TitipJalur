@@ -4,10 +4,12 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../models/errand_model.dart';
 import '../routes/app_routes.dart';
 import '../services/auth_service.dart';
+import '../theme/app_design_tokens.dart';
+import '../widgets/app_text_field.dart';
 import '../widgets/emerald_stage_header.dart';
 import '../widgets/fade_slide_entry.dart';
-import '../widgets/responsive_container.dart';
 import '../widgets/primary_button.dart';
+import '../widgets/responsive_container.dart';
 class AccountSettingsScreen extends ConsumerStatefulWidget {
   const AccountSettingsScreen({super.key});
 
@@ -34,30 +36,31 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
+              backgroundColor: AppDesignTokens.surfaceWhite,
+              elevation: 0,
+              shape: const RoundedRectangleBorder(
+                borderRadius: AppDesignTokens.borderRadiusCard,
               ),
               title: Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(8),
+                    padding: const EdgeInsets.all(AppDesignTokens.spaceSm),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF059669).withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(10),
+                      color: AppDesignTokens.primaryEmerald
+                          .withValues(alpha: 0.1),
+                      borderRadius: AppDesignTokens.borderRadiusSm,
                     ),
                     child: const Icon(
                       PhosphorIconsBold.wallet,
-                      color: Color(0xFF059669),
+                      color: AppDesignTokens.primaryEmerald,
                       size: 22,
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  const Text(
+                  const SizedBox(width: AppDesignTokens.spaceMd),
+                  Text(
                     'Tarik Saldo Tip',
-                    style: TextStyle(
-                      fontFamily: 'Roboto',
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
+                    style: AppDesignTokens.title(
+                      color: AppDesignTokens.inkPrimary,
                     ),
                   ),
                 ],
@@ -69,39 +72,41 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                   children: [
                     Text(
                       'Saldo Tersedia: Rp ${_walletBalance.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]}.')}',
-                      style: const TextStyle(
-                        fontFamily: 'Roboto',
-                        fontSize: 13,
+                      style: AppDesignTokens.sm(
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF059669),
+                        color: AppDesignTokens.primaryEmerald,
+                        tabular: true,
                       ),
                     ),
-                    const SizedBox(height: 16),
-                    const Text(
+                    const SizedBox(height: AppDesignTokens.spaceLg),
+                    Text(
                       'Pilih Metode Pencairan:',
-                      style: TextStyle(
-                        fontFamily: 'Roboto',
-                        fontSize: 12,
+                      style: AppDesignTokens.sm(
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF475569),
+                        color: AppDesignTokens.inkSecondary,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppDesignTokens.spaceSm),
                     Wrap(
-                      spacing: 8,
+                      spacing: AppDesignTokens.spaceSm,
                       children: ['GoPay', 'OVO', 'ShopeePay', 'DANA', 'BCA']
                           .map((method) {
                         final isSelected = selectedEwallet == method;
                         return ChoiceChip(
                           label: Text(method),
                           selected: isSelected,
-                          selectedColor: const Color(0xFF059669),
+                          selectedColor: AppDesignTokens.primaryEmerald,
+                          backgroundColor: AppDesignTokens.surfaceMuted,
+                          side: BorderSide.none,
+                          shape: const RoundedRectangleBorder(
+                            borderRadius: AppDesignTokens.borderRadiusSm,
+                          ),
                           showCheckmark: false,
-                          labelStyle: TextStyle(
-                            fontFamily: 'Roboto',
-                            fontSize: 12,
+                          labelStyle: AppDesignTokens.sm(
                             fontWeight: FontWeight.w600,
-                            color: isSelected ? Colors.white : const Color(0xFF334155),
+                            color: isSelected
+                                ? Colors.white
+                                : AppDesignTokens.inkSecondary,
                           ),
                           onSelected: (val) {
                             if (val) {
@@ -111,24 +116,18 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                         );
                       }).toList(),
                     ),
-                    const SizedBox(height: 16),
-                    TextField(
+                    const SizedBox(height: AppDesignTokens.spaceLg),
+                    AppTextField(
+                      label: 'Nomor Akun / Rekening',
                       controller: accountController,
-                      decoration: const InputDecoration(
-                        labelText: 'Nomor Akun / Rekening',
-                        border: OutlineInputBorder(),
-                        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                      ),
+                      borderRadius: AppDesignTokens.radiusSm,
                     ),
-                    const SizedBox(height: 12),
-                    TextField(
+                    const SizedBox(height: AppDesignTokens.spaceMd),
+                    AppTextField(
+                      label: 'Nominal Penarikan (Rp)',
                       controller: amountController,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                        labelText: 'Nominal Penarikan (Rp)',
-                        border: OutlineInputBorder(),
-                        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                      ),
+                      borderRadius: AppDesignTokens.radiusSm,
                     ),
                   ],
                 ),
@@ -140,10 +139,11 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                 ),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF059669),
+                    backgroundColor: AppDesignTokens.primaryEmerald,
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+                    elevation: 0,
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: AppDesignTokens.borderRadiusSm,
                     ),
                   ),
                   onPressed: () {
@@ -156,7 +156,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                           content: Text(
                             'Pencairan Rp $amount ke $selectedEwallet berhasil diproses!',
                           ),
-                          backgroundColor: const Color(0xFF059669),
+                          backgroundColor: AppDesignTokens.primaryEmerald,
                         ),
                       );
                     }
@@ -175,12 +175,19 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text(
-          'Konfirmasi Keluar',
-          style: TextStyle(fontWeight: FontWeight.w700),
+        backgroundColor: AppDesignTokens.surfaceWhite,
+        elevation: 0,
+        shape: const RoundedRectangleBorder(
+          borderRadius: AppDesignTokens.borderRadiusCard,
         ),
-        content: const Text('Apakah Anda yakin ingin keluar dari akun TitipJalur?'),
+        title: Text(
+          'Konfirmasi Keluar',
+          style: AppDesignTokens.title(),
+        ),
+        content: Text(
+          'Apakah Anda yakin ingin keluar dari akun TitipJalur?',
+          style: AppDesignTokens.body(color: AppDesignTokens.inkSecondary),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -188,9 +195,12 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFEF4444),
+              backgroundColor: AppDesignTokens.dangerText,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              elevation: 0,
+              shape: const RoundedRectangleBorder(
+                borderRadius: AppDesignTokens.borderRadiusSm,
+              ),
             ),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Keluar'),
@@ -230,200 +240,187 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
     final userInitial = userName.isNotEmpty ? userName[0].toUpperCase() : 'M';
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppDesignTokens.surfaceWhite,
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // 1. Curved Emerald Atmospheric Wallet Header (Reference Screen 1 & 4)
             EmeraldStageHeader(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 650),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // Profile Row + Frosted Edit Profile Action
-                      FadeSlideEntry.staggered(
-                        index: 0,
-                        child: Row(
-                          children: [
-                            CircleAvatar(
-                              radius: 21,
-                              backgroundColor:
-                                  Colors.white.withValues(alpha: 0.2),
-                              child: Text(
-                                userInitial,
-                                style: const TextStyle(
-                                  fontFamily: 'Roboto',
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w800,
-                                  color: Colors.white,
-                                ),
+              child: ResponsiveContainer(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Profile Row + Frosted Edit Profile Action
+                    FadeSlideEntry.staggered(
+                      index: 0,
+                      child: Row(
+                        children: [
+                          CircleAvatar(
+                            radius: 21,
+                            backgroundColor:
+                                Colors.white.withValues(alpha: 0.2),
+                            child: Text(
+                              userInitial,
+                              style: AppDesignTokens.subhead(
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white,
                               ),
                             ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    userName,
+                          ),
+                          const SizedBox(width: AppDesignTokens.spaceMd),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  userName,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppDesignTokens.subhead(
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                const SizedBox(height: AppDesignTokens.spaceXs),
+                                Text(
+                                  '$userEmail • $userRole',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppDesignTokens.xs(
+                                    color: const Color(0xFFD1FAE5),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: AppDesignTokens.spaceSm),
+                          FrostedCircleIcon(
+                            icon: PhosphorIconsBold.pencilSimple,
+                            tooltip: 'Edit Profil',
+                            onPressed: () {
+                              Navigator.pushNamed(context, AppRoutes.profile);
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppDesignTokens.sectionSpacing),
+
+                    // Balance Readout
+                    FadeSlideEntry.staggered(
+                      index: 1,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Text(
+                            'Dompet Komuter Kampus',
+                            style: AppDesignTokens.sm(
+                              fontWeight: FontWeight.w500,
+                              color: const Color(0xFFD1FAE5),
+                            ),
+                          ),
+                          const SizedBox(height: AppDesignTokens.spaceXs),
+                          Text(
+                            'Rp ${_formatRupiah(_walletBalance)}',
+                            style: AppDesignTokens.display(
+                              color: Colors.white,
+                              letterSpacing: -0.8,
+                            ),
+                          ),
+                          const SizedBox(height: AppDesignTokens.spaceSm),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppDesignTokens.spaceMd,
+                              vertical: AppDesignTokens.spaceXs,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.16),
+                              borderRadius: AppDesignTokens.borderRadiusPill,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  PhosphorIconsBold.trendUp,
+                                  color: Color(0xFFA7F3D0),
+                                  size: 13,
+                                ),
+                                const SizedBox(width: AppDesignTokens.spaceXs),
+                                Flexible(
+                                  child: Text(
+                                    '+Rp 12.500 minggu ini • P2P Terjamin',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontFamily: 'Roboto',
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w700,
+                                    style: AppDesignTokens.xs(
+                                      fontWeight: FontWeight.w600,
                                       color: Colors.white,
                                     ),
                                   ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    '$userEmail • $userRole',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontFamily: 'Roboto',
-                                      fontSize: 11.5,
-                                      color: Color(0xFFD1FAE5),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppDesignTokens.sectionSpacing),
+
+                    // Sleek Matte Obsidian & Emerald Metallic Commuter Card
+                    FadeSlideEntry.staggered(
+                      index: 1,
+                      child: _buildCommuterPassCard(
+                        userName: userName,
+                        userNim: userNim,
+                        userRole: userRole,
+                      ),
+                    ),
+                    const SizedBox(height: AppDesignTokens.spaceLg),
+
+                    // Two Frosted Pill Actions inside base of curved header
+                    FadeSlideEntry.staggered(
+                      index: 2,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: FrostedPillButton(
+                              icon: PhosphorIconsBold.arrowUpRight,
+                              label: 'Tarik Saldo',
+                              onPressed: _showWithdrawDialog,
+                            ),
+                          ),
+                          const SizedBox(width: AppDesignTokens.spaceMd),
+                          Expanded(
+                            child: FrostedPillButton(
+                              icon: PhosphorIconsBold.arrowDownLeft,
+                              label: 'Riwayat',
+                              onPressed: () {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                      'Riwayat tip: 14 titipan berhasil diselesaikan.',
                                     ),
                                   ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            FrostedCircleIcon(
-                              icon: PhosphorIconsBold.pencilSimple,
-                              tooltip: 'Edit Profil',
-                              onPressed: () {
-                                Navigator.pushNamed(context, AppRoutes.profile);
+                                );
                               },
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 20),
-
-                      // Balance Readout
-                      FadeSlideEntry.staggered(
-                        index: 1,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            const Text(
-                              'Dompet Komuter Kampus',
-                              style: TextStyle(
-                                fontFamily: 'Roboto',
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w500,
-                                color: Color(0xFFD1FAE5),
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              'Rp ${_formatRupiah(_walletBalance)}',
-                              style: const TextStyle(
-                                fontFamily: 'Roboto',
-                                fontSize: 32,
-                                fontWeight: FontWeight.w800,
-                                color: Colors.white,
-                                letterSpacing: -0.8,
-                                fontFeatures: [FontFeature.tabularFigures()],
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.16),
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: const Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    PhosphorIconsBold.trendUp,
-                                    color: Color(0xFFA7F3D0),
-                                    size: 13,
-                                  ),
-                                  SizedBox(width: 5),
-                                  Flexible(
-                                    child: Text(
-                                      '+Rp 12.500 minggu ini • P2P Terjamin',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontFamily: 'Roboto',
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w600,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 18),
-
-                      // Sleek Matte Obsidian & Emerald Metallic Commuter Card
-                      FadeSlideEntry.staggered(
-                        index: 1,
-                        child: _buildCommuterPassCard(
-                          userName: userName,
-                          userNim: userNim,
-                          userRole: userRole,
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-
-                      // Two Frosted Pill Actions inside base of curved header
-                      FadeSlideEntry.staggered(
-                        index: 2,
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: FrostedPillButton(
-                                icon: PhosphorIconsBold.arrowUpRight,
-                                label: 'Tarik Saldo',
-                                onPressed: _showWithdrawDialog,
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: FrostedPillButton(
-                                icon: PhosphorIconsBold.arrowDownLeft,
-                                label: 'Riwayat',
-                                onPressed: () {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text(
-                                        'Riwayat tip: 14 titipan berhasil diselesaikan.',
-                                      ),
-                                    ),
-                                  );
-                                },
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),
 
             // 2. Clean White Lower Body (Recent Wallet Activity + Preferences + Logout)
             ResponsiveContainer(
-              maxWidth: 650,
-              padding: const EdgeInsets.fromLTRB(16, 20, 16, 36),
+              padding: const EdgeInsets.fromLTRB(
+                AppDesignTokens.pageMargin,
+                AppDesignTokens.sectionSpacing,
+                AppDesignTokens.pageMargin,
+                AppDesignTokens.space3xl,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -432,7 +429,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                     index: 2,
                     child: _buildRecentTransactionsSection(),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppDesignTokens.sectionSpacingLg),
 
                   // 3. Preferensi Perjalanan & Aplikasi
                   FadeSlideEntry.staggered(
@@ -443,163 +440,175 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                         Text(
                           'Preferensi Perjalanan & Layanan',
                           style: theme.textTheme.titleSmall?.copyWith(
-                            fontFamily: 'Roboto',
+                            fontSize: AppDesignTokens.fontSizeSubhead,
                             fontWeight: FontWeight.w700,
-                            color: const Color(0xFF111827),
+                            color: AppDesignTokens.inkPrimary,
                           ),
                         ),
-                        const SizedBox(height: 12),
-                        Material(
-                          color: const Color(0xFFF8F9FB),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(18),
-                            side: const BorderSide(color: Color(0xFFEDF0F4)),
+                        const SizedBox(height: AppDesignTokens.spaceMd),
+                        Container(
+                          decoration: const BoxDecoration(
+                            color: AppDesignTokens.surfaceSubtle,
+                            borderRadius: AppDesignTokens.borderRadiusCard,
+                            boxShadow: AppDesignTokens.shadowCard,
                           ),
-                          clipBehavior: Clip.antiAlias,
-                          child: Column(
-                            children: [
-                              ListTile(
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
-                                  vertical: 2,
-                                ),
-                                visualDensity: VisualDensity.compact,
-                                leading: const Icon(
-                                  PhosphorIconsBold.compass,
-                                  color: Color(0xFF059669),
-                                  size: 21,
-                                ),
-                                title: const Text(
-                                  'Radius Komuter Default',
-                                  style: TextStyle(
-                                    fontFamily: 'Roboto',
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w600,
+                          child: Material(
+                            color: Colors.transparent,
+                            borderRadius: AppDesignTokens.borderRadiusCard,
+                            clipBehavior: Clip.antiAlias,
+                            child: Column(
+                              children: [
+                                ListTile(
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: AppDesignTokens.cardPadding,
+                                    vertical: AppDesignTokens.spaceXs,
+                                  ),
+                                  visualDensity: VisualDensity.compact,
+                                  leading: const Icon(
+                                    PhosphorIconsBold.compass,
+                                    color: AppDesignTokens.primaryEmerald,
+                                    size: 21,
+                                  ),
+                                  title: Text(
+                                    'Radius Komuter Default',
+                                    style: AppDesignTokens.sm(
+                                      fontWeight: FontWeight.w600,
+                                      color: AppDesignTokens.inkPrimary,
+                                    ),
+                                  ),
+                                  subtitle: Text(
+                                    '${_commuterRadius.toStringAsFixed(1)} km dari posisi rute',
+                                    style: AppDesignTokens.xs(
+                                      color: AppDesignTokens.inkMuted,
+                                    ),
+                                  ),
+                                  trailing: SizedBox(
+                                    width: 110,
+                                    child: Slider(
+                                      value: _commuterRadius,
+                                      min: 0.5,
+                                      max: 5.0,
+                                      divisions: 9,
+                                      activeColor: AppDesignTokens.primaryEmerald,
+                                      onChanged: (val) =>
+                                          setState(() => _commuterRadius = val),
+                                    ),
                                   ),
                                 ),
-                                subtitle: Text(
-                                  '${_commuterRadius.toStringAsFixed(1)} km dari posisi rute',
-                                  style: const TextStyle(
-                                    fontFamily: 'Roboto',
-                                    fontSize: 11,
+                                const Divider(
+                                  height: 1,
+                                  indent: AppDesignTokens.cardPadding,
+                                  endIndent: AppDesignTokens.cardPadding,
+                                  color: AppDesignTokens.hairlineSubtle,
+                                ),
+                                SwitchListTile(
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: AppDesignTokens.cardPadding,
+                                    vertical: AppDesignTokens.spaceXs,
+                                  ),
+                                  visualDensity: VisualDensity.compact,
+                                  activeColor: AppDesignTokens.primaryEmerald,
+                                  secondary: const Icon(
+                                    PhosphorIconsBold.wifiSlash,
+                                    color: AppDesignTokens.primaryEmerald,
+                                    size: 21,
+                                  ),
+                                  title: Text(
+                                    'Mode Offline-First (Hemat Sinyal)',
+                                    style: AppDesignTokens.sm(
+                                      fontWeight: FontWeight.w600,
+                                      color: AppDesignTokens.inkPrimary,
+                                    ),
+                                  ),
+                                  subtitle: Text(
+                                    'Otomatis simpan antrean ke basis data lokal saat koneksi kampus terputus',
+                                    style: AppDesignTokens.xs(
+                                      color: AppDesignTokens.inkMuted,
+                                    ),
+                                  ),
+                                  value: _offlineFirstMode,
+                                  onChanged: (val) =>
+                                      setState(() => _offlineFirstMode = val),
+                                ),
+                                const Divider(
+                                  height: 1,
+                                  indent: AppDesignTokens.cardPadding,
+                                  endIndent: AppDesignTokens.cardPadding,
+                                  color: AppDesignTokens.hairlineSubtle,
+                                ),
+                                SwitchListTile(
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: AppDesignTokens.cardPadding,
+                                    vertical: AppDesignTokens.spaceXs,
+                                  ),
+                                  visualDensity: VisualDensity.compact,
+                                  activeColor: AppDesignTokens.primaryEmerald,
+                                  secondary: const Icon(
+                                    PhosphorIconsBold.bell,
+                                    color: AppDesignTokens.primaryEmerald,
+                                    size: 21,
+                                  ),
+                                  title: Text(
+                                    'Notifikasi Titipan Searah',
+                                    style: AppDesignTokens.sm(
+                                      fontWeight: FontWeight.w600,
+                                      color: AppDesignTokens.inkPrimary,
+                                    ),
+                                  ),
+                                  subtitle: Text(
+                                    'Kirim alarm lokal saat ada pesanan baru di kantin/titik yang Anda lewati',
+                                    style: AppDesignTokens.xs(
+                                      color: AppDesignTokens.inkMuted,
+                                    ),
+                                  ),
+                                  value: _nearbyNotifications,
+                                  onChanged: (val) => setState(
+                                    () => _nearbyNotifications = val,
                                   ),
                                 ),
-                                trailing: SizedBox(
-                                  width: 110,
-                                  child: Slider(
-                                    value: _commuterRadius,
-                                    min: 0.5,
-                                    max: 5.0,
-                                    divisions: 9,
-                                    activeColor: const Color(0xFF059669),
-                                    onChanged: (val) =>
-                                        setState(() => _commuterRadius = val),
+                                const Divider(
+                                  height: 1,
+                                  indent: AppDesignTokens.cardPadding,
+                                  endIndent: AppDesignTokens.cardPadding,
+                                  color: AppDesignTokens.hairlineSubtle,
+                                ),
+                                SwitchListTile(
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: AppDesignTokens.cardPadding,
+                                    vertical: AppDesignTokens.spaceXs,
                                   ),
-                                ),
-                              ),
-                              const Divider(height: 1, indent: 14, endIndent: 14),
-                              SwitchListTile(
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
-                                  vertical: 2,
-                                ),
-                                visualDensity: VisualDensity.compact,
-                                activeColor: const Color(0xFF059669),
-                                secondary: const Icon(
-                                  PhosphorIconsBold.wifiSlash,
-                                  color: Color(0xFF059669),
-                                  size: 21,
-                                ),
-                                title: const Text(
-                                  'Mode Offline-First (Hemat Sinyal)',
-                                  style: TextStyle(
-                                    fontFamily: 'Roboto',
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w600,
+                                  visualDensity: VisualDensity.compact,
+                                  activeColor: AppDesignTokens.primaryEmerald,
+                                  secondary: const Icon(
+                                    PhosphorIconsBold.moped,
+                                    color: AppDesignTokens.primaryEmerald,
+                                    size: 21,
                                   ),
-                                ),
-                                subtitle: const Text(
-                                  'Otomatis simpan antrean ke basis data lokal saat koneksi kampus terputus',
-                                  style: TextStyle(
-                                    fontFamily: 'Roboto',
-                                    fontSize: 11,
+                                  title: Text(
+                                    'Status Runner Otomatis',
+                                    style: AppDesignTokens.sm(
+                                      fontWeight: FontWeight.w600,
+                                      color: AppDesignTokens.inkPrimary,
+                                    ),
                                   ),
-                                ),
-                                value: _offlineFirstMode,
-                                onChanged: (val) =>
-                                    setState(() => _offlineFirstMode = val),
-                              ),
-                              const Divider(height: 1, indent: 14, endIndent: 14),
-                              SwitchListTile(
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
-                                  vertical: 2,
-                                ),
-                                visualDensity: VisualDensity.compact,
-                                activeColor: const Color(0xFF059669),
-                                secondary: const Icon(
-                                  PhosphorIconsBold.bell,
-                                  color: Color(0xFF059669),
-                                  size: 21,
-                                ),
-                                title: const Text(
-                                  'Notifikasi Titipan Searah',
-                                  style: TextStyle(
-                                    fontFamily: 'Roboto',
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w600,
+                                  subtitle: Text(
+                                    'Tampilkan status aktif di rute perjalanan menuju kelas/gedung',
+                                    style: AppDesignTokens.xs(
+                                      color: AppDesignTokens.inkMuted,
+                                    ),
                                   ),
+                                  value: _autoRunnerMode,
+                                  onChanged: (val) =>
+                                      setState(() => _autoRunnerMode = val),
                                 ),
-                                subtitle: const Text(
-                                  'Kirim alarm lokal saat ada pesanan baru di kantin/titik yang Anda lewati',
-                                  style: TextStyle(
-                                    fontFamily: 'Roboto',
-                                    fontSize: 11,
-                                  ),
-                                ),
-                                value: _nearbyNotifications,
-                                onChanged: (val) =>
-                                    setState(() => _nearbyNotifications = val),
-                              ),
-                              const Divider(height: 1, indent: 14, endIndent: 14),
-                              SwitchListTile(
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
-                                  vertical: 2,
-                                ),
-                                visualDensity: VisualDensity.compact,
-                                activeColor: const Color(0xFF059669),
-                                secondary: const Icon(
-                                  PhosphorIconsBold.moped,
-                                  color: Color(0xFF059669),
-                                  size: 21,
-                                ),
-                                title: const Text(
-                                  'Status Runner Otomatis',
-                                  style: TextStyle(
-                                    fontFamily: 'Roboto',
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                subtitle: const Text(
-                                  'Tampilkan status aktif di rute perjalanan menuju kelas/gedung',
-                                  style: TextStyle(
-                                    fontFamily: 'Roboto',
-                                    fontSize: 11,
-                                  ),
-                                ),
-                                value: _autoRunnerMode,
-                                onChanged: (val) =>
-                                    setState(() => _autoRunnerMode = val),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppDesignTokens.sectionSpacingLg),
 
                   // 4. Informasi & Bantuan
                   FadeSlideEntry.staggered(
@@ -610,89 +619,110 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                         Text(
                           'Informasi & Bantuan',
                           style: theme.textTheme.titleSmall?.copyWith(
-                            fontFamily: 'Roboto',
+                            fontSize: AppDesignTokens.fontSizeSubhead,
                             fontWeight: FontWeight.w700,
-                            color: const Color(0xFF111827),
+                            color: AppDesignTokens.inkPrimary,
                           ),
                         ),
-                        const SizedBox(height: 12),
-                        Material(
-                          color: const Color(0xFFF8F9FB),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(18),
-                            side: const BorderSide(color: Color(0xFFEDF0F4)),
+                        const SizedBox(height: AppDesignTokens.spaceMd),
+                        Container(
+                          decoration: const BoxDecoration(
+                            color: AppDesignTokens.surfaceSubtle,
+                            borderRadius: AppDesignTokens.borderRadiusCard,
+                            boxShadow: AppDesignTokens.shadowCard,
                           ),
-                          clipBehavior: Clip.antiAlias,
-                          child: Column(
-                            children: [
-                              ListTile(
-                                leading: const Icon(
-                                  PhosphorIconsBold.bookOpenText,
-                                  color: Color(0xFF64748B),
-                                ),
-                                title: const Text(
-                                  'Panduan Komuter & Etika Titip',
-                                  style: TextStyle(
-                                    fontFamily: 'Roboto',
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
+                          child: Material(
+                            color: Colors.transparent,
+                            borderRadius: AppDesignTokens.borderRadiusCard,
+                            clipBehavior: Clip.antiAlias,
+                            child: Column(
+                              children: [
+                                ListTile(
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: AppDesignTokens.cardPadding,
+                                    vertical: AppDesignTokens.spaceXs,
                                   ),
-                                ),
-                                trailing: const Icon(
-                                  PhosphorIconsBold.caretRight,
-                                  size: 16,
-                                ),
-                                onTap: () {
-                                  showDialog<void>(
-                                    context: context,
-                                    builder: (ctx) => AlertDialog(
-                                      title:
-                                          const Text('Etika Penitipan Kampus'),
-                                      content: const Text(
-                                        '1. Kompensasi tip minimal Rp 2.000 untuk menghargai rute teman.\n'
-                                        '2. Pastikan titik penjemputan dan pengantaran jelas.\n'
-                                        '3. Segera konfirmasi dan selesaikan pesanan setelah barang tiba.',
-                                      ),
-                                      actions: [
-                                        TextButton(
-                                          onPressed: () => Navigator.pop(ctx),
-                                          child: const Text('Tutup'),
-                                        ),
-                                      ],
+                                  leading: const Icon(
+                                    PhosphorIconsBold.bookOpenText,
+                                    color: AppDesignTokens.inkMuted,
+                                  ),
+                                  title: Text(
+                                    'Panduan Komuter & Etika Titip',
+                                    style: AppDesignTokens.sm(
+                                      fontWeight: FontWeight.w600,
+                                      color: AppDesignTokens.inkPrimary,
                                     ),
-                                  );
-                                },
-                              ),
-                              const Divider(height: 1, indent: 16, endIndent: 16),
-                              const ListTile(
-                                leading: Icon(
-                                  PhosphorIconsBold.info,
-                                  color: Color(0xFF64748B),
+                                  ),
+                                  trailing: const Icon(
+                                    PhosphorIconsBold.caretRight,
+                                    size: 16,
+                                  ),
+                                  onTap: () {
+                                    showDialog<void>(
+                                      context: context,
+                                      builder: (ctx) => AlertDialog(
+                                        backgroundColor:
+                                            AppDesignTokens.surfaceWhite,
+                                        elevation: 0,
+                                        shape: const RoundedRectangleBorder(
+                                          borderRadius:
+                                              AppDesignTokens.borderRadiusCard,
+                                        ),
+                                        title: const Text(
+                                          'Etika Penitipan Kampus',
+                                        ),
+                                        content: const Text(
+                                          '1. Kompensasi tip minimal Rp 2.000 untuk menghargai rute teman.\n'
+                                          '2. Pastikan titik penjemputan dan pengantaran jelas.\n'
+                                          '3. Segera konfirmasi dan selesaikan pesanan setelah barang tiba.',
+                                        ),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () => Navigator.pop(ctx),
+                                            child: const Text('Tutup'),
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                  },
                                 ),
-                                title: Text(
-                                  'Versi Aplikasi',
-                                  style: TextStyle(
-                                    fontFamily: 'Roboto',
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
+                                const Divider(
+                                  height: 1,
+                                  indent: AppDesignTokens.cardPadding,
+                                  endIndent: AppDesignTokens.cardPadding,
+                                  color: AppDesignTokens.hairlineSubtle,
+                                ),
+                                ListTile(
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: AppDesignTokens.cardPadding,
+                                    vertical: AppDesignTokens.spaceXs,
+                                  ),
+                                  leading: const Icon(
+                                    PhosphorIconsBold.info,
+                                    color: AppDesignTokens.inkMuted,
+                                  ),
+                                  title: Text(
+                                    'Versi Aplikasi',
+                                    style: AppDesignTokens.sm(
+                                      fontWeight: FontWeight.w600,
+                                      color: AppDesignTokens.inkPrimary,
+                                    ),
+                                  ),
+                                  trailing: Text(
+                                    'v1.1.0+2',
+                                    style: AppDesignTokens.xs(
+                                      color: AppDesignTokens.inkSubtle,
+                                    ),
                                   ),
                                 ),
-                                trailing: Text(
-                                  'v1.1.0+2',
-                                  style: TextStyle(
-                                    fontFamily: 'Roboto',
-                                    fontSize: 12,
-                                    color: Color(0xFF94A3B8),
-                                  ),
-                                ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 26),
+                  const SizedBox(height: AppDesignTokens.sectionSpacingLg),
 
                   // 5. Tombol Keluar Akun
                   FadeSlideEntry.staggered(
@@ -700,9 +730,9 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                     child: PrimaryButton(
                       label: 'Keluar dari Akun',
                       icon: PhosphorIconsBold.signOut,
-                      color: const Color(0xFFEF4444),
+                      color: AppDesignTokens.dangerText,
                       isOutlined: true,
-                      height: 46,
+                      height: 48,
                       onPressed: _handleLogout,
                     ),
                   ),
@@ -723,21 +753,18 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
     return Container(
       height: 146,
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color(0xFF09090B),
+            AppDesignTokens.inkStrong,
             Color(0xFF18181B),
-            Color(0xFF064E3B),
+            AppDesignTokens.emeraldDark,
           ],
         ),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.14),
-          width: 1,
-        ),
+        borderRadius: AppDesignTokens.borderRadiusCard,
+        boxShadow: AppDesignTokens.shadowElevated,
       ),
       child: Stack(
         children: [
@@ -749,12 +776,12 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
               height: 130,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFF10B981).withValues(alpha: 0.16),
+                color: AppDesignTokens.emeraldBright.withValues(alpha: 0.16),
               ),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(18),
+            padding: AppDesignTokens.cardInsets,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -768,10 +795,8 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                       height: 24,
                       decoration: BoxDecoration(
                         color: const Color(0xFFD97706).withValues(alpha: 0.85),
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(
-                          color: const Color(0xFFFDE68A),
-                          width: 0.8,
+                        borderRadius: BorderRadius.circular(
+                          AppDesignTokens.spaceSm,
                         ),
                       ),
                       child: const Icon(
@@ -780,13 +805,11 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                         color: Color(0xFF451A03),
                       ),
                     ),
-                    const Text(
+                    Text(
                       'TITIPJALUR PASS',
-                      style: TextStyle(
-                        fontFamily: 'Roboto',
-                        fontSize: 11,
+                      style: AppDesignTokens.xs(
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFFA7F3D0),
+                        color: const Color(0xFFA7F3D0),
                         letterSpacing: 1.2,
                       ),
                     ),
@@ -805,24 +828,18 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                             userName.toUpperCase(),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontFamily: 'Roboto',
-                              fontSize: 13,
+                            style: AppDesignTokens.sm(
                               fontWeight: FontWeight.w700,
                               color: Colors.white,
                               letterSpacing: 0.4,
                             ),
                           ),
-                          const SizedBox(height: 3),
+                          const SizedBox(height: AppDesignTokens.spaceXs),
                           Text(
                             'NIM $userNim',
-                            style: TextStyle(
-                              fontFamily: 'Roboto',
-                              fontSize: 11.5,
+                            style: AppDesignTokens.xs(
                               color: Colors.white.withValues(alpha: 0.65),
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
+                              tabular: true,
                             ),
                           ),
                         ],
@@ -830,11 +847,9 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                     ),
                     Text(
                       userRole,
-                      style: const TextStyle(
-                        fontFamily: 'Roboto',
-                        fontSize: 11.5,
+                      style: AppDesignTokens.xs(
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF6EE7B7),
+                        color: const Color(0xFF6EE7B7),
                       ),
                     ),
                   ],
@@ -875,21 +890,19 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Aktivitas Dompet Terbaru',
-          style: TextStyle(
-            fontFamily: 'Roboto',
-            fontSize: 15,
+          style: AppDesignTokens.subhead(
             fontWeight: FontWeight.w700,
-            color: Color(0xFF111827),
+            color: AppDesignTokens.inkPrimary,
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppDesignTokens.spaceMd),
         Container(
-          decoration: BoxDecoration(
-            color: const Color(0xFFF8F9FB),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFEDF0F4)),
+          decoration: const BoxDecoration(
+            color: AppDesignTokens.surfaceSubtle,
+            borderRadius: AppDesignTokens.borderRadiusCard,
+            boxShadow: AppDesignTokens.shadowCard,
           ),
           child: Column(
             children: List.generate(items.length, (i) {
@@ -898,10 +911,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
               return Column(
                 children: [
                   Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
+                    padding: AppDesignTokens.cardCompactInsets,
                     child: Row(
                       children: [
                         CircleAvatar(
@@ -913,7 +923,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                             color: spec.foregroundColor,
                           ),
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: AppDesignTokens.spaceMd),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -922,41 +932,41 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                                 entry.title,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontFamily: 'Roboto',
-                                  fontSize: 12.5,
+                                style: AppDesignTokens.sm(
                                   fontWeight: FontWeight.w600,
-                                  color: Color(0xFF111827),
+                                  color: AppDesignTokens.inkPrimary,
                                 ),
                               ),
-                              const SizedBox(height: 2),
+                              const SizedBox(height: AppDesignTokens.spaceXs),
                               Text(
                                 entry.time,
-                                style: const TextStyle(
-                                  fontFamily: 'Roboto',
-                                  fontSize: 11,
-                                  color: Color(0xFF6B7280),
+                                style: AppDesignTokens.xs(
+                                  color: AppDesignTokens.inkMuted,
                                 ),
                               ),
                             ],
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: AppDesignTokens.spaceSm),
                         Text(
                           entry.amount,
-                          style: const TextStyle(
-                            fontFamily: 'Roboto',
-                            fontSize: 12.5,
+                          style: AppDesignTokens.sm(
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF059669),
-                            fontFeatures: [FontFeature.tabularFigures()],
+                            color: AppDesignTokens.primaryEmerald,
+                            tabular: true,
                           ),
                         ),
                       ],
                     ),
                   ),
                   if (i < items.length - 1)
-                    const Divider(height: 1, indent: 52, endIndent: 14),
+                    const Divider(
+                      height: 1,
+                      indent: AppDesignTokens.space3xl +
+                          AppDesignTokens.sectionSpacing,
+                      endIndent: AppDesignTokens.cardPadding,
+                      color: AppDesignTokens.hairlineSubtle,
+                    ),
                 ],
               );
             }),
