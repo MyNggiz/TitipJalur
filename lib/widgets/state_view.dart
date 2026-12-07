@@ -285,7 +285,7 @@ class ErrorStateView extends StatelessWidget {
                 icon: const Icon(PhosphorIconsBold.arrowsClockwise, size: 17),
                 label: const Text('Coba Lagi'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppDesignTokens.inkStrong,
+                  backgroundColor: AppDesignTokens.primaryEmerald,
                   foregroundColor: AppDesignTokens.surfaceWhite,
                   elevation: 0,
                   shadowColor: Colors.transparent,

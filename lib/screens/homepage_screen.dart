@@ -368,7 +368,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
           tooltip: 'Buat pesanan titipan baru',
           onPressed: () =>
               Navigator.of(context).pushNamed(AppRoutes.createErrand),
-          backgroundColor: AppDesignTokens.inkStrong,
+          backgroundColor: AppDesignTokens.primaryEmerald,
           foregroundColor: Colors.white,
           elevation: 0,
           highlightElevation: 0,
@@ -595,7 +595,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
           ),
           const SizedBox(height: AppDesignTokens.spaceMd),
 
-          // CollectUI segmented pills with matte black active contrast
+          // CollectUI segmented pills with emerald active contrast
           Container(
             padding: const EdgeInsets.all(AppDesignTokens.spaceXs),
             decoration: const BoxDecoration(
@@ -617,7 +617,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
                       ),
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? AppDesignTokens.inkStrong
+                            ? AppDesignTokens.primaryEmerald
                             : Colors.transparent,
                         borderRadius: BorderRadius.circular(
                           AppDesignTokens.spaceSm,

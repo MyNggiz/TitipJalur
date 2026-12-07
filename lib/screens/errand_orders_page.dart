@@ -541,7 +541,7 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
               child: FilterChip(
                 label: Text(filter.label),
                 selected: isSelected,
-                selectedColor: AppDesignTokens.inkStrong,
+                selectedColor: AppDesignTokens.primaryEmerald,
                 showCheckmark: false,
                 labelPadding: const EdgeInsets.symmetric(
                   horizontal: AppDesignTokens.spaceXs,
@@ -696,7 +696,6 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
                 action: PrimaryButton(
                   label: 'Buat Titipan Baru',
                   icon: PhosphorIconsBold.plus,
-                  color: AppDesignTokens.inkStrong,
                   onPressed: () {
                     Navigator.of(context).pushNamed(AppRoutes.createErrand);
                   },
@@ -790,7 +789,6 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
                 action: PrimaryButton(
                   label: 'Cari Titipan Terdekat',
                   icon: PhosphorIconsBold.compass,
-                  color: AppDesignTokens.inkStrong,
                   onPressed: () {
                     if (widget.onExploreFeed != null) {
                       widget.onExploreFeed!();

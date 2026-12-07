@@ -122,7 +122,7 @@ class _InteractiveBottomNavState extends State<InteractiveBottomNav> {
                                     height: 34,
                                     decoration: BoxDecoration(
                                       color: isSelected
-                                          ? AppDesignTokens.inkStrong
+                                          ? AppDesignTokens.primaryEmerald
                                           : (isHovered
                                               ? AppDesignTokens.surfaceMuted
                                               : Colors.transparent),
@@ -161,7 +161,7 @@ class _InteractiveBottomNavState extends State<InteractiveBottomNav> {
                                           ? FontWeight.w700
                                           : FontWeight.w500,
                                       color: isSelected
-                                          ? AppDesignTokens.inkStrong
+                                          ? AppDesignTokens.emeraldDark
                                           : AppDesignTokens.inkMuted,
                                       height: AppDesignTokens.lineHeightTight,
                                       letterSpacing: -0.1,

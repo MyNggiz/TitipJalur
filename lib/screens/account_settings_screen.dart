@@ -366,7 +366,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                     ),
                     const SizedBox(height: AppDesignTokens.sectionSpacing),
 
-                    // Sleek Matte Obsidian & Emerald Metallic Commuter Card
+                    // Sleek Emerald Metallic Commuter Card
                     FadeSlideEntry.staggered(
                       index: 1,
                       child: _buildCommuterPassCard(
@@ -758,8 +758,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            AppDesignTokens.inkStrong,
-            Color(0xFF18181B),
+            AppDesignTokens.emeraldDeep,
             AppDesignTokens.emeraldDark,
           ],
         ),
