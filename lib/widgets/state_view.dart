@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+import '../theme/app_design_tokens.dart';
 import 'bento_motion.dart';
 
 class LoadingStateView extends StatelessWidget {
@@ -18,20 +19,17 @@ class LoadingStateView extends StatelessWidget {
 
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24.0),
+        padding: const EdgeInsets.all(AppDesignTokens.sectionSpacingLg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
+              padding: AppDesignTokens.cardInsets,
+              decoration: const BoxDecoration(
+                color: AppDesignTokens.surfaceWhite,
                 shape: BoxShape.circle,
-                border: Border.all(
-                  color: const Color(0xFFECEEF2),
-                  width: 1,
-                ),
+                boxShadow: AppDesignTokens.shadowAmbientSm,
               ),
               child: CircularProgressIndicator(
                 valueColor: AlwaysStoppedAnimation<Color>(effectiveColor),
@@ -39,24 +37,23 @@ class LoadingStateView extends StatelessWidget {
               ),
             ),
             if (message != null && message!.isNotEmpty) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: AppDesignTokens.cardPadding),
               Text(
                 message!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 13.5,
-                  color: Color(0xFF52525B),
+                style: AppDesignTokens.body(
+                  color: AppDesignTokens.inkSecondary,
                   fontWeight: FontWeight.w600,
                 ),
               ),
             ],
-            const SizedBox(height: 20),
+            const SizedBox(height: AppDesignTokens.sectionSpacing),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 340),
               child: const Column(
                 children: [
                   _SkeletonPreviewCard(opacity: 0.9),
-                  SizedBox(height: 10),
+                  SizedBox(height: AppDesignTokens.spaceMd),
                   _SkeletonPreviewCard(opacity: 0.55),
                 ],
               ),
@@ -77,11 +74,11 @@ class _SkeletonPreviewCard extends StatelessWidget {
     return Opacity(
       opacity: opacity,
       child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFFE4E4E7)),
+        padding: AppDesignTokens.cardInsets,
+        decoration: const BoxDecoration(
+          color: AppDesignTokens.surfaceWhite,
+          borderRadius: AppDesignTokens.borderRadiusMd,
+          boxShadow: AppDesignTokens.shadowAmbientSm,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -91,38 +88,38 @@ class _SkeletonPreviewCard extends StatelessWidget {
                 Container(
                   width: 64,
                   height: 18,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF4F4F5),
-                    borderRadius: BorderRadius.circular(6),
+                  decoration: const BoxDecoration(
+                    color: AppDesignTokens.surfaceMuted,
+                    borderRadius: AppDesignTokens.borderRadiusSm,
                   ),
                 ),
                 const Spacer(),
                 Container(
                   width: 54,
                   height: 18,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFECFDF5),
-                    borderRadius: BorderRadius.circular(10),
+                  decoration: const BoxDecoration(
+                    color: AppDesignTokens.emeraldSoftBg,
+                    borderRadius: AppDesignTokens.borderRadiusPill,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppDesignTokens.spaceMd),
             Container(
               width: 210,
               height: 14,
-              decoration: BoxDecoration(
-                color: const Color(0xFFF4F4F5),
-                borderRadius: BorderRadius.circular(6),
+              decoration: const BoxDecoration(
+                color: AppDesignTokens.surfaceMuted,
+                borderRadius: AppDesignTokens.borderRadiusSm,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppDesignTokens.spaceSm),
             Container(
               width: 150,
               height: 12,
-              decoration: BoxDecoration(
-                color: const Color(0xFFF4F4F5),
-                borderRadius: BorderRadius.circular(6),
+              decoration: const BoxDecoration(
+                color: AppDesignTokens.surfaceMuted,
+                borderRadius: AppDesignTokens.borderRadiusSm,
               ),
             ),
           ],
@@ -152,7 +149,10 @@ class EmptyStateView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 32.0, vertical: 24.0),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppDesignTokens.space3xl,
+          vertical: AppDesignTokens.sectionSpacingLg,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
@@ -161,59 +161,57 @@ class EmptyStateView extends StatelessWidget {
               Container(
                 width: 148,
                 height: 148,
-                decoration: BoxDecoration(
-                  color: Colors.white,
+                decoration: const BoxDecoration(
+                  color: AppDesignTokens.surfaceWhite,
                   shape: BoxShape.circle,
-                  border: Border.all(color: const Color(0xFFECEEF2)),
+                  boxShadow: AppDesignTokens.shadowCard,
                 ),
-                padding: const EdgeInsets.all(14),
+                padding: AppDesignTokens.cardInsets,
                 child: Image.asset(
                   'assets/images/empty_errand.png',
                   fit: BoxFit.contain,
                   errorBuilder: (_, __, ___) => Icon(
                     icon ?? PhosphorIconsRegular.package,
                     size: 48,
-                    color: const Color(0xFF059669),
+                    color: AppDesignTokens.primaryEmerald,
                   ),
                 ),
               )
             else
               Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: Colors.white,
+                padding: const EdgeInsets.all(AppDesignTokens.sectionSpacing),
+                decoration: const BoxDecoration(
+                  color: AppDesignTokens.surfaceWhite,
                   shape: BoxShape.circle,
-                  border: Border.all(color: const Color(0xFFECEEF2)),
+                  boxShadow: AppDesignTokens.shadowCard,
                 ),
                 child: Icon(
                   icon ?? PhosphorIconsRegular.package,
                   size: 44,
-                  color: const Color(0xFF9CA3AF),
+                  color: AppDesignTokens.inkSubtle,
                 ),
               ),
-            const SizedBox(height: 20),
+            const SizedBox(height: AppDesignTokens.sectionSpacing),
             KineticTextReveal(
               text: title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 17,
+              style: AppDesignTokens.title(
+                color: AppDesignTokens.inkPrimary,
                 fontWeight: FontWeight.w800,
-                color: Color(0xFF111827),
                 letterSpacing: -0.3,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppDesignTokens.spaceSm),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 13.5,
-                color: Color(0xFF6B7280),
-                height: 1.45,
+              style: AppDesignTokens.body(
+                color: AppDesignTokens.inkMuted,
+                height: AppDesignTokens.lineHeightBody,
               ),
             ),
             if (action != null) ...[
-              const SizedBox(height: 24),
+              const SizedBox(height: AppDesignTokens.sectionSpacingLg),
               action!,
             ],
           ],
@@ -241,62 +239,62 @@ class ErrorStateView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 32.0, vertical: 24.0),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppDesignTokens.space3xl,
+          vertical: AppDesignTokens.sectionSpacingLg,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFEF2F2),
+              padding: const EdgeInsets.all(AppDesignTokens.sectionSpacing),
+              decoration: const BoxDecoration(
+                color: AppDesignTokens.dangerBg,
                 shape: BoxShape.circle,
-                border: Border.all(
-                  color: const Color(0xFFFECACA),
-                  width: 1,
-                ),
               ),
               child: Icon(
                 icon ?? PhosphorIconsBold.warningCircle,
                 size: 44,
-                color: const Color(0xFFDC2626),
+                color: AppDesignTokens.dangerText,
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: AppDesignTokens.sectionSpacing),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 17,
+              style: AppDesignTokens.title(
+                color: AppDesignTokens.inkStrong,
                 fontWeight: FontWeight.w800,
-                color: Color(0xFF09090B),
                 letterSpacing: -0.3,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppDesignTokens.spaceSm),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 13.5,
-                color: Color(0xFF71717A),
-                height: 1.45,
+              style: AppDesignTokens.body(
+                color: AppDesignTokens.inkMuted,
+                height: AppDesignTokens.lineHeightBody,
               ),
             ),
             if (onRetry != null) ...[
-              const SizedBox(height: 24),
+              const SizedBox(height: AppDesignTokens.sectionSpacingLg),
               ElevatedButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(PhosphorIconsBold.arrowsClockwise, size: 17),
                 label: const Text('Coba Lagi'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF18181B),
-                  foregroundColor: Colors.white,
+                  backgroundColor: AppDesignTokens.inkStrong,
+                  foregroundColor: AppDesignTokens.surfaceWhite,
                   elevation: 0,
                   shadowColor: Colors.transparent,
-                  padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppDesignTokens.sectionSpacing,
+                    vertical: AppDesignTokens.spaceMd,
+                  ),
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: AppDesignTokens.borderRadiusSm,
                   ),
                 ),
               ),

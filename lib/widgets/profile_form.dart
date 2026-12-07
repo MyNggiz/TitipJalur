@@ -4,6 +4,7 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../models/user_model.dart';
 import '../repositories/profile_repository.dart';
 import '../services/profile_validator.dart';
+import '../theme/app_design_tokens.dart';
 import 'app_text_field.dart';
 import 'primary_button.dart';
 
@@ -163,23 +164,24 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
           // Banner Status UI: Error Feedback
           if (_errorMessage != null) ...[
             Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFEE2E2),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFFFCA5A5)),
+              padding: const EdgeInsets.all(AppDesignTokens.spaceMd),
+              decoration: const BoxDecoration(
+                color: AppDesignTokens.dangerBg,
+                borderRadius: AppDesignTokens.borderRadiusSm,
               ),
               child: Row(
                 children: [
-                  const Icon(PhosphorIconsBold.warningCircle,
-                      color: Color(0xFFDC2626), size: 20),
-                  const SizedBox(width: 10),
+                  const Icon(
+                    PhosphorIconsBold.warningCircle,
+                    color: AppDesignTokens.dangerText,
+                    size: 20,
+                  ),
+                  const SizedBox(width: AppDesignTokens.spaceMd),
                   Expanded(
                     child: Text(
                       _errorMessage!,
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        color: Color(0xFF991B1B),
+                      style: AppDesignTokens.sm(
+                        color: const Color(0xFF991B1B),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -187,29 +189,30 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppDesignTokens.cardPadding),
           ],
 
           // Banner Status UI: Success Feedback
           if (_successMessage != null) ...[
             Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: const Color(0xFFECFDF5),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFFA7F3D0)),
+              padding: const EdgeInsets.all(AppDesignTokens.spaceMd),
+              decoration: const BoxDecoration(
+                color: AppDesignTokens.emeraldSoftBg,
+                borderRadius: AppDesignTokens.borderRadiusSm,
               ),
               child: Row(
                 children: [
-                  const Icon(PhosphorIconsBold.checkCircle,
-                      color: Color(0xFF059669), size: 20),
-                  const SizedBox(width: 10),
+                  const Icon(
+                    PhosphorIconsBold.checkCircle,
+                    color: AppDesignTokens.primaryEmerald,
+                    size: 20,
+                  ),
+                  const SizedBox(width: AppDesignTokens.spaceMd),
                   Expanded(
                     child: Text(
                       _successMessage!,
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        color: Color(0xFF065F46),
+                      style: AppDesignTokens.sm(
+                        color: AppDesignTokens.emeraldDark,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -217,7 +220,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppDesignTokens.cardPadding),
           ],
 
           // Input: Nama Mahasiswa
@@ -235,7 +238,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
               }
             },
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppDesignTokens.spaceMd),
 
           // Input: NIM
           AppTextField(
@@ -253,7 +256,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
               }
             },
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppDesignTokens.spaceMd),
 
           // Input: Email Kampus
           AppTextField(
@@ -272,7 +275,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
               }
             },
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppDesignTokens.spaceMd),
 
           // Input: Nomor Telepon / WhatsApp
           AppTextField(
@@ -292,33 +295,35 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
               }
             },
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppDesignTokens.cardPadding),
 
           // Pilihan Peran Aktif
-          const Text(
+          Text(
             'Peran Utama Pengguna:',
-            style: TextStyle(
-              fontSize: 13,
+            style: AppDesignTokens.sm(
+              color: AppDesignTokens.inkSecondary,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF475569),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppDesignTokens.spaceSm),
           Row(
             children: [
               Expanded(
                 child: ChoiceChip(
                   label: const Text('Mode Pemohon'),
                   selected: _selectedRole == 'Mahasiswa',
-                  selectedColor: const Color(0xFF059669),
-                  backgroundColor: const Color(0xFFF1F5F9),
+                  selectedColor: AppDesignTokens.primaryEmerald,
+                  backgroundColor: AppDesignTokens.surfaceMuted,
                   showCheckmark: false,
-                  labelStyle: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
+                  side: BorderSide.none,
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: AppDesignTokens.borderRadiusPill,
+                  ),
+                  labelStyle: AppDesignTokens.sm(
                     color: _selectedRole == 'Mahasiswa'
                         ? Colors.white
-                        : const Color(0xFF475569),
+                        : AppDesignTokens.inkSecondary,
+                    fontWeight: FontWeight.w600,
                   ),
                   onSelected: isSubmitting
                       ? null
@@ -329,20 +334,23 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
                         },
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppDesignTokens.spaceSm),
               Expanded(
                 child: ChoiceChip(
                   label: const Text('Mode Komuter'),
                   selected: _selectedRole == 'Runner',
-                  selectedColor: const Color(0xFF059669),
-                  backgroundColor: const Color(0xFFF1F5F9),
+                  selectedColor: AppDesignTokens.primaryEmerald,
+                  backgroundColor: AppDesignTokens.surfaceMuted,
                   showCheckmark: false,
-                  labelStyle: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
+                  side: BorderSide.none,
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: AppDesignTokens.borderRadiusPill,
+                  ),
+                  labelStyle: AppDesignTokens.sm(
                     color: _selectedRole == 'Runner'
                         ? Colors.white
-                        : const Color(0xFF475569),
+                        : AppDesignTokens.inkSecondary,
+                    fontWeight: FontWeight.w600,
                   ),
                   onSelected: isSubmitting
                       ? null
@@ -355,7 +363,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
               ),
             ],
           ),
-          const SizedBox(height: 22),
+          const SizedBox(height: AppDesignTokens.sectionSpacing),
 
           // Tombol Submit / Loading Status UI (Anti-Double Tap)
           PrimaryButton(

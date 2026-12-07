@@ -7,6 +7,7 @@ import '../models/errand_model.dart';
 import '../repositories/errand_repository.dart';
 import '../services/auth_service.dart';
 import '../services/geo_location_service.dart';
+import '../theme/app_design_tokens.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/responsive_container.dart';
@@ -105,7 +106,7 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
                 ? 'Titik koordinat GPS berhasil disematkan ke formulir!'
                 : 'Lokasi tujuan antar berhasil disematkan untuk panduan Runner!',
           ),
-          backgroundColor: const Color(0xFF059669),
+          backgroundColor: AppDesignTokens.primaryEmerald,
           duration: const Duration(seconds: 2),
           behavior: SnackBarBehavior.floating,
         ),
@@ -115,7 +116,7 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Lokasi GPS: $e'),
-          backgroundColor: const Color(0xFFDC2626),
+          backgroundColor: AppDesignTokens.dangerText,
           duration: const Duration(seconds: 3),
           behavior: SnackBarBehavior.floating,
         ),
@@ -155,7 +156,7 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
                 color: Colors.white,
                 size: 20,
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppDesignTokens.spaceMd),
               Expanded(
                 child: Text(
                   'Titipan "${_itemController.text.trim()}" berhasil dibuat!',
@@ -164,10 +165,10 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
               ),
             ],
           ),
-          backgroundColor: const Color(0xFF059669),
+          backgroundColor: AppDesignTokens.primaryEmerald,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
+          shape: const RoundedRectangleBorder(
+            borderRadius: AppDesignTokens.borderRadiusSm,
           ),
           duration: const Duration(seconds: 3),
         ),
@@ -186,12 +187,9 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
     return Scaffold(
       resizeToAvoidBottomInset: true,
       appBar: AppBar(
-        title: const Text(
+        title: Text(
           'Buat Titipan Baru',
-          style: TextStyle(
-            fontWeight: FontWeight.w700,
-            fontSize: 18,
-          ),
+          style: AppDesignTokens.title(color: AppDesignTokens.inkStrong),
         ),
         actions: [
           IconButton(
@@ -213,20 +211,19 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
       ),
       body: SafeArea(
         child: ResponsiveContainer(
-          maxWidth: 760,
+          maxWidth: ResponsiveContainer.formMaxWidth,
           child: SingleChildScrollView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            padding: AppDesignTokens.pageInsets,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
               // Info Card
               Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFEFF6FF),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFBFDBFE)),
+                padding: AppDesignTokens.cardInsets,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFEFF6FF),
+                  borderRadius: AppDesignTokens.borderRadiusMd,
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -236,35 +233,33 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
                       color: Color(0xFF2563EB),
                       size: 20,
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: AppDesignTokens.spaceMd),
                     Expanded(
                       child: Text(
                         'Isi detail titipan Anda. Komuter di sekitar rute kampus akan menerima notifikasi dan membantu membawakannya.',
-                        style: TextStyle(
-                          fontSize: 13,
+                        style: AppDesignTokens.sm(
                           color: Colors.blue.shade900,
-                          height: 1.35,
+                          height: AppDesignTokens.lineHeightMeta,
                         ),
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: AppDesignTokens.sectionSpacing),
 
               // Category Selector
-              const Text(
+              Text(
                 'Kategori Titipan',
-                style: TextStyle(
-                  fontSize: 14,
+                style: AppDesignTokens.body(
+                  color: AppDesignTokens.inkPrimary,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF1E293B),
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppDesignTokens.spaceSm),
               Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: AppDesignTokens.spaceSm,
+                runSpacing: AppDesignTokens.spaceSm,
                 children: _categoryOptions.map((cat) {
                   final isSelected = formState.category == cat;
                   final spec = ErrandCategorySpec.resolve(cat);
@@ -279,19 +274,14 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
                     selectedColor: spec.foregroundColor,
                     backgroundColor: spec.backgroundColor,
                     showCheckmark: false,
-                    labelStyle: TextStyle(
+                    labelStyle: AppDesignTokens.sm(
                       color: isSelected ? Colors.white : spec.foregroundColor,
                       fontWeight:
                           isSelected ? FontWeight.w700 : FontWeight.w600,
-                      fontSize: 13,
                     ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
-                      side: BorderSide(
-                        color: isSelected
-                            ? spec.foregroundColor
-                            : spec.borderColor,
-                      ),
+                    side: BorderSide.none,
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: AppDesignTokens.borderRadiusPill,
                     ),
                     onSelected: formState.isSubmitting
                         ? null
@@ -303,7 +293,7 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
                   );
                 }).toList(),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: AppDesignTokens.sectionSpacing),
 
               // Item Field
               AppTextField(
@@ -316,7 +306,7 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
                 enabled: !formState.isSubmitting,
                 onChanged: formNotifier.setItem,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppDesignTokens.cardPadding),
 
               // Adaptive Pickup & Dropoff Fields (2-kolom pada layar lebar/tablet, 1-kolom pada mobile)
               LayoutBuilder(
@@ -333,7 +323,7 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
                       tooltip: 'Gunakan Koordinat GPS Kampus',
                       icon: const Icon(
                         Icons.my_location_rounded,
-                        color: Color(0xFF059669),
+                        color: AppDesignTokens.primaryEmerald,
                         size: 20,
                       ),
                       onPressed: formState.isSubmitting
@@ -355,7 +345,7 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
                       tooltip: 'Gunakan Koordinat GPS Tujuan Antar',
                       icon: const Icon(
                         PhosphorIconsBold.mapPinArea,
-                        color: Color(0xFF059669),
+                        color: AppDesignTokens.primaryEmerald,
                         size: 20,
                       ),
                       onPressed: formState.isSubmitting
@@ -372,7 +362,7 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(child: pickupWidget),
-                        const SizedBox(width: 16),
+                        const SizedBox(width: AppDesignTokens.cardPadding),
                         Expanded(child: dropoffWidget),
                       ],
                     );
@@ -381,18 +371,18 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
                   return Column(
                     children: [
                       pickupWidget,
-                      const SizedBox(height: 16),
+                      const SizedBox(height: AppDesignTokens.cardPadding),
                       dropoffWidget,
                     ],
                   );
                 },
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AppDesignTokens.spaceMd),
               _GpsSharingHintBanner(
                 hasPickupCoords: formState.hasPickupCoordinates,
                 hasDropoffCoords: formState.hasDropoffCoordinates,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppDesignTokens.cardPadding),
               // Tip Amount
               AppTextField(
                 label: 'Nominal Tip Imbalan (Rupiah)',
@@ -406,20 +396,19 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
                 enabled: !formState.isSubmitting,
                 onChanged: formNotifier.setTip,
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AppDesignTokens.spaceMd),
 
               // Quick Tip Buttons
               Row(
                 children: [
-                  const Text(
+                  Text(
                     'Tambah Cepat:',
-                    style: TextStyle(
-                      fontSize: 12,
+                    style: AppDesignTokens.sm(
+                      color: AppDesignTokens.inkMuted,
                       fontWeight: FontWeight.w500,
-                      color: Color(0xFF64748B),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppDesignTokens.spaceSm),
                   Expanded(
                     child: SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
@@ -431,21 +420,21 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
                                 ? null
                                 : () => _addTipAmount(2000),
                           ),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: AppDesignTokens.spaceSm),
                           _QuickTipChip(
                             label: '+Rp 5.000',
                             onTap: formState.isSubmitting
                                 ? null
                                 : () => _addTipAmount(5000),
                           ),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: AppDesignTokens.spaceSm),
                           _QuickTipChip(
                             label: '+Rp 10.000',
                             onTap: formState.isSubmitting
                                 ? null
                                 : () => _addTipAmount(10000),
                           ),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: AppDesignTokens.spaceSm),
                           _QuickTipChip(
                             label: 'Rp 5.000',
                             isExact: true,
@@ -459,33 +448,31 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppDesignTokens.sectionSpacingLg),
 
               // Submit Error Banner
               if (formState.submitError != null) ...[
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFEE2E2),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFFCA5A5)),
+                  padding: AppDesignTokens.cardCompactInsets,
+                  decoration: const BoxDecoration(
+                    color: AppDesignTokens.dangerBg,
+                    borderRadius: AppDesignTokens.borderRadiusSm,
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Icon(
                         PhosphorIconsBold.warningCircle,
-                        color: Color(0xFFDC2626),
+                        color: AppDesignTokens.dangerText,
                         size: 20,
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: AppDesignTokens.spaceMd),
                       Expanded(
                         child: Text(
                           formState.submitError!,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: Color(0xFF991B1B),
+                          style: AppDesignTokens.sm(
+                            color: const Color(0xFF991B1B),
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -493,7 +480,7 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppDesignTokens.cardPadding),
               ],
 
               // Submit Button (Anti-Double Tap via isLoading / null onPressed)
@@ -504,25 +491,24 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
                 width: double.infinity,
                 onPressed: _handleSubmit,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppDesignTokens.spaceMd),
 
               Center(
                 child: Text(
                   formState.isSubmitting
                       ? 'Sedang memproses permintaan titipan...'
                       : 'Validasi otomatis aktif (Minimal 3 huruf & tip Rp 2.000)',
-                  style: TextStyle(
-                    fontSize: 12,
+                  style: AppDesignTokens.sm(
                     color: formState.isSubmitting
                         ? theme.colorScheme.primary
-                        : const Color(0xFF94A3B8),
+                        : AppDesignTokens.inkSubtle,
                     fontWeight: formState.isSubmitting
                         ? FontWeight.w600
                         : FontWeight.normal,
                   ),
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppDesignTokens.sectionSpacingLg),
             ],
             ),
           ),
@@ -547,22 +533,24 @@ class _QuickTipChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: AppDesignTokens.borderRadiusPill,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppDesignTokens.spaceMd,
+          vertical: AppDesignTokens.spaceSm,
+        ),
         decoration: BoxDecoration(
-          color: isExact ? const Color(0xFFE0F2FE) : const Color(0xFFF1F5F9),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: isExact ? const Color(0xFFBAE6FD) : const Color(0xFFCBD5E1),
-          ),
+          color: isExact ? const Color(0xFFE0F2FE) : AppDesignTokens.surfaceMuted,
+          borderRadius: AppDesignTokens.borderRadiusPill,
         ),
         child: Text(
           label,
-          style: TextStyle(
-            fontSize: 12,
+          style: AppDesignTokens.sm(
+            color: isExact
+                ? const Color(0xFF0284C7)
+                : AppDesignTokens.inkSecondary,
             fontWeight: FontWeight.w600,
-            color: isExact ? const Color(0xFF0284C7) : const Color(0xFF334155),
+            tabular: true,
           ),
         ),
       ),
@@ -584,13 +572,12 @@ class _GpsSharingHintBanner extends StatelessWidget {
     final bool hasAny = hasPickupCoords || hasDropoffCoords;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: AppDesignTokens.cardCompactInsets,
       decoration: BoxDecoration(
-        color: hasAny ? const Color(0xFFECFDF5) : const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: hasAny ? const Color(0xFFA7F3D0) : const Color(0xFFE2E8F0),
-        ),
+        color: hasAny
+            ? AppDesignTokens.emeraldSoftBg
+            : AppDesignTokens.surfaceSubtle,
+        borderRadius: AppDesignTokens.borderRadiusMd,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -603,21 +590,19 @@ class _GpsSharingHintBanner extends StatelessWidget {
                     : PhosphorIconsRegular.compass,
                 size: 16,
                 color: hasAny
-                    ? const Color(0xFF059669)
-                    : const Color(0xFF64748B),
+                    ? AppDesignTokens.primaryEmerald
+                    : AppDesignTokens.inkMuted,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppDesignTokens.spaceSm),
               Expanded(
                 child: Text(
                   hasAny
                       ? 'Koordinat lokasi tersimpan untuk membantu Runner menemukan titik ambil & antar serta memverifikasi lokasi.'
                       : 'Tip: Ketuk ikon GPS pada Pengambilan & Tujuan agar Runner mudah menuju titik antar serta memverifikasi lokasi.',
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    height: 1.35,
+                  style: AppDesignTokens.xs(
                     color: hasAny
-                        ? const Color(0xFF065F46)
-                        : const Color(0xFF475569),
+                        ? AppDesignTokens.emeraldDark
+                        : AppDesignTokens.inkTertiary,
                     fontWeight: hasAny ? FontWeight.w600 : FontWeight.w500,
                   ),
                 ),
@@ -625,10 +610,10 @@ class _GpsSharingHintBanner extends StatelessWidget {
             ],
           ),
           if (hasAny) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: AppDesignTokens.spaceSm),
             Wrap(
-              spacing: 8,
-              runSpacing: 6,
+              spacing: AppDesignTokens.spaceSm,
+              runSpacing: AppDesignTokens.spaceXs,
               children: [
                 if (hasPickupCoords)
                   const _CoordStatusChip(label: 'GPS Pengambilan Aktif'),
@@ -651,10 +636,13 @@ class _CoordStatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: const Color(0xFFD1FAE5),
-        borderRadius: BorderRadius.circular(999),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppDesignTokens.spaceSm,
+        vertical: AppDesignTokens.spaceXs,
+      ),
+      decoration: const BoxDecoration(
+        color: Color(0xFFD1FAE5),
+        borderRadius: AppDesignTokens.borderRadiusPill,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -662,15 +650,14 @@ class _CoordStatusChip extends StatelessWidget {
           const Icon(
             PhosphorIconsFill.checkCircle,
             size: 13,
-            color: Color(0xFF047857),
+            color: AppDesignTokens.successText,
           ),
-          const SizedBox(width: 5),
+          const SizedBox(width: AppDesignTokens.spaceXs),
           Text(
             label,
-            style: const TextStyle(
-              fontSize: 11,
+            style: AppDesignTokens.xs(
+              color: AppDesignTokens.emeraldDark,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF065F46),
             ),
           ),
         ],

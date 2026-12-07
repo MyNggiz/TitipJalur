@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../models/errand_model.dart';
 import '../services/geo_location_service.dart';
+import '../theme/app_design_tokens.dart';
 
 /// Kartu status & aksi verifikasi lokasi ponsel terhadap titik ambil/antar penitip.
 class LocationVerificationCard extends StatelessWidget {
@@ -49,53 +50,46 @@ class LocationVerificationCard extends StatelessWidget {
             : null;
 
     final Color bgColor;
-    final Color borderColor;
     final Color accentColor;
     final IconData statusIcon;
     final String statusTitle;
 
     if (errorMessage != null) {
-      bgColor = const Color(0xFFFEF2F2);
-      borderColor = const Color(0xFFFECACA);
-      accentColor = const Color(0xFFDC2626);
+      bgColor = AppDesignTokens.dangerBg;
+      accentColor = AppDesignTokens.dangerText;
       statusIcon = PhosphorIconsBold.warningCircle;
       statusTitle = 'Akses lokasi ponsel diperlukan';
     } else if (dropoffResult == null) {
-      bgColor = const Color(0xFFF8FAFC);
-      borderColor = const Color(0xFFE2E8F0);
-      accentColor = const Color(0xFF047857);
+      bgColor = AppDesignTokens.surfaceSubtle;
+      accentColor = AppDesignTokens.successText;
       statusIcon = PhosphorIconsBold.crosshair;
       statusTitle = 'Verifikasi Lokasi Ponsel';
     } else {
       switch (dropoffResult.status) {
         case LocationMatchStatus.matched:
-          bgColor = const Color(0xFFECFDF5);
-          borderColor = const Color(0xFFA7F3D0);
-          accentColor = const Color(0xFF059669);
+          bgColor = AppDesignTokens.emeraldSoftBg;
+          accentColor = AppDesignTokens.primaryEmerald;
           statusIcon = PhosphorIconsFill.sealCheck;
           statusTitle = dropoffResult.usedFallbackPickup
               ? 'Sesuai titik ambil penitip (${dropoffResult.formattedDistance})'
               : 'Sesuai lokasi tujuan penitip (${dropoffResult.formattedDistance})';
         case LocationMatchStatus.nearby:
           bgColor = const Color(0xFFEFF6FF);
-          borderColor = const Color(0xFFBFDBFE);
           accentColor = const Color(0xFF1D4ED8);
           statusIcon = PhosphorIconsBold.navigationArrow;
           statusTitle = dropoffResult.usedFallbackPickup
               ? 'Dekat titik ambil (${dropoffResult.formattedDistance})'
               : 'Mendekati tujuan antar (${dropoffResult.formattedDistance})';
         case LocationMatchStatus.far:
-          bgColor = const Color(0xFFFFFBEB);
-          borderColor = const Color(0xFFFDE68A);
-          accentColor = const Color(0xFFB45309);
+          bgColor = AppDesignTokens.warningBg;
+          accentColor = AppDesignTokens.warningText;
           statusIcon = PhosphorIconsBold.mapPin;
           statusTitle = dropoffResult.usedFallbackPickup
               ? 'Jarak ${dropoffResult.formattedDistance} dari titik ambil'
               : 'Berjarak ${dropoffResult.formattedDistance} dari tujuan penitip';
         case LocationMatchStatus.unavailable:
-          bgColor = const Color(0xFFF8FAFC);
-          borderColor = const Color(0xFFE2E8F0);
-          accentColor = const Color(0xFF475569);
+          bgColor = AppDesignTokens.surfaceSubtle;
+          accentColor = AppDesignTokens.inkTertiary;
           statusIcon = PhosphorIconsBold.info;
           statusTitle = 'Koordinat ponsel aktif (penitip belum sematkan pin)';
       }
@@ -103,11 +97,14 @@ class LocationVerificationCard extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(compact ? 12 : 14),
+      padding: EdgeInsets.all(
+        compact ? AppDesignTokens.spaceMd : AppDesignTokens.cardPadding,
+      ),
       decoration: BoxDecoration(
         color: bgColor,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: borderColor),
+        borderRadius: compact
+            ? AppDesignTokens.borderRadiusSm
+            : AppDesignTokens.borderRadiusMd,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -115,45 +112,41 @@ class LocationVerificationCard extends StatelessWidget {
           Row(
             children: [
               Icon(statusIcon, size: 17, color: accentColor),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppDesignTokens.spaceSm),
               Expanded(
                 child: Text(
                   statusTitle,
-                  style: TextStyle(
-                    fontSize: compact ? 12 : 12.5,
-                    fontWeight: FontWeight.w700,
+                  style: AppDesignTokens.sm(
                     color: accentColor,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppDesignTokens.spaceXs),
           if (errorMessage != null)
             Text(
               errorMessage!,
-              style: const TextStyle(
-                fontSize: 11.5,
-                color: Color(0xFFB91C1C),
-              ),
+              style: AppDesignTokens.xs(color: AppDesignTokens.dangerText),
             )
           else if (userLoc != null) ...[
             Text(
               'Posisi ponsel Anda: ${formatGeoCoordinates(userLoc)}',
-              style: const TextStyle(
-                fontSize: 11.5,
+              style: AppDesignTokens.sm(
+                color: AppDesignTokens.inkPrimary,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF1E293B),
+                tabular: true,
               ),
             ),
             if (pickupResult != null && pickupResult.hasDistance)
               Padding(
-                padding: const EdgeInsets.only(top: 2),
+                padding: const EdgeInsets.only(top: AppDesignTokens.spaceXs),
                 child: Text(
                   'Jarak ke titik ambil: ${pickupResult.formattedDistance}',
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: Color(0xFF475569),
+                  style: AppDesignTokens.xs(
+                    color: AppDesignTokens.inkTertiary,
+                    tabular: true,
                   ),
                 ),
               ),
@@ -161,12 +154,12 @@ class LocationVerificationCard extends StatelessWidget {
                 dropoffResult.hasDistance &&
                 !dropoffResult.usedFallbackPickup)
               Padding(
-                padding: const EdgeInsets.only(top: 2),
+                padding: const EdgeInsets.only(top: AppDesignTokens.spaceXs),
                 child: Text(
                   'Jarak ke titik antar: ${dropoffResult.formattedDistance}',
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: Color(0xFF475569),
+                  style: AppDesignTokens.xs(
+                    color: AppDesignTokens.inkTertiary,
+                    tabular: true,
                   ),
                 ),
               ),
@@ -177,16 +170,14 @@ class LocationVerificationCard extends StatelessWidget {
                   : (errand.hasPickupCoordinates
                       ? 'Penitip membagikan pin pengambilan. Cek GPS ponsel untuk mengukur jarak ke lokasi.'
                       : 'Aktifkan GPS ponsel untuk mencocokkan posisi Anda dengan rute titipan.'),
-              style: const TextStyle(
-                fontSize: 11.5,
-                height: 1.35,
-                color: Color(0xFF475569),
+              style: AppDesignTokens.xs(
+                color: AppDesignTokens.inkTertiary,
               ),
             ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppDesignTokens.spaceMd),
           SizedBox(
             width: double.infinity,
-            child: OutlinedButton.icon(
+            child: ElevatedButton.icon(
               onPressed: isChecking ? null : onVerifyPressed,
               icon: isChecking
                   ? const SizedBox(
@@ -202,20 +193,22 @@ class LocationVerificationCard extends StatelessWidget {
                         ? 'Perbarui Cek Lokasi Ponsel'
                         : 'Cek Lokasi Ponsel Sekarang'),
                 style: const TextStyle(
-                  fontSize: 12,
+                  fontFamily: AppDesignTokens.fontFamily,
+                  fontSize: AppDesignTokens.fontSizeSm,
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              style: OutlinedButton.styleFrom(
+              style: ElevatedButton.styleFrom(
                 foregroundColor: accentColor,
-                side: BorderSide(color: accentColor.withValues(alpha: 0.45)),
-                backgroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
+                backgroundColor: AppDesignTokens.surfaceWhite,
+                elevation: 0,
+                shadowColor: Colors.transparent,
+                shape: const RoundedRectangleBorder(
+                  borderRadius: AppDesignTokens.borderRadiusSm,
                 ),
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 9,
+                  horizontal: AppDesignTokens.spaceMd,
+                  vertical: AppDesignTokens.spaceSm,
                 ),
               ),
             ),

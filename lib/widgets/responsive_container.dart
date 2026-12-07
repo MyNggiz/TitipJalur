@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_design_tokens.dart';
 
 /// Membatasi lebar konten maksimal pada layar lebar (tablet/desktop/web)
 /// agar tampilan tetap rapi, berada di tengah, dan tidak tertekan atau melar.
@@ -7,10 +8,13 @@ class ResponsiveContainer extends StatelessWidget {
   final double maxWidth;
   final EdgeInsetsGeometry? padding;
 
+  static const double standardMaxWidth = 650.0;
+  static const double formMaxWidth = 760.0;
+
   const ResponsiveContainer({
     super.key,
     required this.child,
-    this.maxWidth = 650.0,
+    this.maxWidth = standardMaxWidth,
     this.padding,
   });
 
@@ -21,18 +25,21 @@ class ResponsiveContainer extends StatelessWidget {
     required Widget child,
     ScrollPhysics? physics,
     EdgeInsetsGeometry? padding,
-    double maxWidth = 650.0,
+    double maxWidth = standardMaxWidth,
     ScrollController? controller,
     bool primary = false,
+    ScrollViewKeyboardDismissBehavior keyboardDismissBehavior =
+        ScrollViewKeyboardDismissBehavior.manual,
   }) {
     return SingleChildScrollView(
       key: key,
       physics: physics,
       controller: controller,
       primary: primary,
+      keyboardDismissBehavior: keyboardDismissBehavior,
       child: ResponsiveContainer(
         maxWidth: maxWidth,
-        padding: padding,
+        padding: padding ?? AppDesignTokens.pageInsets,
         child: child,
       ),
     );

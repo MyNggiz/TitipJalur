@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_design_tokens.dart';
 
 class AppTextField extends StatelessWidget {
   final String? label;
@@ -43,7 +44,7 @@ class AppTextField extends StatelessWidget {
     this.textInputAction,
     this.onFieldSubmitted,
     this.autofocus = false,
-    this.borderRadius = 12.0,
+    this.borderRadius = AppDesignTokens.radiusSm,
     this.fillColor,
     this.errorText,
   });
@@ -51,7 +52,7 @@ class AppTextField extends StatelessWidget {
   Widget? _resolveIcon(dynamic icon, BuildContext context) {
     if (icon == null) return null;
     if (icon is IconData) {
-      return Icon(icon, size: 20, color: const Color(0xFF64748B));
+      return Icon(icon, size: 20, color: AppDesignTokens.inkMuted);
     }
     if (icon is Widget) {
       return icon;
@@ -78,31 +79,31 @@ class AppTextField extends StatelessWidget {
       textInputAction: textInputAction,
       onFieldSubmitted: onFieldSubmitted,
       autofocus: autofocus,
-      scrollPadding: const EdgeInsets.all(28),
-      style: const TextStyle(
-        fontSize: 14,
-        color: Color(0xFF0F172A),
+      scrollPadding: const EdgeInsets.all(AppDesignTokens.space3xl),
+      style: AppDesignTokens.body(
+        color: AppDesignTokens.inkPrimary,
         fontWeight: FontWeight.w500,
       ),
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: const TextStyle(
-          fontSize: 14,
-          color: Color(0xFF64748B),
+        labelStyle: AppDesignTokens.body(
+          color: AppDesignTokens.inkMuted,
           fontWeight: FontWeight.w400,
         ),
         hintText: hint,
-        hintStyle: const TextStyle(
-          fontSize: 14,
-          color: Color(0xFF94A3B8),
+        hintStyle: AppDesignTokens.body(
+          color: AppDesignTokens.inkSubtle,
           fontWeight: FontWeight.w400,
         ),
         errorText: errorText,
         prefixIcon: _resolveIcon(prefixIcon, context),
         suffixIcon: _resolveIcon(suffixIcon, context),
         filled: true,
-        fillColor: fillColor ?? const Color(0xFFF3F4F6),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+        fillColor: fillColor ?? AppDesignTokens.surfaceMuted,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppDesignTokens.cardPadding,
+          vertical: AppDesignTokens.spaceMd,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(borderRadius),
           borderSide: BorderSide.none,
@@ -134,7 +135,7 @@ class AppTextField extends StatelessWidget {
         ),
         disabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(borderRadius),
-          borderSide: const BorderSide(color: Color(0xFFF1F5F9)),
+          borderSide: BorderSide.none,
         ),
       ),
     );

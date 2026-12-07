@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_design_tokens.dart';
 import 'bento_motion.dart';
 
 class PrimaryButton extends StatefulWidget {
@@ -23,7 +24,7 @@ class PrimaryButton extends StatefulWidget {
     this.isOutlined = false,
     this.width,
     this.height = 48.0,
-    this.borderRadius = 12.0,
+    this.borderRadius = AppDesignTokens.radiusSm,
     this.textStyle,
   });
 
@@ -58,7 +59,7 @@ class _PrimaryButtonState extends State<PrimaryButton> {
             children: [
               if (widget.icon != null) ...[
                 Icon(widget.icon, size: 19),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppDesignTokens.spaceSm),
               ],
               Flexible(
                 child: Text(
@@ -67,9 +68,10 @@ class _PrimaryButtonState extends State<PrimaryButton> {
                   maxLines: 1,
                   style: widget.textStyle ??
                       const TextStyle(
-                        fontFamily: 'Roboto',
-                        fontSize: 14.5,
+                        fontFamily: AppDesignTokens.fontFamily,
+                        fontSize: AppDesignTokens.fontSizeBody,
                         fontWeight: FontWeight.w600,
+                        height: AppDesignTokens.lineHeightBody,
                         letterSpacing: -0.1,
                       ),
                 ),
@@ -79,18 +81,20 @@ class _PrimaryButtonState extends State<PrimaryButton> {
 
     final buttonStyle = widget.isOutlined
         ? OutlinedButton.styleFrom(
-            backgroundColor: Colors.white,
+            backgroundColor: AppDesignTokens.surfaceWhite,
             foregroundColor: effectiveColor,
             elevation: 0,
             shadowColor: Colors.transparent,
             side: BorderSide(
-              color: enabled ? const Color(0xFFE5E7EB) : const Color(0xFFF3F4F6),
+              color: enabled
+                  ? AppDesignTokens.hairlineBorder
+                  : AppDesignTokens.hairlineSubtle,
               width: 1.0,
             ),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(widget.borderRadius),
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+            padding: AppDesignTokens.cardCompactInsets,
           )
         : ElevatedButton.styleFrom(
             backgroundColor: effectiveColor,
@@ -100,7 +104,7 @@ class _PrimaryButtonState extends State<PrimaryButton> {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(widget.borderRadius),
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+            padding: AppDesignTokens.cardCompactInsets,
           );
 
     final Widget buttonWidget = widget.isOutlined

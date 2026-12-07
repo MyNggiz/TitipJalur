@@ -6,8 +6,10 @@ import '../models/errand_model.dart';
 import '../repositories/errand_repository.dart';
 import '../services/geo_location_service.dart';
 import '../services/mock_data_service.dart';
+import '../theme/app_design_tokens.dart';
 import '../widgets/location_verification_card.dart';
 import '../widgets/primary_button.dart';
+import '../widgets/responsive_container.dart';
 
 class DetailScreen extends ConsumerStatefulWidget {
   final ErrandModel? errand;
@@ -103,9 +105,11 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
               ),
             ],
           ),
-          backgroundColor: const Color(0xFF059669),
+          backgroundColor: AppDesignTokens.primaryEmerald,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: const RoundedRectangleBorder(
+            borderRadius: AppDesignTokens.borderRadiusSm,
+          ),
         ),
       );
     } catch (e) {
@@ -129,10 +133,6 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
     required bool isActive,
     required bool isLast,
   }) {
-    final stepColor = isCompleted || isActive
-        ? const Color(0xFF059669)
-        : const Color(0xFFCBD5E1);
-
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -145,60 +145,62 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
                 height: 36,
                 decoration: BoxDecoration(
                   color: isCompleted
-                      ? const Color(0xFF059669)
+                      ? AppDesignTokens.primaryEmerald
                       : (isActive
-                          ? const Color(0xFF059669).withValues(alpha: 0.15)
-                          : const Color(0xFFF1F5F9)),
+                          ? AppDesignTokens.emeraldSoftBg
+                          : AppDesignTokens.surfaceMuted),
                   shape: BoxShape.circle,
-                  border: Border.all(
-                    color: stepColor,
-                    width: 2,
-                  ),
                 ),
                 child: Icon(
                   isCompleted ? PhosphorIconsBold.check : icon,
                   size: 17,
                   color: isCompleted
                       ? Colors.white
-                      : (isActive ? const Color(0xFF059669) : const Color(0xFF94A3B8)),
+                      : (isActive
+                          ? AppDesignTokens.primaryEmerald
+                          : AppDesignTokens.inkSubtle),
                 ),
               ),
               if (!isLast)
                 Expanded(
                   child: Container(
                     width: 2,
-                    margin: const EdgeInsets.symmetric(vertical: 4),
-                    color: isCompleted ? const Color(0xFF059669) : const Color(0xFFE2E8F0),
+                    margin: const EdgeInsets.symmetric(
+                      vertical: AppDesignTokens.spaceXs,
+                    ),
+                    color: isCompleted
+                        ? AppDesignTokens.primaryEmerald
+                        : AppDesignTokens.hairlineBorder,
                   ),
                 ),
             ],
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: AppDesignTokens.spaceMd),
 
           // Content
           Expanded(
             child: Padding(
-              padding: EdgeInsets.only(bottom: isLast ? 0 : 20),
+              padding: EdgeInsets.only(
+                bottom: isLast ? 0 : AppDesignTokens.sectionSpacing,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     title,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: isActive || isCompleted ? FontWeight.w700 : FontWeight.w500,
+                    style: AppDesignTokens.body(
+                      fontWeight: isActive || isCompleted
+                          ? FontWeight.w700
+                          : FontWeight.w500,
                       color: isActive || isCompleted
-                          ? const Color(0xFF0F172A)
-                          : const Color(0xFF94A3B8),
+                          ? AppDesignTokens.inkStrong
+                          : AppDesignTokens.inkSubtle,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppDesignTokens.spaceXs),
                   Text(
                     subtitle,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: Color(0xFF64748B),
-                    ),
+                    style: AppDesignTokens.sm(color: AppDesignTokens.inkMuted),
                   ),
                 ],
               ),
@@ -211,7 +213,6 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final errand = _currentErrand;
     final categorySpec = ErrandCategorySpec.resolve(errand.category);
     final status = errand.status;
@@ -222,27 +223,28 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
     final isStep3Active = status == OrderStatus.completed;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F7F9),
+      backgroundColor: AppDesignTokens.scaffoldBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppDesignTokens.surfaceWhite,
         elevation: 0,
         scrolledUnderElevation: 0,
-        title: const Text(
+        title: Text(
           'Detail Permintaan Titipan',
-          style: TextStyle(
-            fontSize: 16,
+          style: AppDesignTokens.subhead(
+            color: AppDesignTokens.inkStrong,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF0F172A),
           ),
         ),
         actions: [
           Container(
-            margin: const EdgeInsets.only(right: 16),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            margin: const EdgeInsets.only(right: AppDesignTokens.pageMargin),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppDesignTokens.spaceMd,
+              vertical: AppDesignTokens.spaceXs,
+            ),
             decoration: BoxDecoration(
               color: status.backgroundColor,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: status.color.withValues(alpha: 0.3)),
+              borderRadius: AppDesignTokens.borderRadiusPill,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -255,13 +257,12 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
                     shape: BoxShape.circle,
                   ),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: AppDesignTokens.spaceSm),
                 Text(
                   status.label,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
+                  style: AppDesignTokens.sm(
                     color: status.color,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ],
@@ -269,466 +270,139 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Main Item Summary Card
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFFE4E4E7)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: categorySpec.backgroundColor,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: categorySpec.borderColor),
+      body: SafeArea(
+        child: ResponsiveContainer.scrollable(
+          padding: AppDesignTokens.pageInsets,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Main Item Summary Card
+              Container(
+                padding: AppDesignTokens.cardInsets,
+                decoration: const BoxDecoration(
+                  color: AppDesignTokens.surfaceWhite,
+                  borderRadius: AppDesignTokens.borderRadiusCard,
+                  boxShadow: AppDesignTokens.shadowCard,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(AppDesignTokens.spaceMd),
+                          decoration: BoxDecoration(
+                            color: categorySpec.backgroundColor,
+                            borderRadius: AppDesignTokens.borderRadiusMd,
+                          ),
+                          child: Icon(
+                            categorySpec.icon,
+                            size: 28,
+                            color: categorySpec.foregroundColor,
+                          ),
                         ),
-                        child: Icon(
-                          categorySpec.icon,
-                          size: 28,
-                          color: categorySpec.foregroundColor,
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              errand.item,
-                              style: const TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w700,
-                                color: Color(0xFF0F172A),
-                                height: 1.25,
+                        const SizedBox(width: AppDesignTokens.spaceMd),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                errand.item,
+                                style: AppDesignTokens.title(
+                                  color: AppDesignTokens.inkStrong,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 6),
-                            Row(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                  decoration: BoxDecoration(
-                                    color: categorySpec.backgroundColor,
-                                    borderRadius: BorderRadius.circular(6),
-                                    border: Border.all(color: categorySpec.borderColor),
-                                  ),
-                                  child: Text(
-                                    errand.category,
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
-                                      color: categorySpec.foregroundColor,
+                              const SizedBox(height: AppDesignTokens.spaceSm),
+                              Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: AppDesignTokens.spaceSm,
+                                      vertical: AppDesignTokens.spaceXs,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: categorySpec.backgroundColor,
+                                      borderRadius:
+                                          AppDesignTokens.borderRadiusPill,
+                                    ),
+                                    child: Text(
+                                      errand.category,
+                                      style: AppDesignTokens.xs(
+                                        color: categorySpec.foregroundColor,
+                                        fontWeight: FontWeight.w700,
+                                      ),
                                     ),
                                   ),
-                                ),
-                                const SizedBox(width: 8),
+                                  const SizedBox(width: AppDesignTokens.spaceSm),
+                                  const Icon(
+                                    PhosphorIconsBold.navigationArrow,
+                                    size: 13.5,
+                                    color: AppDesignTokens.inkMuted,
+                                  ),
+                                  const SizedBox(width: AppDesignTokens.spaceXs),
+                                  Expanded(
+                                    child: Text(
+                                      '${errand.distanceKm} km dari posisi rute',
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppDesignTokens.sm(
+                                        color: AppDesignTokens.inkMuted,
+                                        tabular: true,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const Divider(
+                      height: AppDesignTokens.space3xl,
+                      thickness: 1,
+                      color: AppDesignTokens.hairlineSubtle,
+                    ),
+
+                    // Tip Highlight Banner
+                    Container(
+                      padding: AppDesignTokens.cardCompactInsets,
+                      decoration: const BoxDecoration(
+                        color: AppDesignTokens.emeraldSoftBg,
+                        borderRadius: AppDesignTokens.borderRadiusSm,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Row(
+                              children: [
                                 const Icon(
-                                  PhosphorIconsBold.navigationArrow,
-                                  size: 13.5,
-                                  color: Color(0xFF64748B),
+                                  PhosphorIconsBold.coins,
+                                  color: AppDesignTokens.primaryEmerald,
+                                  size: 19,
                                 ),
-                                const SizedBox(width: 4),
-                                Expanded(
+                                const SizedBox(width: AppDesignTokens.spaceSm),
+                                Flexible(
                                   child: Text(
-                                    '${errand.distanceKm} km dari posisi rute',
+                                    'Tip Imbalan Komuter',
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      color: Color(0xFF64748B),
+                                    style: AppDesignTokens.sm(
+                                      color: AppDesignTokens.emeraldDark,
+                                      fontWeight: FontWeight.w600,
                                     ),
                                   ),
                                 ),
                               ],
                             ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const Divider(height: 32, thickness: 1, color: Color(0xFFF1F5F9)),
-
-                  // Tip Highlight Banner
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFECFDF5),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: const Color(0xFF059669).withValues(alpha: 0.25),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Expanded(
-                          child: Row(
-                            children: [
-                              Icon(
-                                PhosphorIconsBold.coins,
-                                color: Color(0xFF059669),
-                                size: 19,
-                              ),
-                              SizedBox(width: 8),
-                              Flexible(
-                                child: Text(
-                                  'Tip Imbalan Komuter',
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                    color: Color(0xFF065F46),
-                                  ),
-                                ),
-                              ),
-                            ],
                           ),
-                        ),
-                        Text(
-                          errand.formattedTip,
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF059669),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // Route Details Card (Pickup & Dropoff)
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Rute Pengantaran Kampus',
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: const Color(0xFF1E293B),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Pickup Point
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF059669).withValues(alpha: 0.1),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          PhosphorIconsBold.storefront,
-                          color: Color(0xFF059669),
-                          size: 17,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'Titik Pengambilan (Pickup)',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: Color(0xFF64748B),
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              errand.pickup,
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                                color: Color(0xFF0F172A),
-                              ),
-                            ),
-                            if (errand.formattedPickupCoordinates != null) ...[
-                              const SizedBox(height: 6),
-                              _CoordinateBadge(
-                                label:
-                                    'Pin GPS Ambil: ${errand.formattedPickupCoordinates}',
-                                color: const Color(0xFF047857),
-                                bgColor: const Color(0xFFECFDF5),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 16),
-                    child: Container(
-                      width: 2,
-                      height: 24,
-                      color: const Color(0xFFCBD5E1),
-                    ),
-                  ),
-
-                  // Dropoff Point
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFEF4444).withValues(alpha: 0.1),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          PhosphorIconsBold.mapPin,
-                          color: Color(0xFFEF4444),
-                          size: 17,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'Titik Pengantaran (Dropoff)',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: Color(0xFF64748B),
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              errand.dropoff,
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                                color: Color(0xFF0F172A),
-                              ),
-                            ),
-                            if (errand.formattedDropoffCoordinates != null) ...[
-                              const SizedBox(height: 6),
-                              _CoordinateBadge(
-                                label:
-                                    'Pin GPS Antar: ${errand.formattedDropoffCoordinates}',
-                                color: const Color(0xFFB91C1C),
-                                bgColor: const Color(0xFFFEF2F2),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  LocationVerificationCard(
-                    errand: errand,
-                    geoService: _resolveGeoService(),
-                    userLocation: _userLocation,
-                    isChecking: _isCheckingLocation,
-                    errorMessage: _locationError,
-                    onVerifyPressed: _verifyPhoneLocation,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // Requester Card
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
-              ),
-              child: Row(
-                children: [
-                  CircleAvatar(
-                    radius: 22,
-                    backgroundColor: const Color(0xFF059669).withValues(alpha: 0.12),
-                    child: Text(
-                      errand.requester.isNotEmpty ? errand.requester[0].toUpperCase() : 'M',
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF059669),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Pemesan Titipan',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: Color(0xFF64748B),
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        Text(
-                          errand.requester,
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF0F172A),
-                          ),
-                        ),
-                        const Text(
-                          'Mahasiswa Terverifikasi Kampus',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: Color(0xFF059669),
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // Timeline Stepper Card (Terbuka -> Diambil -> Selesai)
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(
-                        PhosphorIconsBold.path,
-                        size: 19,
-                        color: Color(0xFF059669),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'Status Progres Titipan',
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: const Color(0xFF1E293B),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  _buildTimelineStep(
-                    title: '1. Terbuka (Open)',
-                    subtitle: 'Menunggu komuter searah yang bersedia membantu.',
-                    icon: PhosphorIconsBold.lockOpen,
-                    isCompleted: isStep1Done,
-                    isActive: status == OrderStatus.open,
-                    isLast: false,
-                  ),
-                  _buildTimelineStep(
-                    title: '2. Diambil Komuter (Accepted)',
-                    subtitle: 'Komuter sedang menuju lokasi pickup dan mengambil barang.',
-                    icon: PhosphorIconsBold.moped,
-                    isCompleted: isStep2Done,
-                    isActive: isStep2Active,
-                    isLast: false,
-                  ),
-                  _buildTimelineStep(
-                    title: '3. Titipan Selesai (Completed)',
-                    subtitle: 'Barang berhasil diantarkan ke tujuan dropoff.',
-                    icon: PhosphorIconsBold.sealCheck,
-                    isCompleted: false,
-                    isActive: isStep3Active,
-                    isLast: true,
-                  ),
-                ],
-              ),
-            ),
-            if (errand.proofOfDeliveryPath != null) ...[
-              const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF0FDF4),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFF86EFAC)),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF059669).withValues(alpha: 0.15),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        PhosphorIconsBold.camera,
-                        color: Color(0xFF059669),
-                        size: 20,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'Bukti Serah Terima (Proof of Delivery)',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF065F46),
-                            ),
-                          ),
-                          const SizedBox(height: 2),
                           Text(
-                            'Foto bukti: ${errand.proofOfDeliveryPath!.split(RegExp(r"[/\\]")).last}',
-                            style: const TextStyle(
-                              fontSize: 11.5,
-                              color: Color(0xFF047857),
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 2),
-                          const Text(
-                            'Status: Terverifikasi oleh Kamera Perangkat',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFF059669),
+                            errand.formattedTip,
+                            style: AppDesignTokens.title(
+                              color: AppDesignTokens.primaryEmerald,
+                              fontWeight: FontWeight.w800,
+                              tabular: true,
                             ),
                           ),
                         ],
@@ -737,28 +411,355 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
                   ],
                 ),
               ),
+              const SizedBox(height: AppDesignTokens.cardPadding),
+
+              // Route Details Card (Pickup & Dropoff)
+              Container(
+                padding: AppDesignTokens.cardInsets,
+                decoration: const BoxDecoration(
+                  color: AppDesignTokens.surfaceWhite,
+                  borderRadius: AppDesignTokens.borderRadiusCard,
+                  boxShadow: AppDesignTokens.shadowCard,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Rute Pengantaran Kampus',
+                      style: AppDesignTokens.subhead(
+                        color: AppDesignTokens.inkPrimary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: AppDesignTokens.cardPadding),
+
+                    // Pickup Point
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(AppDesignTokens.spaceSm),
+                          decoration: BoxDecoration(
+                            color: AppDesignTokens.primaryEmerald
+                                .withValues(alpha: 0.1),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            PhosphorIconsBold.storefront,
+                            color: AppDesignTokens.primaryEmerald,
+                            size: 17,
+                          ),
+                        ),
+                        const SizedBox(width: AppDesignTokens.spaceMd),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Titik Pengambilan (Pickup)',
+                                style: AppDesignTokens.xs(
+                                  color: AppDesignTokens.inkMuted,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: AppDesignTokens.spaceXs),
+                              Text(
+                                errand.pickup,
+                                style: AppDesignTokens.body(
+                                  color: AppDesignTokens.inkStrong,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              if (errand.formattedPickupCoordinates != null) ...[
+                                const SizedBox(height: AppDesignTokens.spaceSm),
+                                _CoordinateBadge(
+                                  label:
+                                      'Pin GPS Ambil: ${errand.formattedPickupCoordinates}',
+                                  color: AppDesignTokens.successText,
+                                  bgColor: AppDesignTokens.emeraldSoftBg,
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(
+                        left: AppDesignTokens.cardPadding,
+                      ),
+                      child: Container(
+                        width: 2,
+                        height: AppDesignTokens.sectionSpacingLg,
+                        color: AppDesignTokens.hairlineBorder,
+                      ),
+                    ),
+
+                    // Dropoff Point
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(AppDesignTokens.spaceSm),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFEF4444)
+                                .withValues(alpha: 0.1),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            PhosphorIconsBold.mapPin,
+                            color: Color(0xFFEF4444),
+                            size: 17,
+                          ),
+                        ),
+                        const SizedBox(width: AppDesignTokens.spaceMd),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Titik Pengantaran (Dropoff)',
+                                style: AppDesignTokens.xs(
+                                  color: AppDesignTokens.inkMuted,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: AppDesignTokens.spaceXs),
+                              Text(
+                                errand.dropoff,
+                                style: AppDesignTokens.body(
+                                  color: AppDesignTokens.inkStrong,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              if (errand.formattedDropoffCoordinates != null) ...[
+                                const SizedBox(height: AppDesignTokens.spaceSm),
+                                _CoordinateBadge(
+                                  label:
+                                      'Pin GPS Antar: ${errand.formattedDropoffCoordinates}',
+                                  color: AppDesignTokens.dangerText,
+                                  bgColor: AppDesignTokens.dangerBg,
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppDesignTokens.cardPadding),
+                    LocationVerificationCard(
+                      errand: errand,
+                      geoService: _resolveGeoService(),
+                      userLocation: _userLocation,
+                      isChecking: _isCheckingLocation,
+                      errorMessage: _locationError,
+                      onVerifyPressed: _verifyPhoneLocation,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppDesignTokens.cardPadding),
+
+              // Requester Card
+              Container(
+                padding: AppDesignTokens.cardInsets,
+                decoration: const BoxDecoration(
+                  color: AppDesignTokens.surfaceWhite,
+                  borderRadius: AppDesignTokens.borderRadiusCard,
+                  boxShadow: AppDesignTokens.shadowCard,
+                ),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 22,
+                      backgroundColor:
+                          AppDesignTokens.primaryEmerald.withValues(alpha: 0.12),
+                      child: Text(
+                        errand.requester.isNotEmpty
+                            ? errand.requester[0].toUpperCase()
+                            : 'M',
+                        style: AppDesignTokens.subhead(
+                          color: AppDesignTokens.primaryEmerald,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: AppDesignTokens.spaceMd),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Pemesan Titipan',
+                            style: AppDesignTokens.xs(
+                              color: AppDesignTokens.inkMuted,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          Text(
+                            errand.requester,
+                            style: AppDesignTokens.subhead(
+                              color: AppDesignTokens.inkStrong,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(
+                            'Mahasiswa Terverifikasi Kampus',
+                            style: AppDesignTokens.xs(
+                              color: AppDesignTokens.primaryEmerald,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppDesignTokens.cardPadding),
+
+              // Timeline Stepper Card (Terbuka -> Diambil -> Selesai)
+              Container(
+                padding: AppDesignTokens.cardInsets,
+                decoration: const BoxDecoration(
+                  color: AppDesignTokens.surfaceWhite,
+                  borderRadius: AppDesignTokens.borderRadiusCard,
+                  boxShadow: AppDesignTokens.shadowCard,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(
+                          PhosphorIconsBold.path,
+                          size: 19,
+                          color: AppDesignTokens.primaryEmerald,
+                        ),
+                        const SizedBox(width: AppDesignTokens.spaceSm),
+                        Expanded(
+                          child: Text(
+                            'Status Progres Titipan',
+                            overflow: TextOverflow.ellipsis,
+                            style: AppDesignTokens.subhead(
+                              color: AppDesignTokens.inkPrimary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppDesignTokens.sectionSpacing),
+                    _buildTimelineStep(
+                      title: '1. Terbuka (Open)',
+                      subtitle: 'Menunggu komuter searah yang bersedia membantu.',
+                      icon: PhosphorIconsBold.lockOpen,
+                      isCompleted: isStep1Done,
+                      isActive: status == OrderStatus.open,
+                      isLast: false,
+                    ),
+                    _buildTimelineStep(
+                      title: '2. Diambil Komuter (Accepted)',
+                      subtitle:
+                          'Komuter sedang menuju lokasi pickup dan mengambil barang.',
+                      icon: PhosphorIconsBold.moped,
+                      isCompleted: isStep2Done,
+                      isActive: isStep2Active,
+                      isLast: false,
+                    ),
+                    _buildTimelineStep(
+                      title: '3. Titipan Selesai (Completed)',
+                      subtitle: 'Barang berhasil diantarkan ke tujuan dropoff.',
+                      icon: PhosphorIconsBold.sealCheck,
+                      isCompleted: false,
+                      isActive: isStep3Active,
+                      isLast: true,
+                    ),
+                  ],
+                ),
+              ),
+              if (errand.proofOfDeliveryPath != null) ...[
+                const SizedBox(height: AppDesignTokens.cardPadding),
+                Container(
+                  padding: AppDesignTokens.cardInsets,
+                  decoration: const BoxDecoration(
+                    color: AppDesignTokens.emeraldSoftBg,
+                    borderRadius: AppDesignTokens.borderRadiusCard,
+                    boxShadow: AppDesignTokens.shadowAmbientSm,
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(AppDesignTokens.spaceMd),
+                        decoration: BoxDecoration(
+                          color: AppDesignTokens.primaryEmerald
+                              .withValues(alpha: 0.15),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          PhosphorIconsBold.camera,
+                          color: AppDesignTokens.primaryEmerald,
+                          size: 20,
+                        ),
+                      ),
+                      const SizedBox(width: AppDesignTokens.spaceMd),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Bukti Serah Terima (Proof of Delivery)',
+                              style: AppDesignTokens.sm(
+                                color: AppDesignTokens.emeraldDark,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: AppDesignTokens.spaceXs),
+                            Text(
+                              'Foto bukti: ${errand.proofOfDeliveryPath!.split(RegExp(r"[/\\]")).last}',
+                              style: AppDesignTokens.xs(
+                                color: AppDesignTokens.successText,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: AppDesignTokens.spaceXs),
+                            Text(
+                              'Status: Terverifikasi oleh Kamera Perangkat',
+                              style: AppDesignTokens.xs(
+                                color: AppDesignTokens.primaryEmerald,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(height: AppDesignTokens.sectionSpacingLg),
+              // Action Button
+              PrimaryButton(
+                label: status == OrderStatus.open
+                    ? 'Bantu Teman (Ambil Titipan Ini)'
+                    : (status == OrderStatus.accepted
+                        ? 'Titipan Sedang Berjalan (Anda Ambil)'
+                        : 'Titipan Ini Sudah Selesai'),
+                icon: status == OrderStatus.open
+                    ? PhosphorIconsBold.handshake
+                    : (status == OrderStatus.accepted
+                        ? PhosphorIconsBold.checkCircle
+                        : PhosphorIconsBold.sealCheck),
+                isLoading: _isAccepting,
+                color: status == OrderStatus.open
+                    ? AppDesignTokens.primaryEmerald
+                    : AppDesignTokens.inkMuted,
+                onPressed:
+                    status == OrderStatus.open ? _handleAcceptErrand : null,
+              ),
+              const SizedBox(height: AppDesignTokens.sectionSpacingLg),
             ],
-            const SizedBox(height: 28),
-            // Action Button
-            PrimaryButton(
-              label: status == OrderStatus.open
-                  ? 'Bantu Teman (Ambil Titipan Ini)'
-                  : (status == OrderStatus.accepted
-                      ? 'Titipan Sedang Berjalan (Anda Ambil)'
-                      : 'Titipan Ini Sudah Selesai'),
-              icon: status == OrderStatus.open
-                  ? PhosphorIconsBold.handshake
-                  : (status == OrderStatus.accepted
-                      ? PhosphorIconsBold.checkCircle
-                      : PhosphorIconsBold.sealCheck),
-              isLoading: _isAccepting,
-              color: status == OrderStatus.open
-                  ? const Color(0xFF059669)
-                  : const Color(0xFF64748B),
-              onPressed: status == OrderStatus.open ? _handleAcceptErrand : null,
-            ),
-            const SizedBox(height: 24),
-          ],
+          ),
         ),
       ),
     );
@@ -779,23 +780,26 @@ class _CoordinateBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppDesignTokens.spaceSm,
+        vertical: AppDesignTokens.spaceXs,
+      ),
       decoration: BoxDecoration(
         color: bgColor,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: AppDesignTokens.borderRadiusPill,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(PhosphorIconsBold.mapPinLine, size: 12, color: color),
-          const SizedBox(width: 5),
+          const SizedBox(width: AppDesignTokens.spaceXs),
           Flexible(
             child: Text(
               label,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
+              style: AppDesignTokens.xs(
                 color: color,
+                fontWeight: FontWeight.w600,
+                tabular: true,
               ),
             ),
           ),
