@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'routes/app_routes.dart';
 import 'services/auth_service.dart';
+import 'theme/app_design_tokens.dart';
 
 class TitipJalurApp extends StatelessWidget {
   const TitipJalurApp({super.key});
@@ -13,11 +14,6 @@ class TitipJalurApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const primaryEmerald = Color(0xFF059669);
-    const charcoalInk = Color(0xFF111827);
-    const scaffoldBg = Color(0xFFF6F7F9);
-    const hairlineBorder = Color(0xFFECEEF2);
-
     return MaterialApp(
       title: 'TitipJalur',
       debugShowCheckedModeBanner: false,
@@ -25,15 +21,16 @@ class TitipJalurApp extends StatelessWidget {
       onGenerateRoute: AppRoutes.onGenerateRoute,
       theme: ThemeData(
         useMaterial3: true,
-        fontFamily: 'Roboto',
+        fontFamily: AppDesignTokens.fontFamily,
+        textTheme: AppDesignTokens.textTheme,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: primaryEmerald,
-          primary: primaryEmerald,
-          secondary: primaryEmerald,
-          surface: Colors.white,
+          seedColor: AppDesignTokens.primaryEmerald,
+          primary: AppDesignTokens.primaryEmerald,
+          secondary: AppDesignTokens.primaryEmerald,
+          surface: AppDesignTokens.surfaceWhite,
           brightness: Brightness.light,
         ),
-        scaffoldBackgroundColor: scaffoldBg,
+        scaffoldBackgroundColor: AppDesignTokens.scaffoldBg,
         pageTransitionsTheme: const PageTransitionsTheme(
           builders: {
             TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
@@ -41,39 +38,48 @@ class TitipJalurApp extends StatelessWidget {
             TargetPlatform.linux: FadeUpwardsPageTransitionsBuilder(),
           },
         ),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Colors.white,
-          foregroundColor: charcoalInk,
+        appBarTheme: AppBarTheme(
+          backgroundColor: AppDesignTokens.surfaceWhite,
+          foregroundColor: AppDesignTokens.inkPrimary,
           elevation: 0,
           scrolledUnderElevation: 0,
           shadowColor: Colors.transparent,
           surfaceTintColor: Colors.transparent,
           centerTitle: false,
+          titleTextStyle: AppDesignTokens.title(),
         ),
         cardTheme: CardThemeData(
-          color: Colors.white,
+          color: AppDesignTokens.surfaceWhite,
           elevation: 0,
           shadowColor: Colors.transparent,
           surfaceTintColor: Colors.transparent,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-            side: const BorderSide(color: hairlineBorder, width: 1),
+            borderRadius: AppDesignTokens.borderRadiusMd,
+            side: const BorderSide(
+              color: AppDesignTokens.hairlineBorder,
+              width: 1,
+            ),
           ),
         ),
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
             elevation: 0,
             shadowColor: Colors.transparent,
+            textStyle: AppDesignTokens.sm(fontWeight: FontWeight.w600),
           ),
         ),
-        floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        floatingActionButtonTheme: FloatingActionButtonThemeData(
           elevation: 0,
           highlightElevation: 0,
           hoverElevation: 0,
           focusElevation: 0,
+          extendedTextStyle: AppDesignTokens.body(
+            fontWeight: FontWeight.w700,
+            color: AppDesignTokens.surfaceWhite,
+          ),
         ),
         dividerTheme: const DividerThemeData(
-          color: hairlineBorder,
+          color: AppDesignTokens.hairlineBorder,
           thickness: 1,
         ),
       ),
