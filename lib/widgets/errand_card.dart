@@ -241,7 +241,7 @@ class ErrandCard extends StatelessWidget {
                     ),
                     const SizedBox(height: AppDesignTokens.spaceMd),
 
-                    // Footer: tip, distance, and matte-charcoal / frosted action pill
+                    // Footer: tip, distance, and emerald / frosted action pill
                     Row(
                       children: [
                         Column(
@@ -287,7 +287,8 @@ class ErrandCard extends StatelessWidget {
                               child: ElevatedButton(
                                 onPressed: onAccept,
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppDesignTokens.inkStrong,
+                                  backgroundColor:
+                                      AppDesignTokens.primaryEmerald,
                                   foregroundColor: Colors.white,
                                   elevation: 0,
                                   shadowColor: Colors.transparent,
@@ -327,7 +328,7 @@ class ErrandCard extends StatelessWidget {
                                 style: TextButton.styleFrom(
                                   backgroundColor:
                                       Colors.white.withValues(alpha: 0.84),
-                                  foregroundColor: AppDesignTokens.inkStrong,
+                                  foregroundColor: AppDesignTokens.emeraldDark,
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: AppDesignTokens.cardPadding,
                                     vertical: AppDesignTokens.spaceXs,

@@ -163,7 +163,7 @@ class SparklineDataPoint {
   });
 }
 
-/// Interactive area sparkline chart with matte charcoal floating callout pill.
+/// Interactive area sparkline chart with deep emerald floating callout pill.
 class ActivitySparklineChart extends StatefulWidget {
   final List<SparklineDataPoint> points;
   final int initialSelectedIndex;
@@ -267,7 +267,7 @@ class _ActivitySparklineChartState extends State<ActivitySparklineChart> {
                         ),
                       ),
                     ),
-                    // Matte black floating tooltip pill
+                    // Deep emerald floating tooltip pill
                     AnimatedPositioned(
                       duration: const Duration(milliseconds: 220),
                       curve: BentoCurves.expoOut,
@@ -280,7 +280,7 @@ class _ActivitySparklineChartState extends State<ActivitySparklineChart> {
                           vertical: AppDesignTokens.spaceXs,
                         ),
                         decoration: const BoxDecoration(
-                          color: AppDesignTokens.inkStrong,
+                          color: AppDesignTokens.emeraldDeep,
                           borderRadius: AppDesignTokens.borderRadiusSm,
                         ),
                         child: Row(
@@ -331,14 +331,14 @@ class _ActivitySparklineChartState extends State<ActivitySparklineChart> {
                                   const Icon(
                                     PhosphorIconsBold.arrowUpRight,
                                     size: 10,
-                                    color: AppDesignTokens.inkStrong,
+                                    color: AppDesignTokens.emeraldDeep,
                                   ),
                                   const SizedBox(width: 2),
                                   Text(
                                     activePoint.badgeText,
                                     style: AppDesignTokens.xs(
                                       fontWeight: FontWeight.w700,
-                                      color: AppDesignTokens.inkStrong,
+                                      color: AppDesignTokens.emeraldDeep,
                                       height: AppDesignTokens.lineHeightTight,
                                     ),
                                   ),
@@ -433,7 +433,7 @@ class _AreaSparklinePainter extends CustomPainter {
     canvas.drawCircle(
       dotPos,
       4.5,
-      Paint()..color = const Color(0xFF09090B),
+      Paint()..color = AppDesignTokens.emeraldDeep,
     );
     canvas.drawCircle(
       dotPos,

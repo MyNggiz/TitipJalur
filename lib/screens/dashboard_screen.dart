@@ -31,7 +31,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   bool _isLocating = false;
   String? _locationError;
 
-  static const Color _matteBlack = AppDesignTokens.inkStrong;
   static const Color _primaryEmerald = AppDesignTokens.primaryEmerald;
 
   @override
@@ -337,8 +336,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                         horizontal: AppDesignTokens.spaceSm,
                                         vertical: 2,
                                       ),
-                                      decoration: const BoxDecoration(
-                                        color: _matteBlack,
+                                      decoration: BoxDecoration(
+                                        color: AppDesignTokens.emeraldDeep
+                                            .withValues(alpha: 0.72),
                                         borderRadius:
                                             AppDesignTokens.borderRadiusPill,
                                       ),
@@ -437,8 +437,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                   ),
                                   decoration: BoxDecoration(
                                     color: _userLocation != null
-                                        ? const Color(0xFF047857)
-                                        : _matteBlack,
+                                        ? AppDesignTokens.emeraldDeep
+                                        : Colors.white,
                                     borderRadius:
                                         AppDesignTokens.borderRadiusPill,
                                   ),
@@ -450,7 +450,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                             : 'Akses Lokasi'),
                                     style: AppDesignTokens.xs(
                                       fontWeight: FontWeight.w700,
-                                      color: Colors.white,
+                                      color: _userLocation != null
+                                          ? Colors.white
+                                          : AppDesignTokens.emeraldDark,
                                     ),
                                   ),
                                 ),
@@ -484,8 +486,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     final isAll = cat == 'Semua';
                     final spec =
                         isAll ? null : ErrandCategorySpec.resolve(cat);
-                    final activeColor =
-                        spec?.foregroundColor ?? _matteBlack;
+                    final activeColor = spec?.foregroundColor ??
+                        AppDesignTokens.primaryEmerald;
                     final idleBg =
                         spec?.backgroundColor ?? AppDesignTokens.surfaceMuted;
                     final idleFg =
@@ -776,7 +778,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           heroTag: 'dashboard_create_errand_fab',
           tooltip: 'Buat pesanan titipan baru',
           onPressed: _openCreateErrandScreen,
-          backgroundColor: _matteBlack,
+          backgroundColor: AppDesignTokens.primaryEmerald,
           foregroundColor: Colors.white,
           elevation: 0,
           highlightElevation: 0,
