@@ -477,11 +477,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             ),
             child: ResponsiveContainer(
               maxWidth: 960,
-              child: SingleChildScrollView(
-                padding: AppDesignTokens.pageHorizontalInsets,
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: _categories.map((cat) {
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final chips = _categories.map((cat) {
                     final isSelected = _selectedCategory == cat;
                     final isAll = cat == 'Semua';
                     final spec =
@@ -493,55 +491,78 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     final idleFg =
                         spec?.foregroundColor ?? AppDesignTokens.inkSecondary;
 
-                    return Padding(
-                      padding: const EdgeInsets.only(
-                        right: AppDesignTokens.spaceSm,
+                    return FilterChip(
+                      visualDensity: VisualDensity.compact,
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      elevation: 0,
+                      pressElevation: 0,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppDesignTokens.spaceSm,
+                        vertical: AppDesignTokens.spaceXs,
                       ),
-                      child: FilterChip(
-                        visualDensity: VisualDensity.compact,
-                        materialTapTargetSize:
-                            MaterialTapTargetSize.shrinkWrap,
-                        elevation: 0,
-                        pressElevation: 0,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppDesignTokens.spaceSm,
-                          vertical: AppDesignTokens.spaceXs,
-                        ),
-                        selected: isSelected,
-                        avatar: spec != null
-                            ? Icon(
-                                spec.icon,
-                                size: 14,
-                                color: isSelected ? Colors.white : idleFg,
-                              )
-                            : Icon(
-                                PhosphorIconsBold.funnel,
-                                size: 13,
-                                color: isSelected ? Colors.white : idleFg,
-                              ),
-                        label: Text(cat),
-                        labelStyle: AppDesignTokens.sm(
-                          fontWeight:
-                              isSelected ? FontWeight.w700 : FontWeight.w600,
-                          color: isSelected ? Colors.white : idleFg,
-                        ),
-                        backgroundColor: idleBg,
-                        selectedColor: activeColor,
-                        checkmarkColor: Colors.white,
-                        showCheckmark: false,
-                        side: BorderSide.none,
-                        shape: const RoundedRectangleBorder(
-                          borderRadius: AppDesignTokens.borderRadiusPill,
-                        ),
-                        onSelected: (selected) {
-                          setState(() {
-                            _selectedCategory = cat;
-                          });
-                        },
+                      selected: isSelected,
+                      avatar: spec != null
+                          ? Icon(
+                              spec.icon,
+                              size: 14,
+                              color: isSelected ? Colors.white : idleFg,
+                            )
+                          : Icon(
+                              PhosphorIconsBold.funnel,
+                              size: 13,
+                              color: isSelected ? Colors.white : idleFg,
+                            ),
+                      label: Text(cat),
+                      labelStyle: AppDesignTokens.sm(
+                        fontWeight:
+                            isSelected ? FontWeight.w700 : FontWeight.w600,
+                        color: isSelected ? Colors.white : idleFg,
+                      ),
+                      backgroundColor: idleBg,
+                      selectedColor: activeColor,
+                      checkmarkColor: Colors.white,
+                      showCheckmark: false,
+                      side: BorderSide.none,
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: AppDesignTokens.borderRadiusPill,
+                      ),
+                      onSelected: (selected) {
+                        setState(() {
+                          _selectedCategory = cat;
+                        });
+                      },
+                    );
+                  }).toList();
+
+                  if (constraints.maxWidth >= 680) {
+                    return Padding(
+                      padding: AppDesignTokens.pageHorizontalInsets,
+                      child: Wrap(
+                        spacing: AppDesignTokens.spaceSm,
+                        runSpacing: AppDesignTokens.spaceSm,
+                        children: chips,
                       ),
                     );
-                  }).toList(),
-                ),
+                  }
+
+                  return SingleChildScrollView(
+                    padding: AppDesignTokens.pageHorizontalInsets,
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        for (int i = 0; i < chips.length; i++)
+                          Padding(
+                            padding: EdgeInsets.only(
+                              right: i == chips.length - 1
+                                  ? 0
+                                  : AppDesignTokens.spaceSm,
+                            ),
+                            child: chips[i],
+                          ),
+                      ],
+                    ),
+                  );
+                },
               ),
             ),
           ),
