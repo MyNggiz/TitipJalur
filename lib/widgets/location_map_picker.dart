@@ -102,7 +102,7 @@ class LocationMapPickerScreen extends StatefulWidget {
   });
 
   static const String defaultTileUrlTemplate =
-      'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png';
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
 
   static const double minMapZoom = 4.0;
   static const double maxMapZoom = 19.0;
@@ -632,7 +632,7 @@ class _LocationMapPickerScreenState extends State<LocationMapPickerScreen>
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
-                      '© OpenStreetMap • CARTO',
+                      '© Esri • World Street Map',
                       style: AppDesignTokens.xs(
                         color: AppDesignTokens.inkMuted,
                         fontWeight: FontWeight.w500,
