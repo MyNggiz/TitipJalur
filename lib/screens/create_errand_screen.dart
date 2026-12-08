@@ -9,6 +9,7 @@ import '../services/auth_service.dart';
 import '../services/geo_location_service.dart';
 import '../theme/app_design_tokens.dart';
 import '../widgets/app_text_field.dart';
+import '../widgets/location_map_picker.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/responsive_container.dart';
 
@@ -75,53 +76,169 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
     ref.read(errandFormNotifierProvider.notifier).setTip(amount.toString());
   }
 
-  Future<void> _captureLocationForField({required bool isPickup}) async {
+  void _applyCoordinatesToField({
+    required bool isPickup,
+    required GeoCoordinates coords,
+    required String snackBarMessage,
+  }) {
     final formNotifier = ref.read(errandFormNotifierProvider.notifier);
-    try {
-      final coords =
-          await ref.read(geoLocationServiceProvider).getCurrentLocation();
-      final coordText = formatGeoCoordinates(coords);
+    final coordText = formatGeoCoordinates(coords);
 
-      if (isPickup) {
-        final existing = _pickupController.text.trim();
-        if (existing.isEmpty || existing.startsWith('Kantin Kampus UNESA (')) {
-          _pickupController.text = 'Kantin Kampus UNESA ($coordText)';
-        }
-        formNotifier.setPickup(_pickupController.text);
-        formNotifier.setPickupCoordinates(coords.latitude, coords.longitude);
-      } else {
-        final existing = _dropoffController.text.trim();
-        if (existing.isEmpty || existing.startsWith('Titik Antar Saya (')) {
-          _dropoffController.text = 'Titik Antar Saya ($coordText)';
-        }
-        formNotifier.setDropoff(_dropoffController.text);
-        formNotifier.setDropoffCoordinates(coords.latitude, coords.longitude);
+    if (isPickup) {
+      final existing = _pickupController.text.trim();
+      if (existing.isEmpty || existing.startsWith('Kantin Kampus UNESA (')) {
+        _pickupController.text = 'Kantin Kampus UNESA ($coordText)';
       }
+      formNotifier.setPickup(_pickupController.text);
+      formNotifier.setPickupCoordinates(coords.latitude, coords.longitude);
+    } else {
+      final existing = _dropoffController.text.trim();
+      if (existing.isEmpty || existing.startsWith('Titik Antar Saya (')) {
+        _dropoffController.text = 'Titik Antar Saya ($coordText)';
+      }
+      formNotifier.setDropoff(_dropoffController.text);
+      formNotifier.setDropoffCoordinates(coords.latitude, coords.longitude);
+    }
 
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
         SnackBar(
-          content: Text(
-            isPickup
-                ? 'Titik koordinat GPS berhasil disematkan ke formulir!'
-                : 'Lokasi tujuan antar berhasil disematkan untuk panduan Runner!',
-          ),
+          content: Text(snackBarMessage),
           backgroundColor: AppDesignTokens.primaryEmerald,
           duration: const Duration(seconds: 2),
           behavior: SnackBarBehavior.floating,
         ),
       );
+  }
+
+  Future<void> _captureLocationForField({required bool isPickup}) async {
+    try {
+      final coords =
+          await ref.read(geoLocationServiceProvider).getCurrentLocation();
+      if (!mounted) return;
+      _applyCoordinatesToField(
+        isPickup: isPickup,
+        coords: coords,
+        snackBarMessage: isPickup
+            ? 'Titik koordinat GPS berhasil disematkan ke formulir!'
+            : 'Lokasi tujuan antar berhasil disematkan untuk panduan Runner!',
+      );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Lokasi GPS: $e'),
-          backgroundColor: AppDesignTokens.dangerText,
-          duration: const Duration(seconds: 3),
-          behavior: SnackBarBehavior.floating,
-        ),
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text('Lokasi GPS: $e'),
+            backgroundColor: AppDesignTokens.dangerText,
+            duration: const Duration(seconds: 3),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+    }
+  }
+
+  Future<GeoCoordinates> _resolveInitialMapCoordinates({
+    required bool isPickup,
+  }) async {
+    final formState = ref.read(errandFormNotifierProvider);
+    if (isPickup && formState.hasPickupCoordinates) {
+      return GeoCoordinates(
+        latitude: formState.pickupLatitude!,
+        longitude: formState.pickupLongitude!,
       );
     }
+    if (!isPickup && formState.hasDropoffCoordinates) {
+      return GeoCoordinates(
+        latitude: formState.dropoffLatitude!,
+        longitude: formState.dropoffLongitude!,
+      );
+    }
+
+    final geoService = ref.read(geoLocationServiceProvider);
+    try {
+      if (await geoService.isLocationServiceReady()) {
+        return await geoService.getCurrentLocation();
+      }
+    } catch (_) {
+      // Fallback ke titik kampus default jika GPS tidak siap atau gagal dibaca.
+    }
+
+    return const GeoCoordinates(
+      latitude: GeoLocationService.campusDefaultLat,
+      longitude: GeoLocationService.campusDefaultLng,
+    );
+  }
+
+  List<MapPreviewMarker> _buildOtherPointPreviewMarkers({
+    required bool isPickup,
+  }) {
+    final formState = ref.read(errandFormNotifierProvider);
+    if (isPickup && formState.hasDropoffCoordinates) {
+      return [
+        MapPreviewMarker(
+          label: 'Tujuan Antar',
+          coordinates: GeoCoordinates(
+            latitude: formState.dropoffLatitude!,
+            longitude: formState.dropoffLongitude!,
+          ),
+          color: AppDesignTokens.dangerText,
+          icon: PhosphorIconsFill.mapPinArea,
+        ),
+      ];
+    }
+    if (!isPickup && formState.hasPickupCoordinates) {
+      return [
+        MapPreviewMarker(
+          label: 'Titik Ambil',
+          coordinates: GeoCoordinates(
+            latitude: formState.pickupLatitude!,
+            longitude: formState.pickupLongitude!,
+          ),
+          color: AppDesignTokens.primaryEmerald,
+          icon: PhosphorIconsFill.storefront,
+        ),
+      ];
+    }
+    return const [];
+  }
+
+  Future<void> _pickLocationOnMap({required bool isPickup}) async {
+    ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
+    final initialCoords =
+        await _resolveInitialMapCoordinates(isPickup: isPickup);
+    if (!mounted) return;
+
+    final geoService = ref.read(geoLocationServiceProvider);
+    final previewMarkers = _buildOtherPointPreviewMarkers(isPickup: isPickup);
+
+    final selectedCoords = await showLocationMapPicker(
+      context,
+      title: isPickup
+          ? 'Geser Pin Lokasi Pengambilan'
+          : 'Geser Pin Lokasi Tujuan Antar',
+      initialCoordinates: initialCoords,
+      confirmLabel: isPickup
+          ? 'Gunakan Titik Ambil Ini'
+          : 'Gunakan Titik Antar Ini',
+      accentColor: isPickup
+          ? AppDesignTokens.primaryEmerald
+          : AppDesignTokens.dangerText,
+      previewMarkers: previewMarkers,
+      geoService: geoService,
+    );
+
+    if (!mounted || selectedCoords == null) return;
+
+    _applyCoordinatesToField(
+      isPickup: isPickup,
+      coords: selectedCoords,
+      snackBarMessage: isPickup
+          ? 'Pin lokasi pengambilan dari peta berhasil disematkan!'
+          : 'Pin lokasi tujuan antar dari peta berhasil disematkan!',
+    );
   }
 
   Future<void> _handleSubmit() async {
@@ -381,6 +498,12 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
               _GpsSharingHintBanner(
                 hasPickupCoords: formState.hasPickupCoordinates,
                 hasDropoffCoords: formState.hasDropoffCoordinates,
+                onPickPickupOnMap: formState.isSubmitting
+                    ? null
+                    : () => _pickLocationOnMap(isPickup: true),
+                onPickDropoffOnMap: formState.isSubmitting
+                    ? null
+                    : () => _pickLocationOnMap(isPickup: false),
               ),
               const SizedBox(height: AppDesignTokens.cardPadding),
               // Tip Amount
@@ -561,10 +684,14 @@ class _QuickTipChip extends StatelessWidget {
 class _GpsSharingHintBanner extends StatelessWidget {
   final bool hasPickupCoords;
   final bool hasDropoffCoords;
+  final VoidCallback? onPickPickupOnMap;
+  final VoidCallback? onPickDropoffOnMap;
 
   const _GpsSharingHintBanner({
     required this.hasPickupCoords,
     required this.hasDropoffCoords,
+    required this.onPickPickupOnMap,
+    required this.onPickDropoffOnMap,
   });
 
   @override
@@ -578,6 +705,11 @@ class _GpsSharingHintBanner extends StatelessWidget {
             ? AppDesignTokens.emeraldSoftBg
             : AppDesignTokens.surfaceSubtle,
         borderRadius: AppDesignTokens.borderRadiusMd,
+        border: Border.all(
+          color: hasAny
+              ? AppDesignTokens.emeraldMutedBorder
+              : AppDesignTokens.hairlineBorder,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -598,7 +730,7 @@ class _GpsSharingHintBanner extends StatelessWidget {
                 child: Text(
                   hasAny
                       ? 'Koordinat lokasi tersimpan untuk membantu Runner menemukan titik ambil & antar serta memverifikasi lokasi.'
-                      : 'Tip: Ketuk ikon GPS pada Pengambilan & Tujuan agar Runner mudah menuju titik antar serta memverifikasi lokasi.',
+                      : 'Tip: Ketuk ikon GPS atau geser pin di peta agar Runner mudah menuju titik ambil & antar.',
                   style: AppDesignTokens.xs(
                     color: hasAny
                         ? AppDesignTokens.emeraldDark
@@ -609,6 +741,27 @@ class _GpsSharingHintBanner extends StatelessWidget {
               ),
             ],
           ),
+          const SizedBox(height: AppDesignTokens.spaceSm),
+          Wrap(
+            spacing: AppDesignTokens.spaceSm,
+            runSpacing: AppDesignTokens.spaceSm,
+            children: [
+              _MapPinActionButton(
+                label: 'Geser Pin Ambil di Peta',
+                icon: PhosphorIconsBold.mapPin,
+                accentColor: AppDesignTokens.primaryEmerald,
+                isActive: hasPickupCoords,
+                onTap: onPickPickupOnMap,
+              ),
+              _MapPinActionButton(
+                label: 'Geser Pin Antar di Peta',
+                icon: PhosphorIconsBold.mapPinArea,
+                accentColor: AppDesignTokens.primaryEmerald,
+                isActive: hasDropoffCoords,
+                onTap: onPickDropoffOnMap,
+              ),
+            ],
+          ),
           if (hasAny) ...[
             const SizedBox(height: AppDesignTokens.spaceSm),
             Wrap(
@@ -616,9 +769,15 @@ class _GpsSharingHintBanner extends StatelessWidget {
               runSpacing: AppDesignTokens.spaceXs,
               children: [
                 if (hasPickupCoords)
-                  const _CoordStatusChip(label: 'GPS Pengambilan Aktif'),
+                  _CoordStatusChip(
+                    label: 'GPS Pengambilan Aktif',
+                    onTap: onPickPickupOnMap,
+                  ),
                 if (hasDropoffCoords)
-                  const _CoordStatusChip(label: 'GPS Tujuan Antar Aktif'),
+                  _CoordStatusChip(
+                    label: 'GPS Tujuan Antar Aktif',
+                    onTap: onPickDropoffOnMap,
+                  ),
               ],
             ),
           ],
@@ -628,39 +787,133 @@ class _GpsSharingHintBanner extends StatelessWidget {
   }
 }
 
-class _CoordStatusChip extends StatelessWidget {
+class _MapPinActionButton extends StatelessWidget {
   final String label;
+  final IconData icon;
+  final Color accentColor;
+  final bool isActive;
+  final VoidCallback? onTap;
 
-  const _CoordStatusChip({required this.label});
+  const _MapPinActionButton({
+    required this.label,
+    required this.icon,
+    required this.accentColor,
+    required this.isActive,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppDesignTokens.spaceSm,
-        vertical: AppDesignTokens.spaceXs,
-      ),
-      decoration: const BoxDecoration(
-        color: Color(0xFFD1FAE5),
+    final enabled = onTap != null;
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: label,
+      child: Material(
+        color: isActive
+            ? AppDesignTokens.surfaceWhite
+            : AppDesignTokens.emeraldSoftBg,
         borderRadius: AppDesignTokens.borderRadiusPill,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(
-            PhosphorIconsFill.checkCircle,
-            size: 13,
-            color: AppDesignTokens.successText,
-          ),
-          const SizedBox(width: AppDesignTokens.spaceXs),
-          Text(
-            label,
-            style: AppDesignTokens.xs(
-              color: AppDesignTokens.emeraldDark,
-              fontWeight: FontWeight.w700,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: AppDesignTokens.borderRadiusPill,
+          child: Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppDesignTokens.spaceMd,
+              vertical: AppDesignTokens.spaceSm,
+            ),
+            decoration: BoxDecoration(
+              borderRadius: AppDesignTokens.borderRadiusPill,
+              border: Border.all(
+                color: isActive
+                    ? accentColor
+                    : AppDesignTokens.emeraldMutedBorder,
+                width: isActive ? 1.3 : 1.0,
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  icon,
+                  size: 15,
+                  color: enabled ? accentColor : AppDesignTokens.inkSubtle,
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppDesignTokens.xs(
+                      color: enabled
+                          ? AppDesignTokens.emeraldDark
+                          : AppDesignTokens.inkMuted,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-        ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CoordStatusChip extends StatelessWidget {
+  final String label;
+  final VoidCallback? onTap;
+
+  const _CoordStatusChip({
+    required this.label,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: 'Ketuk untuk geser & sesuaikan pin di peta',
+      child: Material(
+        color: const Color(0xFFD1FAE5),
+        borderRadius: AppDesignTokens.borderRadiusPill,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: AppDesignTokens.borderRadiusPill,
+          child: Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppDesignTokens.spaceSm,
+              vertical: AppDesignTokens.spaceXs,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  PhosphorIconsFill.checkCircle,
+                  size: 13,
+                  color: AppDesignTokens.successText,
+                ),
+                const SizedBox(width: AppDesignTokens.spaceXs),
+                Text(
+                  label,
+                  style: AppDesignTokens.xs(
+                    color: AppDesignTokens.emeraldDark,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                if (onTap != null) ...[
+                  const SizedBox(width: 4),
+                  const Icon(
+                    PhosphorIconsBold.pencilSimple,
+                    size: 11,
+                    color: AppDesignTokens.emeraldDark,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
