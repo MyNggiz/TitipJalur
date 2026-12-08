@@ -11,6 +11,7 @@ import '../widgets/bento_motion.dart';
 import '../widgets/emerald_stage_header.dart';
 import '../widgets/errand_card.dart';
 import '../widgets/fade_slide_entry.dart';
+import '../widgets/location_map_picker.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/responsive_container.dart';
 import '../widgets/state_view.dart';
@@ -98,6 +99,74 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         );
       }
     }
+  }
+
+  Future<void> _openMapLocationPicker() async {
+    final geo = ref.read(geoLocationServiceProvider);
+    GeoCoordinates initialCoords = _userLocation ??
+        const GeoCoordinates(
+          latitude: GeoLocationService.campusDefaultLat,
+          longitude: GeoLocationService.campusDefaultLng,
+        );
+
+    if (_userLocation == null) {
+      try {
+        if (await geo.isLocationServiceReady()) {
+          initialCoords = await geo.getCurrentLocation();
+        }
+      } catch (_) {
+        // Fall back to UNESA campus default coordinates.
+      }
+    }
+
+    if (!mounted) return;
+
+    final errands =
+        ref.read(errandFeedNotifierProvider).valueOrNull ?? const <ErrandModel>[];
+    final previewMarkers = <MapPreviewMarker>[];
+    for (final errand in errands) {
+      final double? lat = errand.latitude ?? errand.dropoffLatitude;
+      final double? lng = errand.longitude ?? errand.dropoffLongitude;
+      if (lat == null || lng == null) continue;
+      final spec = ErrandCategorySpec.resolve(errand.category);
+      previewMarkers.add(
+        MapPreviewMarker(
+          label: errand.item,
+          coordinates: GeoCoordinates(latitude: lat, longitude: lng),
+          color: spec.foregroundColor,
+          icon: spec.icon,
+        ),
+      );
+    }
+
+    final picked = await showLocationMapPicker(
+      context,
+      title: 'Geser Pusat Lokasi & Radius',
+      initialCoordinates: initialCoords,
+      radiusKm: _radiusKm,
+      previewMarkers: previewMarkers,
+      confirmLabel: 'Terapkan Lokasi Ini',
+      geoService: geo,
+    );
+
+    if (picked == null || !mounted) return;
+    setState(() {
+      _userLocation = picked;
+      _locationError = null;
+    });
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            'Pusat lokasi peta diterapkan (${formatGeoCoordinates(picked)}). Jarak titipan diperbarui.',
+          ),
+          backgroundColor: _primaryEmerald,
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 2),
+        ),
+      );
   }
 
   ErrandModel _withLiveDistance(
@@ -193,6 +262,141 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     Navigator.push<bool>(
       context,
       MaterialPageRoute(builder: (_) => const CreateErrandScreen()),
+    );
+  }
+
+  Widget _buildGpsStatusBar(BuildContext context) {
+    final statusIcon = Icon(
+      _userLocation != null
+          ? PhosphorIconsFill.mapPin
+          : PhosphorIconsBold.navigationArrow,
+      size: 13,
+      color: _userLocation != null
+          ? const Color(0xFFA7F3D0)
+          : Colors.white.withValues(alpha: 0.8),
+    );
+
+    final statusText = Text(
+      _userLocation != null
+          ? 'GPS Ponsel Aktif (${formatGeoCoordinates(_userLocation!)})'
+          : (_locationError ?? 'Akses GPS ponsel untuk jarak real-time'),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: AppDesignTokens.xs(
+        fontWeight: FontWeight.w500,
+        color: _locationError != null
+            ? const Color(0xFFFDE68A)
+            : const Color(0xFFD1FAE5),
+      ),
+    );
+
+    final mapPickerPill = Tooltip(
+      message: 'Geser Pusat Lokasi di Peta',
+      child: InkWell(
+        key: const Key('dashboard_map_picker_button'),
+        borderRadius: AppDesignTokens.borderRadiusPill,
+        onTap: _openMapLocationPicker,
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 10,
+            vertical: AppDesignTokens.spaceXs,
+          ),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.2),
+            borderRadius: AppDesignTokens.borderRadiusPill,
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.45),
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                PhosphorIconsBold.mapTrifold,
+                size: 13,
+                color: Colors.white,
+              ),
+              const SizedBox(width: AppDesignTokens.spaceXs),
+              Text(
+                'Geser Peta',
+                style: AppDesignTokens.xs(
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    final gpsPill = InkWell(
+      borderRadius: AppDesignTokens.borderRadiusPill,
+      onTap: _isLocating
+          ? null
+          : () => _activatePhoneLocation(showFeedback: true),
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppDesignTokens.spaceMd,
+          vertical: AppDesignTokens.spaceXs,
+        ),
+        decoration: BoxDecoration(
+          color: _userLocation != null
+              ? AppDesignTokens.emeraldDeep
+              : Colors.white,
+          borderRadius: AppDesignTokens.borderRadiusPill,
+        ),
+        child: Text(
+          _isLocating
+              ? 'Mencari...'
+              : (_userLocation != null ? 'Perbarui GPS' : 'Akses Lokasi'),
+          style: AppDesignTokens.xs(
+            fontWeight: FontWeight.w700,
+            color: _userLocation != null
+                ? Colors.white
+                : AppDesignTokens.emeraldDark,
+          ),
+        ),
+      ),
+    );
+
+    final isWide = MediaQuery.sizeOf(context).width >= 520;
+    if (isWide) {
+      return Row(
+        children: [
+          statusIcon,
+          const SizedBox(width: AppDesignTokens.spaceXs),
+          Expanded(child: statusText),
+          const SizedBox(width: AppDesignTokens.spaceSm),
+          mapPickerPill,
+          const SizedBox(width: 6),
+          gpsPill,
+        ],
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          children: [
+            statusIcon,
+            const SizedBox(width: AppDesignTokens.spaceXs),
+            Expanded(child: statusText),
+          ],
+        ),
+        const SizedBox(height: AppDesignTokens.spaceSm),
+        Wrap(
+          alignment: WrapAlignment.end,
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            mapPickerPill,
+            gpsPill,
+          ],
+        ),
+      ],
     );
   }
 
@@ -394,71 +598,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                             ),
                           ),
                           const SizedBox(height: AppDesignTokens.spaceSm),
-                          Row(
-                            children: [
-                              Icon(
-                                _userLocation != null
-                                    ? PhosphorIconsFill.mapPin
-                                    : PhosphorIconsBold.navigationArrow,
-                                size: 13,
-                                color: _userLocation != null
-                                    ? const Color(0xFFA7F3D0)
-                                    : Colors.white.withValues(alpha: 0.8),
-                              ),
-                              const SizedBox(width: AppDesignTokens.spaceXs),
-                              Expanded(
-                                child: Text(
-                                  _userLocation != null
-                                      ? 'GPS Ponsel Aktif (${formatGeoCoordinates(_userLocation!)})'
-                                      : (_locationError ??
-                                          'Akses GPS ponsel untuk jarak real-time'),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppDesignTokens.xs(
-                                    fontWeight: FontWeight.w500,
-                                    color: _locationError != null
-                                        ? const Color(0xFFFDE68A)
-                                        : const Color(0xFFD1FAE5),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: AppDesignTokens.spaceSm),
-                              InkWell(
-                                borderRadius: AppDesignTokens.borderRadiusPill,
-                                onTap: _isLocating
-                                    ? null
-                                    : () => _activatePhoneLocation(
-                                          showFeedback: true,
-                                        ),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: AppDesignTokens.spaceMd,
-                                    vertical: AppDesignTokens.spaceXs,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: _userLocation != null
-                                        ? AppDesignTokens.emeraldDeep
-                                        : Colors.white,
-                                    borderRadius:
-                                        AppDesignTokens.borderRadiusPill,
-                                  ),
-                                  child: Text(
-                                    _isLocating
-                                        ? 'Mencari...'
-                                        : (_userLocation != null
-                                            ? 'Perbarui GPS'
-                                            : 'Akses Lokasi'),
-                                    style: AppDesignTokens.xs(
-                                      fontWeight: FontWeight.w700,
-                                      color: _userLocation != null
-                                          ? Colors.white
-                                          : AppDesignTokens.emeraldDark,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+                          _buildGpsStatusBar(context),
                         ],
                       ),
                     ),

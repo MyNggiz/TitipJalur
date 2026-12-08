@@ -3,6 +3,7 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../models/errand_model.dart';
 import '../services/geo_location_service.dart';
 import '../theme/app_design_tokens.dart';
+import 'location_map_picker.dart';
 
 /// Kartu status & aksi verifikasi lokasi ponsel terhadap titik ambil/antar penitip.
 class LocationVerificationCard extends StatelessWidget {
@@ -12,6 +13,7 @@ class LocationVerificationCard extends StatelessWidget {
   final bool isChecking;
   final String? errorMessage;
   final VoidCallback onVerifyPressed;
+  final VoidCallback? onOpenMapPressed;
   final bool compact;
 
   const LocationVerificationCard({
@@ -22,8 +24,65 @@ class LocationVerificationCard extends StatelessWidget {
     required this.isChecking,
     required this.errorMessage,
     required this.onVerifyPressed,
+    this.onOpenMapPressed,
     this.compact = false,
   });
+
+  /// Builds emerald (pickup) and crimson (dropoff) preview markers for [errand].
+  static List<MapPreviewMarker> buildRoutePreviewMarkers(ErrandModel errand) {
+    final markers = <MapPreviewMarker>[];
+    if (errand.hasPickupCoordinates) {
+      markers.add(
+        MapPreviewMarker(
+          label: 'Ambil: ${errand.pickup}',
+          coordinates: GeoCoordinates(
+            latitude: errand.latitude!,
+            longitude: errand.longitude!,
+          ),
+          color: AppDesignTokens.primaryEmerald,
+          icon: PhosphorIconsFill.storefront,
+        ),
+      );
+    }
+    if (errand.hasDropoffCoordinates) {
+      markers.add(
+        MapPreviewMarker(
+          label: 'Antar: ${errand.dropoff}',
+          coordinates: GeoCoordinates(
+            latitude: errand.dropoffLatitude!,
+            longitude: errand.dropoffLongitude!,
+          ),
+          color: AppDesignTokens.dangerText,
+          icon: PhosphorIconsFill.mapPin,
+        ),
+      );
+    }
+    return markers;
+  }
+
+  /// Resolves the initial map center from [userLocation], dropoff, pickup, or campus default.
+  static GeoCoordinates resolveInitialMapCenter(
+    ErrandModel errand,
+    GeoCoordinates? userLocation,
+  ) {
+    if (userLocation != null) return userLocation;
+    if (errand.hasDropoffCoordinates) {
+      return GeoCoordinates(
+        latitude: errand.dropoffLatitude!,
+        longitude: errand.dropoffLongitude!,
+      );
+    }
+    if (errand.hasPickupCoordinates) {
+      return GeoCoordinates(
+        latitude: errand.latitude!,
+        longitude: errand.longitude!,
+      );
+    }
+    return const GeoCoordinates(
+      latitude: GeoLocationService.campusDefaultLat,
+      longitude: GeoLocationService.campusDefaultLng,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -175,46 +234,108 @@ class LocationVerificationCard extends StatelessWidget {
               ),
             ),
           const SizedBox(height: AppDesignTokens.spaceMd),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: isChecking ? null : onVerifyPressed,
-              icon: isChecking
-                  ? const SizedBox(
-                      width: 14,
-                      height: 14,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(PhosphorIconsBold.crosshair, size: 15),
-              label: Text(
-                isChecking
-                    ? 'Mengakses Lokasi Ponsel...'
-                    : (userLoc != null
-                        ? 'Perbarui Cek Lokasi Ponsel'
-                        : 'Cek Lokasi Ponsel Sekarang'),
-                style: const TextStyle(
-                  fontFamily: AppDesignTokens.fontFamily,
-                  fontSize: AppDesignTokens.fontSizeSm,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              style: ElevatedButton.styleFrom(
-                foregroundColor: accentColor,
-                backgroundColor: AppDesignTokens.surfaceWhite,
-                elevation: 0,
-                shadowColor: Colors.transparent,
-                shape: const RoundedRectangleBorder(
-                  borderRadius: AppDesignTokens.borderRadiusSm,
-                ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppDesignTokens.spaceMd,
-                  vertical: AppDesignTokens.spaceSm,
-                ),
-              ),
-            ),
-          ),
+          _buildActionButtons(context, accentColor, userLoc),
         ],
       ),
+    );
+  }
+
+  Widget _buildActionButtons(
+    BuildContext context,
+    Color accentColor,
+    GeoCoordinates? userLoc,
+  ) {
+    final verifyButton = ElevatedButton.icon(
+      onPressed: isChecking ? null : onVerifyPressed,
+      icon: isChecking
+          ? const SizedBox(
+              width: 14,
+              height: 14,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : const Icon(PhosphorIconsBold.crosshair, size: 15),
+      label: Text(
+        isChecking
+            ? 'Mengakses Lokasi Ponsel...'
+            : (userLoc != null
+                ? 'Perbarui Cek Lokasi Ponsel'
+                : 'Cek Lokasi Ponsel Sekarang'),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(
+          fontFamily: AppDesignTokens.fontFamily,
+          fontSize: AppDesignTokens.fontSizeSm,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      style: ElevatedButton.styleFrom(
+        foregroundColor: accentColor,
+        backgroundColor: AppDesignTokens.surfaceWhite,
+        elevation: 0,
+        shadowColor: Colors.transparent,
+        shape: const RoundedRectangleBorder(
+          borderRadius: AppDesignTokens.borderRadiusSm,
+        ),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppDesignTokens.spaceMd,
+          vertical: AppDesignTokens.spaceSm,
+        ),
+      ),
+    );
+
+    final openMapCallback = onOpenMapPressed;
+    if (openMapCallback == null) {
+      return SizedBox(width: double.infinity, child: verifyButton);
+    }
+
+    final mapButton = ElevatedButton.icon(
+      key: const Key('location_card_open_map_button'),
+      onPressed: isChecking ? null : openMapCallback,
+      icon: const Icon(PhosphorIconsBold.mapTrifold, size: 15),
+      label: const Text(
+        'Lihat / Geser di Peta',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          fontFamily: AppDesignTokens.fontFamily,
+          fontSize: AppDesignTokens.fontSizeSm,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      style: ElevatedButton.styleFrom(
+        foregroundColor: Colors.white,
+        backgroundColor: AppDesignTokens.primaryEmerald,
+        elevation: 0,
+        shadowColor: Colors.transparent,
+        shape: const RoundedRectangleBorder(
+          borderRadius: AppDesignTokens.borderRadiusSm,
+        ),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppDesignTokens.spaceMd,
+          vertical: AppDesignTokens.spaceSm,
+        ),
+      ),
+    );
+
+    final useHorizontalRow =
+        !compact && MediaQuery.sizeOf(context).width >= 560;
+    if (useHorizontalRow) {
+      return Row(
+        children: [
+          Expanded(child: verifyButton),
+          const SizedBox(width: AppDesignTokens.spaceSm),
+          Expanded(child: mapButton),
+        ],
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        verifyButton,
+        const SizedBox(height: AppDesignTokens.spaceSm),
+        mapButton,
+      ],
     );
   }
 }

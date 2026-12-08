@@ -12,6 +12,7 @@ import '../theme/app_design_tokens.dart';
 import '../widgets/emerald_stage_header.dart';
 import '../widgets/errand_card.dart';
 import '../widgets/fade_slide_entry.dart';
+import '../widgets/location_map_picker.dart';
 import '../widgets/location_verification_card.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/responsive_container.dart';
@@ -188,6 +189,28 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
                                 e.toString().replaceFirst('Exception: ', '');
                           });
                         }
+                      },
+                      onOpenMapPressed: () async {
+                        final geo = ref.read(geoLocationServiceProvider);
+                        final picked = await showLocationMapPicker(
+                          context,
+                          title: 'Verifikasi Posisi di Peta',
+                          initialCoordinates: LocationVerificationCard
+                              .resolveInitialMapCenter(
+                            errand,
+                            checkedLocation,
+                          ),
+                          previewMarkers: LocationVerificationCard
+                              .buildRoutePreviewMarkers(errand),
+                          confirmLabel: 'Gunakan Posisi Ini',
+                          geoService: geo,
+                        );
+                        if (picked == null || !context.mounted) return;
+                        setDialogState(() {
+                          checkedLocation = picked;
+                          isCheckingLocation = false;
+                          locationCheckError = null;
+                        });
                       },
                     ),
                     const SizedBox(height: AppDesignTokens.cardPadding),

@@ -7,6 +7,7 @@ import '../repositories/errand_repository.dart';
 import '../services/geo_location_service.dart';
 import '../services/mock_data_service.dart';
 import '../theme/app_design_tokens.dart';
+import '../widgets/location_map_picker.dart';
 import '../widgets/location_verification_card.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/responsive_container.dart';
@@ -77,6 +78,27 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
         _locationError = e.toString().replaceFirst('Exception: ', '');
       });
     }
+  }
+
+  Future<void> _openLocationMapPicker() async {
+    final errand = _currentErrand;
+    final picked = await showLocationMapPicker(
+      context,
+      title: 'Posisi Anda & Rute Titipan',
+      initialCoordinates: LocationVerificationCard.resolveInitialMapCenter(
+        errand,
+        _userLocation,
+      ),
+      previewMarkers: LocationVerificationCard.buildRoutePreviewMarkers(errand),
+      confirmLabel: 'Gunakan Posisi Ini',
+      geoService: _resolveGeoService(),
+    );
+
+    if (picked == null || !mounted) return;
+    setState(() {
+      _userLocation = picked;
+      _locationError = null;
+    });
   }
 
   Future<void> _handleAcceptErrand() async {
@@ -554,6 +576,7 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
                       isChecking: _isCheckingLocation,
                       errorMessage: _locationError,
                       onVerifyPressed: _verifyPhoneLocation,
+                      onOpenMapPressed: _openLocationMapPicker,
                     ),
                   ],
                 ),
