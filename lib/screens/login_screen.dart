@@ -676,6 +676,17 @@ class _LoginScreenState extends State<LoginScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
+                ClipRRect(
+                  borderRadius: AppDesignTokens.borderRadiusMd,
+                  child: Image.asset(
+                    'assets/images/hero_campus_delivery.png',
+                    height: 152,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                  ),
+                ),
+                const SizedBox(height: AppDesignTokens.spaceLg),
                 _buildHeroHighlight(
                   PhosphorIconsBold.mapPinArea,
                   'Koordinat jemput & antar presisi area kampus Pradita',

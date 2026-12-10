@@ -651,6 +651,17 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
             ],
           ),
           const SizedBox(height: AppDesignTokens.spaceMd),
+          ClipRRect(
+            borderRadius: AppDesignTokens.borderRadiusSm,
+            child: Image.asset(
+              'assets/images/banner_cara_kerja.png',
+              height: 112,
+              width: double.infinity,
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+            ),
+          ),
+          const SizedBox(height: AppDesignTokens.spaceMd),
           Row(
             children: List.generate(_tutorialSteps.length, (index) {
               final step = _tutorialSteps[index];

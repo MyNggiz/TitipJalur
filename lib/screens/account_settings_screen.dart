@@ -386,12 +386,35 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Text(
-                                          'Komuter Pass • Saldo Tip',
-                                          style: AppDesignTokens.xs(
-                                            color: const Color(0xFFD1FAE5),
-                                            fontWeight: FontWeight.w700,
-                                          ),
+                                        Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            ClipRRect(
+                                              borderRadius: BorderRadius.circular(
+                                                6,
+                                              ),
+                                              child: Image.asset(
+                                                'assets/images/wallet_komuter_pass.png',
+                                                width: 22,
+                                                height: 22,
+                                                fit: BoxFit.cover,
+                                                errorBuilder: (_, __, ___) =>
+                                                    const SizedBox.shrink(),
+                                              ),
+                                            ),
+                                            const SizedBox(
+                                              width: AppDesignTokens.spaceXs,
+                                            ),
+                                            Flexible(
+                                              child: Text(
+                                                'Komuter Pass • Saldo Tip',
+                                                style: AppDesignTokens.xs(
+                                                  color: const Color(0xFFD1FAE5),
+                                                  fontWeight: FontWeight.w700,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                         const SizedBox(
                                           height: AppDesignTokens.spaceXs,

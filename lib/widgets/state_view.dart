@@ -134,6 +134,7 @@ class EmptyStateView extends StatelessWidget {
   final IconData? icon;
   final Widget? action;
   final bool showIllustration;
+  final String illustrationAsset;
 
   const EmptyStateView({
     super.key,
@@ -142,6 +143,7 @@ class EmptyStateView extends StatelessWidget {
     this.icon,
     this.action,
     this.showIllustration = true,
+    this.illustrationAsset = 'assets/images/empty_errand.png',
   });
 
   @override
@@ -165,14 +167,16 @@ class EmptyStateView extends StatelessWidget {
                   shape: BoxShape.circle,
                   border: AppDesignTokens.flatHairline(),
                 ),
-                padding: AppDesignTokens.cardInsets,
-                child: Image.asset(
-                  'assets/images/empty_errand.png',
-                  fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) => Icon(
-                    icon ?? PhosphorIconsRegular.package,
-                    size: 48,
-                    color: AppDesignTokens.primaryEmerald,
+                padding: const EdgeInsets.all(AppDesignTokens.spaceSm),
+                child: ClipOval(
+                  child: Image.asset(
+                    illustrationAsset,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Icon(
+                      icon ?? PhosphorIconsRegular.package,
+                      size: 48,
+                      color: AppDesignTokens.primaryEmerald,
+                    ),
                   ),
                 ),
               )

@@ -730,6 +730,7 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
                     ? 'Anda belum membuat pesanan titipan saat ini.'
                     : 'Tidak ada titipan dengan status "${_selectedFilter.label}".',
                 icon: PhosphorIconsRegular.receipt,
+                illustrationAsset: 'assets/images/empty_orders_active.png',
                 action: PrimaryButton(
                   label: 'Buat Titipan Baru',
                   icon: PhosphorIconsBold.plus,
@@ -824,6 +825,7 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
                     ? 'Anda belum mengambil tugas titipan sebagai Runner.'
                     : 'Tidak ada tugas dengan status "${_selectedFilter.label}".',
                 icon: PhosphorIconsRegular.moped,
+                illustrationAsset: 'assets/images/empty_orders_active.png',
                 action: PrimaryButton(
                   label: 'Cari Titipan Terdekat',
                   icon: PhosphorIconsBold.compass,
