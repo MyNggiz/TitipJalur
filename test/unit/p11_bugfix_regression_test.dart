@@ -2288,10 +2288,14 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Masuk ke Akun Anda'), findsOneWidget);
-        // Switch to Daftar Akun on wide desktop -> Nama Lengkap & NIM sit side-by-side (same dy)
+        final switcherTopBefore = tester.getTopLeft(find.text('Masuk Akun')).dy;
+
+        // Switch to Daftar Akun on wide desktop -> top stays fixed, expands downward only
         await tester.tap(find.text('Daftar Akun'));
         await tester.pumpAndSettle();
 
+        final switcherTopAfter = tester.getTopLeft(find.text('Masuk Akun')).dy;
+        expect((switcherTopAfter - switcherTopBefore).abs(), lessThan(1.0));
         expect(find.text('Buat Akun Mahasiswa'), findsOneWidget);
         final namaTopWide = tester.getTopLeft(find.text('Nama Lengkap')).dy;
         final nimTopWide = tester.getTopLeft(find.text('NIM')).dy;

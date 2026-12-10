@@ -165,20 +165,24 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Form(
                 key: _formKey,
                 child: isWide
-                    ? ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: constraints.maxHeight,
-                        ),
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 1080),
-                            child: Padding(
-                              padding: EdgeInsets.all(
-                                width >= 1024
-                                    ? AppDesignTokens.sectionSpacing
-                                    : AppDesignTokens.spaceMd,
-                              ),
-                              child: Container(
+                    ? Align(
+                        alignment: Alignment.topCenter,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 1080),
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              width >= 1024
+                                  ? AppDesignTokens.sectionSpacing
+                                  : AppDesignTokens.spaceMd,
+                              width >= 1024
+                                  ? AppDesignTokens.sectionSpacingLg
+                                  : AppDesignTokens.spaceLg,
+                              width >= 1024
+                                  ? AppDesignTokens.sectionSpacing
+                                  : AppDesignTokens.spaceMd,
+                              AppDesignTokens.sectionSpacing,
+                            ),
+                            child: Container(
                                 decoration: BoxDecoration(
                                   color: AppDesignTokens.surfaceWhite,
                                   borderRadius: AppDesignTokens.borderRadiusLg,
@@ -225,7 +229,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                             crossAxisAlignment:
                                                 CrossAxisAlignment.stretch,
                                             mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
+                                                MainAxisAlignment.start,
                                             children: [
                                               Row(
                                                 mainAxisAlignment:
@@ -370,8 +374,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             ),
                           ),
-                        ),
-                      )
+                        )
                     : SizedBox(
                         width: double.infinity,
                         child: Stack(
@@ -1067,7 +1070,6 @@ class _LoginScreenState extends State<LoginScreen> {
       curve: Curves.easeOutCubic,
       alignment: Alignment.topCenter,
       child: KineticPopEntry(
-        key: ValueKey(_isRegisterMode),
         index: 0,
         child: embedded
             ? formBody
