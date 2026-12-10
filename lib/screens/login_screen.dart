@@ -7,7 +7,6 @@ import '../theme/app_design_tokens.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/motion_graphics.dart';
 import '../widgets/primary_button.dart';
-import '../widgets/responsive_container.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -161,12 +160,14 @@ class _LoginScreenState extends State<LoginScreen> {
 
             return SingleChildScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                child: Form(
-                  key: _formKey,
-                  child: isWide
-                      ? Center(
+              child: Form(
+                key: _formKey,
+                child: isWide
+                    ? ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: constraints.maxHeight,
+                        ),
+                        child: Center(
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 1100),
                             child: Padding(
@@ -216,83 +217,86 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             ),
                           ),
-                        )
-                      : Center(
-                          child: ResponsiveContainer(
-                            maxWidth: isTablet ? 600 : 520,
-                            child: Stack(
-                              children: [
-                                Positioned(
-                                  top: 0,
-                                  left: 0,
-                                  right: 0,
-                                  child: ClipPath(
-                                    clipper: const WavyBottomClipper(
-                                      waveHeight: 22,
-                                    ),
-                                    child: Container(
-                                      height: isCompactMobile ? 236 : 252,
-                                      decoration: const BoxDecoration(
-                                        gradient:
-                                            AppDesignTokens.brandHeroGradient,
-                                      ),
-                                      child: const Stack(
-                                        children: [
-                                          Positioned(
-                                            right: -24,
-                                            top: -16,
-                                            child: OrganicFloatingBlob(
-                                              size: 144,
-                                              color: AppDesignTokens.emeraldDark,
-                                              opacity: 0.72,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
+                        ),
+                      )
+                    : Align(
+                        alignment: Alignment.topCenter,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: isTablet ? 620 : 720,
+                          ),
+                          child: Stack(
+                            children: [
+                              Positioned(
+                                top: 0,
+                                left: 0,
+                                right: 0,
+                                child: ClipPath(
+                                  clipper: const WavyBottomClipper(
+                                    waveHeight: 22,
                                   ),
-                                ),
-                                SafeArea(
-                                  bottom: false,
-                                  child: Padding(
-                                    padding: EdgeInsets.fromLTRB(
-                                      horizontalPad,
-                                      AppDesignTokens.spaceLg,
-                                      horizontalPad,
-                                      AppDesignTokens.sectionSpacingLg,
+                                  child: Container(
+                                    height: isCompactMobile ? 236 : 252,
+                                    decoration: const BoxDecoration(
+                                      gradient:
+                                          AppDesignTokens.brandHeroGradient,
                                     ),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.stretch,
+                                    child: const Stack(
                                       children: [
-                                        _buildCompactHeroContent(theme: theme),
-                                        const SizedBox(
-                                          height: AppDesignTokens.spaceLg,
+                                        Positioned(
+                                          right: -24,
+                                          top: -16,
+                                          child: OrganicFloatingBlob(
+                                            size: 144,
+                                            color: AppDesignTokens.emeraldDark,
+                                            opacity: 0.72,
+                                          ),
                                         ),
-                                        _buildAuthSwitcher(),
-                                        const SizedBox(
-                                          height: AppDesignTokens.spaceMd,
-                                        ),
-                                        _buildAuthFormCard(
-                                          useTwoColumnRegister: isTablet,
-                                        ),
-                                        const SizedBox(
-                                          height: AppDesignTokens.spaceLg,
-                                        ),
-                                        _buildInstantAccessCard(),
-                                        const SizedBox(
-                                          height: AppDesignTokens.sectionSpacing,
-                                        ),
-                                        _buildFooter(),
                                       ],
                                     ),
                                   ),
                                 ),
-                              ],
-                            ),
+                              ),
+                              SafeArea(
+                                bottom: false,
+                                child: Padding(
+                                  padding: EdgeInsets.fromLTRB(
+                                    horizontalPad,
+                                    AppDesignTokens.spaceLg,
+                                    horizontalPad,
+                                    AppDesignTokens.sectionSpacingLg,
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      _buildCompactHeroContent(theme: theme),
+                                      const SizedBox(
+                                        height: AppDesignTokens.spaceLg,
+                                      ),
+                                      _buildAuthSwitcher(),
+                                      const SizedBox(
+                                        height: AppDesignTokens.spaceMd,
+                                      ),
+                                      _buildAuthFormCard(
+                                        useTwoColumnRegister: isTablet,
+                                      ),
+                                      const SizedBox(
+                                        height: AppDesignTokens.spaceLg,
+                                      ),
+                                      _buildInstantAccessCard(),
+                                      const SizedBox(
+                                        height: AppDesignTokens.sectionSpacing,
+                                      ),
+                                      _buildFooter(),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                ),
+                      ),
               ),
             );
           },

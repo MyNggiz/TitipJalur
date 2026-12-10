@@ -2297,10 +2297,11 @@ void main() {
         final nimTopWide = tester.getTopLeft(find.text('NIM')).dy;
         expect((namaTopWide - nimTopWide).abs(), lessThan(4.0));
 
-        // 2. Narrow Mobile viewport (320x640)
+        // 2. Narrow Mobile viewport (320x640) -> flush top hero (dy == 0) & stacked fields
         tester.view.physicalSize = const Size(320, 640);
         await tester.pumpAndSettle();
 
+        expect(tester.getTopLeft(find.byType(ClipPath)).dy, equals(0.0));
         final namaTopMobile = tester.getTopLeft(find.text('Nama Lengkap')).dy;
         final nimTopMobile = tester.getTopLeft(find.text('NIM')).dy;
         expect(nimTopMobile, greaterThan(namaTopMobile));
