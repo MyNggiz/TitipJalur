@@ -2189,6 +2189,84 @@ void main() {
         );
       },
     );
+
+    test(
+      'default test account fahrel.hafiz@student.pradita.ac.id / 123456 is seeded as the single testing account',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        AuthService.instance.resetForTest();
+
+        final exists = await AuthService.instance.hasRegisteredAccount(
+          'fahrel.hafiz@student.pradita.ac.id',
+        );
+        expect(exists, isTrue);
+
+        final loggedIn = await AuthService.instance.loginWithCredentials(
+          'fahrel.hafiz@student.pradita.ac.id',
+          '123456',
+        );
+        expect(loggedIn.email, equals('fahrel.hafiz@student.pradita.ac.id'));
+        expect(AuthService.hasSeededActivity(loggedIn), isTrue);
+      },
+    );
+
+    testWidgets(
+      'newly registered account has zero activity log/usage on HomepageScreen and AccountSettingsScreen',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        AuthService.instance.resetForTest();
+
+        final freshUser = await tester.runAsync(
+          () => AuthService.instance.registerAccount(
+            name: 'Dina Pradita',
+            email: 'dina.baru@student.pradita.ac.id',
+            password: 'password123',
+            nim: '2210104099',
+          ),
+        );
+        expect(freshUser, isNotNull);
+        expect(AuthService.hasSeededActivity(freshUser), isFalse);
+
+        final repo = ErrandRepositoryImpl(initialErrands: []);
+        final notifier = ErrandFeedNotifier(repo);
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              errandRepositoryProvider.overrideWithValue(repo),
+              errandFeedNotifierProvider.overrideWith((ref) => notifier),
+            ],
+            child: const MaterialApp(home: HomepageScreen()),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+
+        expect(find.text('Halo, Dina Pradita'), findsOneWidget);
+        expect(find.text('0 Titipan'), findsOneWidget);
+        expect(find.text('0%'), findsOneWidget);
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              errandRepositoryProvider.overrideWithValue(repo),
+              errandFeedNotifierProvider.overrideWith((ref) => notifier),
+            ],
+            child: const MaterialApp(home: AccountSettingsScreen()),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+
+        expect(find.text('Rp 0'), findsAtLeastNWidgets(2));
+        expect(find.text('0'), findsOneWidget);
+        expect(
+          find.text('Belum ada aktivitas dompet atau log penggunaan.'),
+          findsOneWidget,
+        );
+        AuthService.instance.resetForTest();
+      },
+    );
   });
 }
 

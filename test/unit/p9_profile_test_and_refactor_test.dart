@@ -90,7 +90,7 @@ void main() {
 
       final profile = await repository.getProfile();
       expect(profile.name, equals('Muhammad Naufal Fahrel'));
-      expect(profile.email, equals('mhs@kampus.ac.id'));
+      expect(profile.email, equals('fahrel.hafiz@student.pradita.ac.id'));
     });
 
     test('2.2 updateProfile performs API mutation and updates user session', () async {

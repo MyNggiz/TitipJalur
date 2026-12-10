@@ -25,9 +25,9 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
   bool _offlineFirstMode = true;
   bool _nearbyNotifications = true;
   bool _autoRunnerMode = false;
-  int _walletBalance = 145000;
+  int _withdrawnAmount = 0;
 
-  void _showHistoryDialog() {
+  void _showHistoryDialog(bool hasSeededActivity) {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -53,19 +53,27 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
             ),
           ],
         ),
-        content: const Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _HistoryRow(title: 'Tip Antar Kopi SDC', amount: '+Rp 7.000'),
-            Divider(height: 16, color: AppDesignTokens.hairlineBorder),
-            _HistoryRow(title: 'Tip Antar ATK Tower 1', amount: '+Rp 5.000'),
-            Divider(height: 16, color: AppDesignTokens.hairlineBorder),
-            _HistoryRow(
-              title: 'Antar Geprek Kantin Scientia',
-              amount: '+Rp 4.500',
-            ),
-          ],
-        ),
+        content: hasSeededActivity
+            ? const Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _HistoryRow(title: 'Tip Antar Kopi SDC', amount: '+Rp 7.000'),
+                  Divider(height: 16, color: AppDesignTokens.hairlineBorder),
+                  _HistoryRow(
+                    title: 'Tip Antar ATK Tower 1',
+                    amount: '+Rp 5.000',
+                  ),
+                  Divider(height: 16, color: AppDesignTokens.hairlineBorder),
+                  _HistoryRow(
+                    title: 'Antar Geprek Kantin Scientia',
+                    amount: '+Rp 4.500',
+                  ),
+                ],
+              )
+            : Text(
+                'Belum ada riwayat transaksi untuk akun ini.',
+                style: AppDesignTokens.sm(color: AppDesignTokens.inkMuted),
+              ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
@@ -76,7 +84,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
     );
   }
 
-  void _showWithdrawDialog() {
+  void _showWithdrawDialog(int availableBalance) {
     String selectedEwallet = 'GoPay';
     final amountController = TextEditingController(text: '50000');
     final accountController = TextEditingController(text: '081234567890');
@@ -124,7 +132,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Saldo Tersedia: Rp ${_formatRupiah(_walletBalance)}',
+                      'Saldo Tersedia: Rp ${_formatRupiah(availableBalance)}',
                       style: AppDesignTokens.mono(
                         fontSize: AppDesignTokens.fontSizeBody,
                         fontWeight: FontWeight.w700,
@@ -206,8 +214,8 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                   ),
                   onPressed: () {
                     final amount = int.tryParse(amountController.text) ?? 0;
-                    if (amount > 0 && amount <= _walletBalance) {
-                      setState(() => _walletBalance -= amount);
+                    if (amount > 0 && amount <= availableBalance) {
+                      setState(() => _withdrawnAmount += amount);
                       Navigator.pop(ctx);
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
@@ -290,23 +298,37 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final user = AuthService.instance.currentUser;
+    final hasSeededActivity = AuthService.hasSeededActivity(user);
     final userName = user?.name ?? 'Muhammad Naufal Fahrel';
-    final userEmail = user?.email ?? 'mhs@kampus.ac.id';
+    final userEmail = user?.email ?? AuthService.defaultTestEmail;
     final userRole = user?.role ?? 'Mahasiswa';
     final userNim = (user?.nim != null && user!.nim!.isNotEmpty)
         ? user.nim!
-        : '22051204001';
+        : (hasSeededActivity ? '22051204001' : '-');
     final userInitial = userName.isNotEmpty ? userName[0].toUpperCase() : 'M';
     final bool isRunnerMode = userRole == 'Runner';
     final errands = ref.watch(errandFeedNotifierProvider).valueOrNull ?? const [];
-    final int liveCompleted =
-        errands.where((e) => e.status == OrderStatus.completed).length;
-    final int liveTipSum = errands
-        .where((e) => e.status == OrderStatus.completed)
-        .fold<int>(0, (sum, e) => sum + e.tip);
-    final int totalDoneDisplay = 28 + liveCompleted;
-    final String totalTipDisplay =
-        liveTipSum > 0 ? 'Rp ${_formatRupiah(310000 + liveTipSum)}' : 'Rp 310rb';
+    final completedErrands = errands.where((e) {
+      if (e.status != OrderStatus.completed) return false;
+      if (hasSeededActivity) return true;
+      final uid = user?.id ?? '';
+      final uname = user?.name.toLowerCase().trim() ?? '';
+      return (uid.isNotEmpty && e.runnerId == uid) ||
+          (uname.isNotEmpty && e.runnerName?.toLowerCase().trim() == uname);
+    }).toList();
+    final int liveCompleted = completedErrands.length;
+    final int liveTipSum =
+        completedErrands.fold<int>(0, (sum, e) => sum + e.tip);
+    final int totalDoneDisplay =
+        hasSeededActivity ? 28 + liveCompleted : liveCompleted;
+    final String totalTipDisplay = hasSeededActivity
+        ? (liveTipSum > 0
+            ? 'Rp ${_formatRupiah(310000 + liveTipSum)}'
+            : 'Rp 310rb')
+        : 'Rp ${_formatRupiah(liveTipSum)}';
+    final int baseBalance = hasSeededActivity ? 145000 : 0;
+    final int availableBalance =
+        (baseBalance + liveTipSum - _withdrawnAmount).clamp(0, 999999999);
 
     return Scaffold(
       backgroundColor: AppDesignTokens.scaffoldBg,
@@ -375,7 +397,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                                           height: AppDesignTokens.spaceXs,
                                         ),
                                         Text(
-                                          'Rp ${_formatRupiah(_walletBalance)}',
+                                          'Rp ${_formatRupiah(availableBalance)}',
                                           style: AppDesignTokens.display(
                                             color: Colors.white,
                                             letterSpacing: -0.8,
@@ -425,7 +447,8 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                                 children: [
                                   Expanded(
                                     child: ElevatedButton.icon(
-                                      onPressed: _showWithdrawDialog,
+                                      onPressed: () =>
+                                          _showWithdrawDialog(availableBalance),
                                       icon: const Icon(
                                         PhosphorIconsBold.arrowUpRight,
                                         size: 15,
@@ -450,7 +473,8 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                                   const SizedBox(width: AppDesignTokens.spaceSm),
                                   Expanded(
                                     child: ElevatedButton.icon(
-                                      onPressed: _showHistoryDialog,
+                                      onPressed: () =>
+                                          _showHistoryDialog(hasSeededActivity),
                                       icon: const Icon(
                                         PhosphorIconsBold.clockCounterClockwise,
                                         size: 15,
@@ -559,7 +583,9 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                           // 4. Recent Wallet Activity
                           KineticPopEntry(
                             index: 3,
-                            child: _buildRecentTransactionsSection(),
+                            child: _buildRecentTransactionsSection(
+                              hasSeededActivity: hasSeededActivity,
+                            ),
                           ),
                           const SizedBox(height: AppDesignTokens.spaceLg),
 
@@ -971,7 +997,9 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
     );
   }
 
-  Widget _buildRecentTransactionsSection() {
+  Widget _buildRecentTransactionsSection({
+    required bool hasSeededActivity,
+  }) {
     const items = [
       (
         title: 'Antar Kopi · Summarecon Digital Center',
@@ -1005,12 +1033,35 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
         ),
         const SizedBox(height: AppDesignTokens.spaceMd),
         Container(
+          width: double.infinity,
           decoration: BoxDecoration(
             color: AppDesignTokens.surfaceWhite,
             borderRadius: AppDesignTokens.borderRadiusMd,
             border: AppDesignTokens.flatHairline(),
           ),
-          child: Column(
+          child: !hasSeededActivity
+              ? Padding(
+                  padding: const EdgeInsets.all(AppDesignTokens.pageMargin),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        PhosphorIconsRegular.receipt,
+                        size: AppDesignTokens.iconMd,
+                        color: AppDesignTokens.inkMuted,
+                      ),
+                      const SizedBox(width: AppDesignTokens.spaceMd),
+                      Expanded(
+                        child: Text(
+                          'Belum ada aktivitas dompet atau log penggunaan.',
+                          style: AppDesignTokens.sm(
+                            color: AppDesignTokens.inkMuted,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              : Column(
             children: List.generate(items.length, (i) {
               final entry = items[i];
               final spec = ErrandCategorySpec.resolve(entry.category);

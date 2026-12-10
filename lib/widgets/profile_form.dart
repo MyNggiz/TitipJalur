@@ -261,7 +261,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
           // Input: Email Kampus
           AppTextField(
             label: 'Email Kampus *',
-            hint: 'Contoh: mhs@kampus.ac.id',
+            hint: 'Contoh: fahrel.hafiz@student.pradita.ac.id',
             controller: _emailController,
             prefixIcon: PhosphorIconsRegular.envelopeSimple,
             keyboardType: TextInputType.emailAddress,

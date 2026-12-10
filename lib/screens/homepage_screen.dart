@@ -74,6 +74,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
   @override
   Widget build(BuildContext context) {
     final user = AuthService.instance.currentUser;
+    final hasSeededActivity = AuthService.hasSeededActivity(user);
     final userName =
         (user?.name != null && user!.name.isNotEmpty) ? user.name : 'Mahasiswa';
     final userInitial = userName.isNotEmpty ? userName[0].toUpperCase() : 'M';
@@ -86,7 +87,66 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
     final completedCount =
         errands.where((e) => e.status == OrderStatus.completed).length;
 
-    final List<_WeeklyBarPoint> chartBars = _activeAnalyticsMode == 0
+    final userOrders = hasSeededActivity
+        ? errands
+        : errands.where((e) {
+            final uid = user?.id ?? '';
+            final uname = user?.name.toLowerCase().trim() ?? '';
+            final byId = uid.isNotEmpty &&
+                (e.requesterId == uid || e.runnerId == uid);
+            final byName = uname.isNotEmpty &&
+                (e.requester.toLowerCase().trim() == uname ||
+                    (e.runnerName?.toLowerCase().trim() == uname));
+            return byId || byName;
+          }).toList();
+    final int userOrderCount = userOrders.length;
+    final int userTipTotal = userOrders
+        .where((e) => e.status == OrderStatus.completed)
+        .fold<int>(0, (sum, e) => sum + e.tip);
+
+    final List<_WeeklyBarPoint> chartBars = !hasSeededActivity
+        ? (_activeAnalyticsMode == 0
+            ? [
+                for (final day in const [
+                  ('Sen', 'Senin'),
+                  ('Sel', 'Selasa'),
+                  ('Rab', 'Rabu'),
+                  ('Kam', 'Kamis'),
+                  ('Jum', 'Jumat'),
+                  ('Sab', 'Sabtu'),
+                ])
+                  _WeeklyBarPoint(
+                    dayShort: day.$1,
+                    dayFull: day.$2,
+                    value: day.$1 == 'Kam' ? userOrderCount.toDouble() : 0,
+                    metric: day.$1 == 'Kam'
+                        ? '$userOrderCount Titipan'
+                        : '0 Titipan',
+                    badge: userOrderCount > 0 && day.$1 == 'Kam' ? 'Baru' : '0%',
+                  ),
+              ]
+            : [
+                for (final day in const [
+                  ('Sen', 'Senin'),
+                  ('Sel', 'Selasa'),
+                  ('Rab', 'Rabu'),
+                  ('Kam', 'Kamis'),
+                  ('Jum', 'Jumat'),
+                  ('Sab', 'Sabtu'),
+                ])
+                  _WeeklyBarPoint(
+                    dayShort: day.$1,
+                    dayFull: day.$2,
+                    value: day.$1 == 'Kam'
+                        ? (userTipTotal / 1000.0)
+                        : 0,
+                    metric: day.$1 == 'Kam' && userTipTotal > 0
+                        ? 'Rp ${(userTipTotal / 1000).round()}.000'
+                        : 'Rp 0',
+                    badge: userTipTotal > 0 && day.$1 == 'Kam' ? 'Aktif' : '0%',
+                  ),
+              ])
+        : (_activeAnalyticsMode == 0
         ? [
             const _WeeklyBarPoint(
               dayShort: 'Sen',
@@ -174,7 +234,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
               metric: 'Rp 28.000',
               badge: '4 Antar',
             ),
-          ];
+          ]);
 
     final double maxChartValue = chartBars.fold<double>(
       1.0,

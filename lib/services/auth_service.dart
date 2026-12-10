@@ -24,6 +24,18 @@ class AuthService extends ChangeNotifier {
   static const String _userStorageKey = 'titip_jalur_active_user_session';
   static const String _accountsStorageKey =
       'titip_jalur_registered_accounts_v1';
+  static const String defaultTestEmail = 'fahrel.hafiz@student.pradita.ac.id';
+  static const String defaultTestPassword = '123456';
+
+  /// Returns `true` only for the single pre-seeded testing account
+  /// (`fahrel.hafiz@student.pradita.ac.id` / `usr_mhs_01`) or when no user
+  /// session is active in isolated widget previews. Newly registered accounts
+  /// return `false` so they start with zero activity log/usage.
+  static bool hasSeededActivity(UserModel? user) {
+    if (user == null) return true;
+    return user.id == 'usr_mhs_01' ||
+        user.email.trim().toLowerCase() == defaultTestEmail;
+  }
 
   UserModel? _currentUser;
   bool _isInitialized = false;
@@ -337,11 +349,15 @@ class AuthService extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       final jsonStr = prefs.getString(_accountsStorageKey);
       if (jsonStr == null || jsonStr.isEmpty) {
-        return {};
+        final seeded = _buildInitialTestAccountRegistry();
+        await _saveAccountsMap(seeded);
+        return seeded;
       }
       final decoded = jsonDecode(jsonStr);
       if (decoded is! Map<String, dynamic>) {
-        return {};
+        final seeded = _buildInitialTestAccountRegistry();
+        await _saveAccountsMap(seeded);
+        return seeded;
       }
       final result = <String, Map<String, dynamic>>{};
       for (final entry in decoded.entries) {
@@ -351,11 +367,26 @@ class AuthService extends ChangeNotifier {
           );
         }
       }
+      if (result.isEmpty) {
+        final seeded = _buildInitialTestAccountRegistry();
+        await _saveAccountsMap(seeded);
+        return seeded;
+      }
       return result;
     } catch (e) {
       debugPrint('[AuthService] Gagal membaca daftar akun: $e');
-      return {};
+      return _buildInitialTestAccountRegistry();
     }
+  }
+
+  Map<String, Map<String, dynamic>> _buildInitialTestAccountRegistry() {
+    final testUser = UserModel.guest();
+    return {
+      defaultTestEmail: {
+        'user': testUser.toMap(),
+        'passwordHash': _hashPassword(defaultTestEmail, defaultTestPassword),
+      },
+    };
   }
 
   Future<void> _saveAccountsMap(

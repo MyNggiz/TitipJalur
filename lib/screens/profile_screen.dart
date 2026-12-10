@@ -181,11 +181,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final user = AuthService.instance.currentUser;
+    final hasSeededActivity = AuthService.hasSeededActivity(user);
     final userName = user?.name ?? 'Muhammad Naufal Fahrel';
-    final userEmail = user?.email ?? 'mhs@kampus.ac.id';
+    final userEmail = user?.email ?? 'fahrel.hafiz@student.pradita.ac.id';
     final userRole = user?.role ?? 'Mahasiswa';
     final userInitial = userName.isNotEmpty ? userName[0].toUpperCase() : 'M';
-    final userNim = user?.nim ?? '22051204001';
+    final userNim = (user?.nim != null && user!.nim!.isNotEmpty)
+        ? user.nim!
+        : (hasSeededActivity ? '22051204001' : '-');
 
     return Scaffold(
       backgroundColor: AppDesignTokens.scaffoldBg,
@@ -478,7 +481,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               children: [
                 _buildStatCard(
                   context: context,
-                  value: '14',
+                  value: hasSeededActivity ? '14' : '0',
                   label: 'Titipan Selesai',
                   icon: PhosphorIconsBold.checkCircle,
                   color: AppDesignTokens.primaryEmerald,
@@ -486,7 +489,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 const SizedBox(width: AppDesignTokens.spaceMd),
                 _buildStatCard(
                   context: context,
-                  value: 'Rp 82.000',
+                  value: hasSeededActivity ? 'Rp 82.000' : 'Rp 0',
                   label: 'Tip Terkumpul',
                   icon: PhosphorIconsBold.wallet,
                   color: const Color(0xFF0284C7),
@@ -603,7 +606,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               ),
                             ),
                             Text(
-                              '4.9 / 5.0 (18 ulasan positif)',
+                              hasSeededActivity
+                                  ? '4.9 / 5.0 (18 ulasan positif)'
+                                  : 'Belum ada ulasan (Akun Baru)',
                               style: AppDesignTokens.sm(
                                 fontWeight: FontWeight.w600,
                                 color: AppDesignTokens.inkPrimary,

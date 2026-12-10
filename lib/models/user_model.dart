@@ -21,7 +21,7 @@ class UserModel {
     return const UserModel(
       id: 'usr_mhs_01',
       name: 'Muhammad Naufal Fahrel',
-      email: 'mhs@kampus.ac.id',
+      email: 'fahrel.hafiz@student.pradita.ac.id',
       role: 'Mahasiswa',
       avatarUrl: null,
       phoneNumber: '081234567890',
