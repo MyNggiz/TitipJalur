@@ -171,51 +171,202 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         child: Center(
                           child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 1100),
+                            constraints: const BoxConstraints(maxWidth: 1080),
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppDesignTokens.spaceLg,
-                                vertical: AppDesignTokens.sectionSpacing,
+                              padding: EdgeInsets.all(
+                                width >= 1024
+                                    ? AppDesignTokens.sectionSpacing
+                                    : AppDesignTokens.spaceMd,
                               ),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Expanded(
-                                    flex: width >= 960 ? 5 : 4,
-                                    child: _buildWideHeroShowcase(
-                                      theme: theme,
-                                    ),
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: AppDesignTokens.surfaceWhite,
+                                  borderRadius: AppDesignTokens.borderRadiusLg,
+                                  border: AppDesignTokens.flatHairline(),
+                                ),
+                                child: IntrinsicHeight(
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      Expanded(
+                                        flex: 11,
+                                        child: Container(
+                                          decoration: BoxDecoration(
+                                            borderRadius: const BorderRadius.only(
+                                              topLeft: Radius.circular(
+                                                AppDesignTokens.radiusLg,
+                                              ),
+                                              bottomLeft: Radius.circular(
+                                                AppDesignTokens.radiusLg,
+                                              ),
+                                            ),
+                                            gradient: LinearGradient(
+                                              begin: Alignment.topCenter,
+                                              end: Alignment.bottomCenter,
+                                              colors: [
+                                                AppDesignTokens.surfaceWhite,
+                                                AppDesignTokens.emeraldSoftBg
+                                                    .withValues(alpha: 0.45),
+                                              ],
+                                            ),
+                                          ),
+                                          padding: EdgeInsets.fromLTRB(
+                                            width >= 960
+                                                ? AppDesignTokens.sectionSpacing
+                                                : AppDesignTokens.spaceLg,
+                                            AppDesignTokens.spaceLg,
+                                            width >= 960
+                                                ? AppDesignTokens.sectionSpacing
+                                                : AppDesignTokens.spaceLg,
+                                            AppDesignTokens.spaceLg,
+                                          ),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.stretch,
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment
+                                                        .spaceBetween,
+                                                children: [
+                                                  Container(
+                                                    padding: const EdgeInsets
+                                                        .symmetric(
+                                                      horizontal:
+                                                          AppDesignTokens
+                                                              .spaceMd,
+                                                      vertical: 6,
+                                                    ),
+                                                    decoration: BoxDecoration(
+                                                      color: AppDesignTokens
+                                                          .surfaceWhite,
+                                                      borderRadius:
+                                                          AppDesignTokens
+                                                              .borderRadiusPill,
+                                                      border: AppDesignTokens
+                                                          .flatHairline(),
+                                                    ),
+                                                    child: Row(
+                                                      mainAxisSize:
+                                                          MainAxisSize.min,
+                                                      children: [
+                                                        const Icon(
+                                                          PhosphorIconsFill
+                                                              .moped,
+                                                          size: 16,
+                                                          color: AppDesignTokens
+                                                              .primaryEmerald,
+                                                        ),
+                                                        const SizedBox(
+                                                          width: AppDesignTokens
+                                                              .spaceXs,
+                                                        ),
+                                                        Text(
+                                                          'Portal Mahasiswa',
+                                                          style: AppDesignTokens
+                                                              .sm(
+                                                            color:
+                                                                AppDesignTokens
+                                                                    .inkPrimary,
+                                                            fontWeight:
+                                                                FontWeight.w700,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                              const SizedBox(
+                                                height: AppDesignTokens.spaceLg,
+                                              ),
+                                              _buildAuthSwitcher(),
+                                              const SizedBox(
+                                                height: AppDesignTokens.spaceLg,
+                                              ),
+                                              _buildAuthFormCard(
+                                                useTwoColumnRegister:
+                                                    width >= 920,
+                                                embedded: true,
+                                              ),
+                                              const SizedBox(
+                                                height: AppDesignTokens.spaceMd,
+                                              ),
+                                              Row(
+                                                children: [
+                                                  const Expanded(
+                                                    child: Divider(
+                                                      color: AppDesignTokens
+                                                          .hairlineBorder,
+                                                      height: 1,
+                                                    ),
+                                                  ),
+                                                  Padding(
+                                                    padding: const EdgeInsets
+                                                        .symmetric(
+                                                      horizontal:
+                                                          AppDesignTokens
+                                                              .spaceMd,
+                                                    ),
+                                                    child: Text(
+                                                      'atau akses cepat',
+                                                      style: AppDesignTokens.xs(
+                                                        color: AppDesignTokens
+                                                            .inkMuted,
+                                                        fontWeight:
+                                                            FontWeight.w600,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  const Expanded(
+                                                    child: Divider(
+                                                      color: AppDesignTokens
+                                                          .hairlineBorder,
+                                                      height: 1,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                              const SizedBox(
+                                                height: AppDesignTokens.spaceMd,
+                                              ),
+                                              PrimaryButton(
+                                                label:
+                                                    'Masuk Instan (Akses Mahasiswa)',
+                                                height: 46,
+                                                borderRadius:
+                                                    AppDesignTokens.radiusPill,
+                                                icon:
+                                                    PhosphorIconsBold.sealCheck,
+                                                isLoading:
+                                                    _isQuickLoginLoading,
+                                                color: AppDesignTokens
+                                                    .secondaryTeal,
+                                                onPressed: _handleQuickAccess,
+                                              ),
+                                              const SizedBox(
+                                                height: AppDesignTokens.spaceLg,
+                                              ),
+                                              _buildFooter(),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                      Expanded(
+                                        flex: 10,
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(14),
+                                          child: _buildWideHeroShowcase(
+                                            theme: theme,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  const SizedBox(
-                                    width: AppDesignTokens.spaceLg,
-                                  ),
-                                  Expanded(
-                                    flex: 6,
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.stretch,
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        _buildAuthSwitcher(),
-                                        const SizedBox(
-                                          height: AppDesignTokens.spaceMd,
-                                        ),
-                                        _buildAuthFormCard(
-                                          useTwoColumnRegister: true,
-                                        ),
-                                        const SizedBox(
-                                          height: AppDesignTokens.spaceMd,
-                                        ),
-                                        _buildInstantAccessCard(),
-                                        const SizedBox(
-                                          height: AppDesignTokens.spaceLg,
-                                        ),
-                                        _buildFooter(),
-                                      ],
-                                    ),
-                                  ),
-                                ],
+                                ),
                               ),
                             ),
                           ),
@@ -283,6 +434,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                         ),
                                         _buildAuthFormCard(
                                           useTwoColumnRegister: isTablet,
+                                          stackRoleChips: width < 340,
                                         ),
                                         const SizedBox(
                                           height: AppDesignTokens.spaceLg,
@@ -618,7 +770,11 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Widget _buildAuthFormCard({required bool useTwoColumnRegister}) {
+  Widget _buildAuthFormCard({
+    required bool useTwoColumnRegister,
+    bool embedded = false,
+    bool stackRoleChips = false,
+  }) {
     final nameField = AppTextField(
       label: 'Nama Lengkap',
       hint: 'Contoh: Nadia Putri Ramadhani',
@@ -747,23 +903,9 @@ class _LoginScreenState extends State<LoginScreen> {
       },
     );
 
-    return AnimatedSize(
-      duration: const Duration(milliseconds: 220),
-      curve: Curves.easeOutCubic,
-      alignment: Alignment.topCenter,
-      child: KineticPopEntry(
-        key: ValueKey(_isRegisterMode),
-        index: 0,
-        child: Container(
-          padding: const EdgeInsets.all(AppDesignTokens.pageMargin),
-          decoration: BoxDecoration(
-            color: AppDesignTokens.surfaceWhite,
-            borderRadius: AppDesignTokens.borderRadiusMd,
-            border: AppDesignTokens.flatHairline(),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
+    final formBody = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
               Text(
                 _isRegisterMode ? 'Buat Akun Mahasiswa' : 'Masuk ke Akun Anda',
                 style: AppDesignTokens.title(
@@ -856,35 +998,31 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 const SizedBox(height: AppDesignTokens.spaceSm),
-                LayoutBuilder(
-                  builder: (context, roleConstraints) {
-                    if (roleConstraints.maxWidth < 280) {
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _buildRoleChip(
-                            'Mahasiswa',
-                            'Pemohon Titipan',
-                            expand: false,
-                          ),
-                          const SizedBox(height: AppDesignTokens.spaceSm),
-                          _buildRoleChip(
-                            'Runner',
-                            'Komuter Pengantar',
-                            expand: false,
-                          ),
-                        ],
-                      );
-                    }
-                    return Row(
-                      children: [
-                        _buildRoleChip('Mahasiswa', 'Pemohon Titipan'),
-                        const SizedBox(width: AppDesignTokens.spaceSm),
-                        _buildRoleChip('Runner', 'Komuter Pengantar'),
-                      ],
-                    );
-                  },
-                ),
+                if (stackRoleChips)
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _buildRoleChip(
+                        'Mahasiswa',
+                        'Pemohon Titipan',
+                        expand: false,
+                      ),
+                      const SizedBox(height: AppDesignTokens.spaceSm),
+                      _buildRoleChip(
+                        'Runner',
+                        'Komuter Pengantar',
+                        expand: false,
+                      ),
+                    ],
+                  )
+                else
+                  Row(
+                    children: [
+                      _buildRoleChip('Mahasiswa', 'Pemohon Titipan'),
+                      const SizedBox(width: AppDesignTokens.spaceSm),
+                      _buildRoleChip('Runner', 'Komuter Pengantar'),
+                    ],
+                  ),
               ] else ...[
                 const SizedBox(height: AppDesignTokens.spaceXs),
                 Align(
@@ -921,9 +1059,27 @@ class _LoginScreenState extends State<LoginScreen> {
                 isLoading: _isLoading,
                 onPressed: _handleSubmit,
               ),
-            ],
-          ),
-        ),
+      ],
+    );
+
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+      alignment: Alignment.topCenter,
+      child: KineticPopEntry(
+        key: ValueKey(_isRegisterMode),
+        index: 0,
+        child: embedded
+            ? formBody
+            : Container(
+                padding: const EdgeInsets.all(AppDesignTokens.pageMargin),
+                decoration: BoxDecoration(
+                  color: AppDesignTokens.surfaceWhite,
+                  borderRadius: AppDesignTokens.borderRadiusMd,
+                  border: AppDesignTokens.flatHairline(),
+                ),
+                child: formBody,
+              ),
       ),
     );
   }
