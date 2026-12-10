@@ -139,10 +139,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     return Expanded(
       child: Container(
         padding: AppDesignTokens.cardInsets,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppDesignTokens.surfaceWhite,
-          borderRadius: AppDesignTokens.borderRadiusCard,
-          boxShadow: AppDesignTokens.shadowCard,
+          borderRadius: AppDesignTokens.borderRadiusMd,
+          border: AppDesignTokens.flatHairline(),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -191,8 +191,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       backgroundColor: AppDesignTokens.scaffoldBg,
       appBar: AppBar(
         backgroundColor: AppDesignTokens.surfaceWhite,
+        foregroundColor: AppDesignTokens.inkPrimary,
         elevation: 0,
         scrolledUnderElevation: 0,
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1, color: AppDesignTokens.hairlineBorder),
+        ),
         title: Text(
           'Profil Komuter',
           style: AppDesignTokens.subhead(
@@ -219,10 +224,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             // User Header Card
             Container(
               padding: AppDesignTokens.cardInsets,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppDesignTokens.surfaceWhite,
-                borderRadius: AppDesignTokens.borderRadiusCard,
-                boxShadow: AppDesignTokens.shadowCard,
+                borderRadius: AppDesignTokens.borderRadiusMd,
+                border: AppDesignTokens.flatHairline(),
               ),
               child: Column(
                 children: [
@@ -286,11 +291,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           size: 14,
                         ),
                         const SizedBox(width: AppDesignTokens.spaceXs),
-                        Text(
-                          'SSO Mahasiswa Terverifikasi',
-                          style: AppDesignTokens.xs(
-                            fontWeight: FontWeight.w600,
-                            color: AppDesignTokens.emeraldDark,
+                        Flexible(
+                          child: Text(
+                            'SSO Mahasiswa Terverifikasi',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppDesignTokens.xs(
+                              fontWeight: FontWeight.w600,
+                              color: AppDesignTokens.emeraldDark,
+                            ),
                           ),
                         ),
                       ],
@@ -311,7 +320,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           vertical: AppDesignTokens.spaceMd,
                         ),
                         shape: const RoundedRectangleBorder(
-                          borderRadius: AppDesignTokens.borderRadiusSm,
+                          borderRadius: AppDesignTokens.borderRadiusPill,
                         ),
                       ),
                     ),
@@ -324,10 +333,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             // Advanced Feature: Role Switcher Card (Requester vs Runner)
             Container(
               padding: AppDesignTokens.cardInsets,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppDesignTokens.surfaceWhite,
-                borderRadius: AppDesignTokens.borderRadiusCard,
-                boxShadow: AppDesignTokens.shadowCard,
+                borderRadius: AppDesignTokens.borderRadiusMd,
+                border: AppDesignTokens.flatHairline(),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -380,10 +389,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           label: const Text('Mode Pemohon'),
                           selected: userRole != 'Runner',
                           selectedColor: AppDesignTokens.primaryEmerald,
-                          backgroundColor: AppDesignTokens.surfaceMuted,
-                          side: BorderSide.none,
+                          backgroundColor: AppDesignTokens.surfaceWhite,
+                          side: BorderSide(
+                            color: userRole != 'Runner'
+                                ? AppDesignTokens.primaryEmerald
+                                : AppDesignTokens.hairlineBorder,
+                          ),
                           shape: const RoundedRectangleBorder(
-                            borderRadius: AppDesignTokens.borderRadiusSm,
+                            borderRadius: AppDesignTokens.borderRadiusPill,
                           ),
                           showCheckmark: false,
                           labelStyle: AppDesignTokens.sm(
@@ -418,10 +431,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           label: const Text('Mode Komuter'),
                           selected: userRole == 'Runner',
                           selectedColor: AppDesignTokens.primaryEmerald,
-                          backgroundColor: AppDesignTokens.surfaceMuted,
-                          side: BorderSide.none,
+                          backgroundColor: AppDesignTokens.surfaceWhite,
+                          side: BorderSide(
+                            color: userRole == 'Runner'
+                                ? AppDesignTokens.primaryEmerald
+                                : AppDesignTokens.hairlineBorder,
+                          ),
                           shape: const RoundedRectangleBorder(
-                            borderRadius: AppDesignTokens.borderRadiusSm,
+                            borderRadius: AppDesignTokens.borderRadiusPill,
                           ),
                           showCheckmark: false,
                           labelStyle: AppDesignTokens.sm(
@@ -481,10 +498,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             // Commuter Info Card
             Container(
               padding: AppDesignTokens.cardInsets,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppDesignTokens.surfaceWhite,
-                borderRadius: AppDesignTokens.borderRadiusCard,
-                boxShadow: AppDesignTokens.shadowCard,
+                borderRadius: AppDesignTokens.borderRadiusMd,
+                border: AppDesignTokens.flatHairline(),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -516,7 +533,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               ),
                             ),
                             Text(
-                              'Gedung C - Kantin Barat / Lab Terpadu',
+                              'Pradita Tower 1 - Kantin Scientia / SDC',
                               style: AppDesignTokens.sm(
                                 fontWeight: FontWeight.w600,
                                 color: AppDesignTokens.inkPrimary,
@@ -606,6 +623,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             PrimaryButton(
               label: 'Keluar dari Akun',
               icon: PhosphorIconsBold.signOut,
+              borderRadius: AppDesignTokens.radiusPill,
               color: AppDesignTokens.dangerText,
               onPressed: () => _handleLogout(context),
             ),

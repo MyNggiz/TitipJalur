@@ -44,7 +44,7 @@ class AppTextField extends StatelessWidget {
     this.textInputAction,
     this.onFieldSubmitted,
     this.autofocus = false,
-    this.borderRadius = AppDesignTokens.radiusSm,
+    this.borderRadius = AppDesignTokens.radiusDefault,
     this.fillColor,
     this.errorText,
   });
@@ -106,11 +106,11 @@ class AppTextField extends StatelessWidget {
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(borderRadius),
-          borderSide: BorderSide.none,
+          borderSide: const BorderSide(color: AppDesignTokens.hairlineBorder),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(borderRadius),
-          borderSide: BorderSide.none,
+          borderSide: const BorderSide(color: AppDesignTokens.hairlineBorder),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(borderRadius),

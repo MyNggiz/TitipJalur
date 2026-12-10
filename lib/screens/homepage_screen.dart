@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
@@ -7,9 +6,7 @@ import '../models/errand_model.dart';
 import '../routes/app_routes.dart';
 import '../services/auth_service.dart';
 import '../theme/app_design_tokens.dart';
-import '../widgets/bento_motion.dart';
-import '../widgets/emerald_stage_header.dart';
-import '../widgets/fade_slide_entry.dart';
+import '../widgets/motion_graphics.dart';
 import '../widgets/responsive_container.dart';
 
 class HomepageScreen extends ConsumerStatefulWidget {
@@ -19,10 +16,10 @@ class HomepageScreen extends ConsumerStatefulWidget {
     this.isActive = true,
   });
 
-  /// Optional callback to switch to feed tab in bottom navigation
+  /// Optional callback to switch to feed tab in bottom navigation.
   final VoidCallback? onExploreFeed;
 
-  /// Whether Home is currently the active tab inside [MainShellScreen]
+  /// Whether Home is currently the active tab inside [MainShellScreen].
   final bool isActive;
 
   @override
@@ -31,22 +28,21 @@ class HomepageScreen extends ConsumerStatefulWidget {
 
 class _HomepageScreenState extends ConsumerState<HomepageScreen> {
   int _activeStepIndex = 0;
-  int _activeAnalyticsMode = 0; // 0 = Pemohon, 1 = Runner
+  int _activeAnalyticsMode = 0; // 0 = Aktivitas Titipan, 1 = Tip Komuter
+  int _selectedBarIndex = 3; // Kamis (index 3)
 
   static const List<_TutorialStepData> _tutorialSteps = [
     _TutorialStepData(
       stepNumber: 1,
       shortTab: '1. Pesan',
       title: 'Ketik Pesanan Anda',
-      summary: 'Tulis barang, lokasi jemput & tip sukarela.',
       description:
-          'Pilih kategori cepat dari kantin, fotokopi, kafe, atau apotek lalu tentukan tip untuk teman komutermu.',
+          'Pilih barang & tentukan titik ambil-antar di sekitar Pradita atau Scientia, lalu beri tip sukarela.',
     ),
     _TutorialStepData(
       stepNumber: 2,
       shortTab: '2. Rute',
       title: 'Temukan Komuter Searah',
-      summary: 'Cocokkan radius pengantaran di feed.',
       description:
           'Permintaan tampil kepada mahasiswa yang melintasi lokasi jemput menuju gedung atau asrama tujuanmu.',
     ),
@@ -54,11 +50,25 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
       stepNumber: 3,
       shortTab: '3. Terima',
       title: 'Terima Barang & Serahkan Tip',
-      summary: 'Verifikasi aman di titik temu.',
       description:
           'Runner menyerahkan barang sesuai titik temu beserta bukti antar, lalu pesanan ditandai selesai.',
     ),
   ];
+
+  void _openFeed() {
+    if (widget.onExploreFeed != null) {
+      widget.onExploreFeed!();
+    } else {
+      Navigator.of(context).pushNamed(AppRoutes.dashboard);
+    }
+  }
+
+  void _openCreateErrand([String? categoryKey]) {
+    Navigator.of(context).pushNamed(
+      AppRoutes.createErrand,
+      arguments: categoryKey,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -75,312 +85,166 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
     final completedCount =
         errands.where((e) => e.status == OrderStatus.completed).length;
 
-    final chartPoints = _activeAnalyticsMode == 0
+    final List<_WeeklyBarPoint> chartBars = _activeAnalyticsMode == 0
         ? [
-            SparklineDataPoint(
-              label: 'Sen',
+            const _WeeklyBarPoint(
+              dayShort: 'Sen',
+              dayFull: 'Senin',
               value: 4,
-              headline: '4 Titipan',
-              badgeText: '+8%',
+              metric: '4 Titipan',
+              badge: '+8%',
             ),
-            SparklineDataPoint(
-              label: 'Sel',
+            const _WeeklyBarPoint(
+              dayShort: 'Sel',
+              dayFull: 'Selasa',
               value: 7,
-              headline: '7 Titipan',
-              badgeText: '+14%',
+              metric: '7 Titipan',
+              badge: '+14%',
             ),
-            SparklineDataPoint(
-              label: 'Rab',
+            const _WeeklyBarPoint(
+              dayShort: 'Rab',
+              dayFull: 'Rabu',
               value: 6,
-              headline: '6 Titipan',
-              badgeText: '+11%',
+              metric: '6 Titipan',
+              badge: '+11%',
             ),
-            SparklineDataPoint(
-              label: 'Kam',
-              value: (openCount > 0 ? openCount + 4 : 9).toDouble(),
-              headline: '${openCount > 0 ? openCount + 4 : 9} Titipan',
-              badgeText: '+24%',
+            _WeeklyBarPoint(
+              dayShort: 'Kam',
+              dayFull: 'Kamis',
+              value: (openCount > 0 ? openCount + 12 : 18).toDouble(),
+              metric: '${openCount > 0 ? openCount + 12 : 18} Titipan',
+              badge: '+24%',
             ),
-            SparklineDataPoint(
-              label: 'Jum',
+            const _WeeklyBarPoint(
+              dayShort: 'Jum',
+              dayFull: 'Jumat',
+              value: 14,
+              metric: '14 Titipan',
+              badge: '+19%',
+            ),
+            const _WeeklyBarPoint(
+              dayShort: 'Sab',
+              dayFull: 'Sabtu',
               value: 8,
-              headline: '8 Titipan',
-              badgeText: '+19%',
-            ),
-            SparklineDataPoint(
-              label: 'Sab',
-              value: 11,
-              headline: '11 Titipan',
-              badgeText: '+31%',
+              metric: '8 Titipan',
+              badge: '+12%',
             ),
           ]
         : [
-            SparklineDataPoint(
-              label: 'Sen',
+            const _WeeklyBarPoint(
+              dayShort: 'Sen',
+              dayFull: 'Senin',
               value: 18,
-              headline: 'Rp 18.000',
-              badgeText: '3 Antar',
+              metric: 'Rp 18.000',
+              badge: '3 Antar',
             ),
-            SparklineDataPoint(
-              label: 'Sel',
+            const _WeeklyBarPoint(
+              dayShort: 'Sel',
+              dayFull: 'Selasa',
               value: 24,
-              headline: 'Rp 24.000',
-              badgeText: '4 Antar',
+              metric: 'Rp 24.000',
+              badge: '4 Antar',
             ),
-            SparklineDataPoint(
-              label: 'Rab',
+            const _WeeklyBarPoint(
+              dayShort: 'Rab',
+              dayFull: 'Rabu',
               value: 21,
-              headline: 'Rp 21.000',
-              badgeText: '3 Antar',
+              metric: 'Rp 21.000',
+              badge: '3 Antar',
             ),
-            SparklineDataPoint(
-              label: 'Kam',
-              value: (32 + acceptedCount * 5 + completedCount * 4).toDouble(),
-              headline: 'Rp ${32 + acceptedCount * 5 + completedCount * 4}.000',
-              badgeText: '+22%',
+            _WeeklyBarPoint(
+              dayShort: 'Kam',
+              dayFull: 'Kamis',
+              value: (42 + acceptedCount * 5 + completedCount * 4).toDouble(),
+              metric: 'Rp ${85 + completedCount * 6}.000',
+              badge: '+22%',
             ),
-            SparklineDataPoint(
-              label: 'Jum',
-              value: 29,
-              headline: 'Rp 29.000',
-              badgeText: '5 Antar',
+            const _WeeklyBarPoint(
+              dayShort: 'Jum',
+              dayFull: 'Jumat',
+              value: 34,
+              metric: 'Rp 34.000',
+              badge: '5 Antar',
             ),
-            SparklineDataPoint(
-              label: 'Sab',
-              value: 38,
-              headline: 'Rp 38.000',
-              badgeText: '6 Antar',
+            const _WeeklyBarPoint(
+              dayShort: 'Sab',
+              dayFull: 'Sabtu',
+              value: 28,
+              metric: 'Rp 28.000',
+              badge: '4 Antar',
             ),
           ];
 
+    final double maxChartValue = chartBars.fold<double>(
+      1.0,
+      (prev, item) => item.value > prev ? item.value : prev,
+    );
+    final selectedBar = chartBars[_selectedBarIndex.clamp(0, chartBars.length - 1)];
+
     return Scaffold(
-      backgroundColor: AppDesignTokens.surfaceWhite,
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // 1. Curved Emerald Atmospheric Stage (scrolls naturally, not locked)
-            EmeraldStageHeader(
-              child: ResponsiveContainer(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Inline user greeting & frosted notification button
-                    FadeSlideEntry.staggered(
-                      index: 0,
-                      child: _buildStageHeaderBar(
-                        context,
-                        userName,
-                        userInitial,
-                      ),
-                    ),
-                    const SizedBox(height: AppDesignTokens.spaceLg),
-
-                    // Frosted dual-mode segmented switcher (matching reference Income|Expenses)
-                    FadeSlideEntry.staggered(
-                      index: 1,
-                      child: Container(
-                        padding: const EdgeInsets.all(AppDesignTokens.spaceXs),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.14),
-                          borderRadius: AppDesignTokens.borderRadiusPill,
-                        ),
-                        child: Row(
-                          children: [
-                            _buildStageToggleChip(
-                              label: 'Aktivitas Titipan',
-                              icon: PhosphorIconsBold.shoppingBagOpen,
-                              isSelected: _activeAnalyticsMode == 0,
-                              onTap: () =>
-                                  setState(() => _activeAnalyticsMode = 0),
-                            ),
-                            _buildStageToggleChip(
-                              label: 'Tip Komuter',
-                              icon: PhosphorIconsBold.moped,
-                              isSelected: _activeAnalyticsMode == 1,
-                              onTap: () =>
-                                  setState(() => _activeAnalyticsMode = 1),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: AppDesignTokens.spaceLg),
-
-                    // Growth pill + Hero Title + Large Tabular Readout + Feed shortcut
-                    FadeSlideEntry.staggered(
-                      index: 1,
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: AppDesignTokens.spaceMd,
-                                    vertical: AppDesignTokens.spaceXs,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color:
-                                        Colors.white.withValues(alpha: 0.16),
-                                    borderRadius:
-                                        AppDesignTokens.borderRadiusPill,
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      const Icon(
-                                        PhosphorIconsBold.trendUp,
-                                        color: Color(0xFFA7F3D0),
-                                        size: 13,
-                                      ),
-                                      const SizedBox(
-                                        width: AppDesignTokens.spaceXs,
-                                      ),
-                                      Flexible(
-                                        child: Text(
-                                          'Kampus Nol Emisi • ~12 Mnt',
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: AppDesignTokens.xs(
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(
-                                  height: AppDesignTokens.spaceSm,
-                                ),
-                                KineticTextReveal(
-                                  text: _activeAnalyticsMode == 0
-                                      ? '${openCount > 0 ? openCount : 6} Titipan'
-                                      : 'Rp ${(82 + completedCount * 6)}.000',
-                                  mutedColor: const Color(0xFFA7F3D0),
-                                  style: AppDesignTokens.display(
-                                    color: Colors.white,
-                                    letterSpacing: -0.8,
-                                  ),
-                                ),
-                                const SizedBox(height: AppDesignTokens.spaceXs),
-                                Text(
-                                  'Titip Jalur: Nol Emisi, Hemat Waktu',
-                                  style: AppDesignTokens.sm(
-                                    color: const Color(0xFFD1FAE5),
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: AppDesignTokens.spaceMd),
-                          FrostedCircleIcon(
-                            icon: PhosphorIconsBold.compass,
-                            tooltip: 'Buka Feed Rute',
-                            size: 40,
-                            onPressed: () {
-                              if (widget.onExploreFeed != null) {
-                                widget.onExploreFeed!();
-                              } else {
-                                Navigator.of(context)
-                                    .pushNamed(AppRoutes.dashboard);
-                              }
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: AppDesignTokens.spaceMd),
-
-                    // Interactive Area Sparkline Chart + Matte Black Floating Tooltip
-                    FadeSlideEntry.staggered(
-                      index: 2,
-                      child: ActivitySparklineChart(
-                        key: ValueKey('chart_$_activeAnalyticsMode'),
-                        points: chartPoints,
-                        initialSelectedIndex: 3,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-            // 2. Clean White Lower Canvas (Cara Kerja -> Categories -> Live Stats)
-            ResponsiveContainer(
-              padding: const EdgeInsets.fromLTRB(
-                AppDesignTokens.pageMargin,
-                AppDesignTokens.sectionSpacing,
-                AppDesignTokens.pageMargin,
-                AppDesignTokens.space3xl * 3,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Section A: Cara Kerja TitipJalur (positioned ABOVE Mau Titip Apa)
-                  FadeSlideEntry.staggered(
-                    index: 2,
-                    child: _buildTutorialSection(context),
-                  ),
-                  const SizedBox(height: AppDesignTokens.sectionSpacingLg),
-
-                  // Section B: Mau Titip Apa Hari Ini? (Compact 1.5s Auto Carousel)
-                  FadeSlideEntry.staggered(
-                    index: 3,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildQuickActionsHeader(context),
-                        const SizedBox(height: AppDesignTokens.spaceMd),
-                        _QuickCategoryCarousel(
-                          isActive: widget.isActive,
-                          onSelectCategory: (categoryKey) {
-                            Navigator.of(context).pushNamed(
-                              AppRoutes.createErrand,
-                              arguments: categoryKey,
-                            );
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: AppDesignTokens.sectionSpacingLg),
-
-                  // Section C: Ringkasan Ekosistem Kampus
-                  FadeSlideEntry.staggered(
-                    index: 4,
-                    child: _buildLiveStatsSection(context, feedState),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-      floatingActionButton: BentoPressScale(
-        pressedScale: 0.96,
-        child: FloatingActionButton.extended(
-          heroTag: 'homepage_create_errand_fab',
-          tooltip: 'Buat pesanan titipan baru',
-          onPressed: () =>
-              Navigator.of(context).pushNamed(AppRoutes.createErrand),
-          backgroundColor: AppDesignTokens.primaryEmerald,
-          foregroundColor: Colors.white,
-          elevation: 0,
-          highlightElevation: 0,
-          shape: const RoundedRectangleBorder(
-            borderRadius: AppDesignTokens.borderRadiusPill,
+      backgroundColor: AppDesignTokens.scaffoldBg,
+      body: SafeArea(
+        bottom: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(
+            AppDesignTokens.pageMargin,
+            AppDesignTokens.spaceLg,
+            AppDesignTokens.pageMargin,
+            AppDesignTokens.space3xl * 2.5,
           ),
-          icon: const Icon(PhosphorIconsBold.plus, size: 18),
-          label: Text(
-            'Titip Cepat',
-            style: AppDesignTokens.sm(
-              color: Colors.white,
-              fontWeight: FontWeight.w700,
+          child: ResponsiveContainer(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // 1. Top Greeting Header
+                KineticPopEntry(
+                  index: 0,
+                  child: _buildGreetingHeader(context, userName, userInitial),
+                ),
+                const SizedBox(height: AppDesignTokens.spaceLg),
+
+                // 2. Analytics Card with Mode Toggle & Flat Weekly Bar Chart
+                KineticPopEntry(
+                  index: 1,
+                  child: _buildAnalyticsCard(
+                    context,
+                    chartBars: chartBars,
+                    maxChartValue: maxChartValue,
+                    selectedBar: selectedBar,
+                  ),
+                ),
+                const SizedBox(height: AppDesignTokens.spaceLg),
+
+                // 3. Cara Kerja TitipJalur (Secondary Soft Card + Info P2P Modal)
+                KineticPopEntry(
+                  index: 2,
+                  child: _buildTutorialSection(context),
+                ),
+                const SizedBox(height: AppDesignTokens.spaceLg),
+
+                // 4. Mau Titip Apa Hari Ini? (4x2 Quick-Start Errand Launcher)
+                KineticPopEntry(
+                  index: 3,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildQuickActionsHeader(context),
+                      const SizedBox(height: AppDesignTokens.spaceMd),
+                      _buildQuickCategoryGrid(context),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppDesignTokens.spaceLg),
+
+                // 5. Ringkasan Ekosistem Kampus (Gradient Card)
+                KineticPopEntry(
+                  index: 4,
+                  child: _buildEcosystemSummaryCard(
+                    context,
+                    openCount: openCount,
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -388,98 +252,295 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
     );
   }
 
-  Widget _buildStageHeaderBar(
+  Widget _buildGreetingHeader(
     BuildContext context,
     String userName,
     String userInitial,
   ) {
     return Row(
       children: [
-        Hero(
-          tag: 'titipjalur_logo',
-          child: ClipRRect(
-            borderRadius: AppDesignTokens.borderRadiusSm,
-            child: SizedBox(
-              width: 36,
-              height: 36,
-              child: Image.asset(
-                'assets/images/logo_titipjalur.png',
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => CircleAvatar(
-                  radius: 18,
-                  backgroundColor: Colors.white.withValues(alpha: 0.18),
-                  child: Text(
-                    userInitial,
-                    style: AppDesignTokens.subhead(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
+        Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: AppDesignTokens.emeraldSoftBg,
+            border: Border.all(
+              color: AppDesignTokens.primaryEmerald,
+              width: 2,
+            ),
+          ),
+          child: ClipOval(
+            child: Image.asset(
+              'assets/images/logo_titipjalur.png',
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => Center(
+                child: Text(
+                  userInitial,
+                  style: AppDesignTokens.subhead(
+                    color: AppDesignTokens.primaryEmerald,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
               ),
             ),
           ),
         ),
-        const SizedBox(width: AppDesignTokens.spaceMd),
+        const SizedBox(width: AppDesignTokens.spaceSm),
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              KineticTextReveal(
-                text: 'Halo, $userName',
-                mutedColor: const Color(0xFFA7F3D0),
-                style: AppDesignTokens.subhead(
+          child: Text(
+            'Halo, $userName',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppDesignTokens.headline(
+              color: AppDesignTokens.inkPrimary,
+              fontWeight: FontWeight.w700,
+              tabular: false,
+            ),
+          ),
+        ),
+        const SizedBox(width: AppDesignTokens.spaceSm),
+        ElasticTapScale(
+          onTap: () => _openCreateErrand(),
+          child: Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppDesignTokens.spaceMd,
+              vertical: AppDesignTokens.spaceSm,
+            ),
+            decoration: const BoxDecoration(
+              color: AppDesignTokens.primaryEmerald,
+              borderRadius: AppDesignTokens.borderRadiusPill,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  PhosphorIconsBold.plus,
+                  size: 14,
                   color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.2,
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: AppDesignTokens.spaceXs),
-              Row(
-                children: [
-                  Container(
-                    width: 6.5,
-                    height: 6.5,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF6EE7B7),
-                      shape: BoxShape.circle,
-                    ),
+                const SizedBox(width: AppDesignTokens.spaceXs),
+                Text(
+                  'Titip Cepat',
+                  style: AppDesignTokens.xs(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
                   ),
-                  const SizedBox(width: AppDesignTokens.spaceSm),
-                  Text(
-                    'Komuter Siap Bantu',
-                    style: AppDesignTokens.xs(
-                      color: const Color(0xFFD1FAE5),
-                      fontWeight: FontWeight.w500,
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(width: AppDesignTokens.spaceXs),
+        Tooltip(
+          message: 'Notifikasi',
+          child: InkWell(
+            onTap: () {
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(
+                  const SnackBar(
+                    content: Text('Belum ada notifikasi baru.'),
+                    duration: Duration(seconds: 2),
+                    behavior: SnackBarBehavior.floating,
+                  ),
+                );
+            },
+            borderRadius: AppDesignTokens.borderRadiusPill,
+            child: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: AppDesignTokens.surfaceWhite,
+                shape: BoxShape.circle,
+                border: AppDesignTokens.flatHairline(),
+              ),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  const Icon(
+                    PhosphorIconsRegular.bell,
+                    size: 19,
+                    color: AppDesignTokens.inkPrimary,
+                  ),
+                  Positioned(
+                    top: 9,
+                    right: 10,
+                    child: Container(
+                      width: 7,
+                      height: 7,
+                      decoration: const BoxDecoration(
+                        color: AppDesignTokens.primaryEmerald,
+                        shape: BoxShape.circle,
+                      ),
                     ),
                   ),
                 ],
               ),
-            ],
+            ),
           ),
-        ),
-        FrostedCircleIcon(
-          icon: PhosphorIconsRegular.bell,
-          tooltip: 'Notifikasi',
-          onPressed: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Belum ada notifikasi baru.'),
-                duration: Duration(seconds: 2),
-              ),
-            );
-          },
         ),
       ],
     );
   }
 
-  Widget _buildStageToggleChip({
+  Widget _buildAnalyticsCard(
+    BuildContext context, {
+    required List<_WeeklyBarPoint> chartBars,
+    required double maxChartValue,
+    required _WeeklyBarPoint selectedBar,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(AppDesignTokens.pageMargin),
+      decoration: BoxDecoration(
+        color: AppDesignTokens.surfaceWhite,
+        borderRadius: AppDesignTokens.borderRadiusMd,
+        border: AppDesignTokens.flatHairline(),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(AppDesignTokens.spaceXs),
+            decoration: const BoxDecoration(
+              color: AppDesignTokens.surfaceSubtle,
+              borderRadius: AppDesignTokens.borderRadiusPill,
+            ),
+            child: Row(
+              children: [
+                _buildAnalyticsTab(
+                  label: 'Aktivitas Titipan',
+                  isSelected: _activeAnalyticsMode == 0,
+                  onTap: () => setState(() => _activeAnalyticsMode = 0),
+                ),
+                _buildAnalyticsTab(
+                  label: 'Tip Komuter',
+                  isSelected: _activeAnalyticsMode == 1,
+                  onTap: () => setState(() => _activeAnalyticsMode = 1),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppDesignTokens.spaceMd),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Puncak Hari ${selectedBar.dayFull} • Rata-rata antar 12 mnt',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppDesignTokens.xs(
+                        color: AppDesignTokens.inkMuted,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: AppDesignTokens.spaceXs),
+                    Text(
+                      selectedBar.metric,
+                      style: AppDesignTokens.display(
+                        color: AppDesignTokens.inkPrimary,
+                        letterSpacing: -0.8,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppDesignTokens.spaceSm),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppDesignTokens.spaceSm,
+                  vertical: AppDesignTokens.spaceXs,
+                ),
+                decoration: const BoxDecoration(
+                  color: AppDesignTokens.successBg,
+                  borderRadius: AppDesignTokens.borderRadiusPill,
+                ),
+                child: Text(
+                  selectedBar.badge,
+                  style: AppDesignTokens.mono(
+                    fontSize: 12,
+                    color: AppDesignTokens.successText,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppDesignTokens.spaceMd),
+          Container(
+            padding: const EdgeInsets.only(top: AppDesignTokens.spaceMd),
+            decoration: const BoxDecoration(
+              border: Border(
+                top: BorderSide(color: AppDesignTokens.hairlineBorder),
+              ),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: List.generate(chartBars.length, (index) {
+                final bar = chartBars[index];
+                final isSelected = index == _selectedBarIndex;
+                final double fraction =
+                    (bar.value / maxChartValue).clamp(0.22, 1.0);
+                return Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      right: index == chartBars.length - 1
+                          ? 0
+                          : AppDesignTokens.spaceSm,
+                    ),
+                    child: InkWell(
+                      onTap: () => setState(() => _selectedBarIndex = index),
+                      borderRadius: AppDesignTokens.borderRadiusSm,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SizedBox(
+                            height: 82,
+                            child: Align(
+                              alignment: Alignment.bottomCenter,
+                              child: KineticBarGrow(
+                                animationKey: _activeAnalyticsMode,
+                                index: index,
+                                heightFraction: fraction,
+                                maxHeight: 82,
+                                color: isSelected
+                                    ? AppDesignTokens.primaryEmerald
+                                    : AppDesignTokens.emeraldSoftBg,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: AppDesignTokens.spaceXs),
+                          Text(
+                            bar.dayShort,
+                            style: AppDesignTokens.mono(
+                              fontSize: 11,
+                              color: isSelected
+                                  ? AppDesignTokens.primaryEmerald
+                                  : AppDesignTokens.inkMuted,
+                              fontWeight: isSelected
+                                  ? FontWeight.w700
+                                  : FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              }),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAnalyticsTab({
     required String label,
-    required IconData icon,
     required bool isSelected,
     required VoidCallback onTap,
   }) {
@@ -487,51 +548,42 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
       child: GestureDetector(
         onTap: onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          curve: BentoCurves.expoOut,
+          duration: AppDesignTokens.motionElasticBounce,
+          curve: AppDesignTokens.curveElasticBounce,
           padding: const EdgeInsets.symmetric(
             vertical: AppDesignTokens.spaceSm,
-            horizontal: AppDesignTokens.spaceMd,
+            horizontal: AppDesignTokens.spaceXs,
           ),
           decoration: BoxDecoration(
             color: isSelected
-                ? Colors.white.withValues(alpha: 0.22)
+                ? AppDesignTokens.primaryEmerald
                 : Colors.transparent,
             borderRadius: AppDesignTokens.borderRadiusPill,
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 15, color: Colors.white),
-              const SizedBox(width: AppDesignTokens.spaceSm),
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppDesignTokens.sm(
-                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                    color: Colors.white.withValues(alpha: isSelected ? 1.0 : 0.8),
-                  ),
-                ),
-              ),
-            ],
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppDesignTokens.xs(
+              fontWeight: FontWeight.w700,
+              color: isSelected ? Colors.white : AppDesignTokens.inkMuted,
+            ),
           ),
         ),
       ),
     );
   }
 
-  // --- SECTION A: COMPACT SEGMENTED TUTORIAL ---
   Widget _buildTutorialSection(BuildContext context) {
     final activeStep = _tutorialSteps[_activeStepIndex];
 
     return Container(
-      padding: AppDesignTokens.cardInsets,
-      decoration: const BoxDecoration(
-        color: AppDesignTokens.surfaceSubtle,
-        borderRadius: AppDesignTokens.borderRadiusCard,
-        boxShadow: AppDesignTokens.shadowCard,
+      padding: const EdgeInsets.all(AppDesignTokens.pageMargin),
+      decoration: BoxDecoration(
+        color: AppDesignTokens.secondarySoft,
+        borderRadius: AppDesignTokens.borderRadiusMd,
+        border: Border.all(color: AppDesignTokens.secondaryTeal),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -540,52 +592,44 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                child: Row(
-                  children: [
-                    const Icon(
-                      PhosphorIconsBold.bookOpenText,
-                      color: AppDesignTokens.primaryEmerald,
-                      size: 18,
-                    ),
-                    const SizedBox(width: AppDesignTokens.spaceSm),
-                    Flexible(
-                      child: Text(
-                        'Cara Kerja TitipJalur',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppDesignTokens.subhead(
-                          fontWeight: FontWeight.w700,
-                          color: AppDesignTokens.inkPrimary,
-                        ),
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  'Cara Kerja TitipJalur',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppDesignTokens.title(
+                    color: AppDesignTokens.onSecondarySoft,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               const SizedBox(width: AppDesignTokens.spaceSm),
               InkWell(
                 onTap: () => _showP2PExplanationDialog(context),
-                borderRadius: AppDesignTokens.borderRadiusSm,
-                child: Padding(
+                borderRadius: AppDesignTokens.borderRadiusPill,
+                child: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppDesignTokens.spaceSm,
                     vertical: AppDesignTokens.spaceXs,
                   ),
+                  decoration: const BoxDecoration(
+                    color: AppDesignTokens.surfaceWhite,
+                    borderRadius: AppDesignTokens.borderRadiusPill,
+                  ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      const Icon(
+                        PhosphorIconsBold.info,
+                        size: 13,
+                        color: AppDesignTokens.secondaryTeal,
+                      ),
+                      const SizedBox(width: AppDesignTokens.spaceXs),
                       Text(
                         'Info P2P',
                         style: AppDesignTokens.xs(
-                          fontWeight: FontWeight.w600,
-                          color: AppDesignTokens.primaryEmerald,
+                          fontWeight: FontWeight.w700,
+                          color: AppDesignTokens.secondaryTeal,
                         ),
-                      ),
-                      const SizedBox(width: AppDesignTokens.spaceXs),
-                      const Icon(
-                        PhosphorIconsBold.arrowRight,
-                        size: 13,
-                        color: AppDesignTokens.primaryEmerald,
                       ),
                     ],
                   ),
@@ -594,73 +638,69 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
             ],
           ),
           const SizedBox(height: AppDesignTokens.spaceMd),
-
-          // CollectUI segmented pills with emerald active contrast
-          Container(
-            padding: const EdgeInsets.all(AppDesignTokens.spaceXs),
-            decoration: const BoxDecoration(
-              color: AppDesignTokens.surfaceMuted,
-              borderRadius: AppDesignTokens.borderRadiusSm,
-            ),
-            child: Row(
-              children: List.generate(_tutorialSteps.length, (index) {
-                final step = _tutorialSteps[index];
-                final isSelected = index == _activeStepIndex;
-                return Expanded(
+          Row(
+            children: List.generate(_tutorialSteps.length, (index) {
+              final step = _tutorialSteps[index];
+              final isSelected = index == _activeStepIndex;
+              return Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    right: index == _tutorialSteps.length - 1
+                        ? 0
+                        : AppDesignTokens.spaceXs,
+                  ),
                   child: GestureDetector(
                     onTap: () => setState(() => _activeStepIndex = index),
                     child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      curve: BentoCurves.expoOut,
+                      duration: AppDesignTokens.motionElasticBounce,
+                      curve: AppDesignTokens.curveElasticBounce,
                       padding: const EdgeInsets.symmetric(
                         vertical: AppDesignTokens.spaceSm,
+                        horizontal: AppDesignTokens.spaceXs,
                       ),
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? AppDesignTokens.primaryEmerald
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(
-                          AppDesignTokens.spaceSm,
-                        ),
+                            ? AppDesignTokens.secondaryTeal
+                            : AppDesignTokens.surfaceWhite,
+                        borderRadius: AppDesignTokens.borderRadiusPill,
                       ),
                       child: Text(
                         step.shortTab,
                         textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: AppDesignTokens.xs(
-                          fontWeight:
-                              isSelected ? FontWeight.w700 : FontWeight.w500,
+                          fontWeight: FontWeight.w700,
                           color: isSelected
                               ? Colors.white
-                              : AppDesignTokens.inkMuted,
+                              : AppDesignTokens.onSecondarySoft,
                         ),
                       ),
                     ),
                   ),
-                );
-              }),
-            ),
+                ),
+              );
+            }),
           ),
           const SizedBox(height: AppDesignTokens.spaceMd),
-
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 220),
-            switchInCurve: BentoCurves.expoOut,
             child: Column(
               key: ValueKey(activeStep.stepNumber),
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   activeStep.title,
-                  style: AppDesignTokens.body(
+                  style: AppDesignTokens.subhead(
                     fontWeight: FontWeight.w700,
-                    color: AppDesignTokens.inkPrimary,
+                    color: AppDesignTokens.onSecondarySoft,
                   ),
                 ),
                 const SizedBox(height: AppDesignTokens.spaceXs),
                 Text(
                   activeStep.description,
-                  style: AppDesignTokens.sm(
-                    color: AppDesignTokens.inkTertiary,
+                  style: AppDesignTokens.body(
+                    color: AppDesignTokens.onSecondarySoft,
                     height: AppDesignTokens.lineHeightBody,
                   ),
                 ),
@@ -672,41 +712,23 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
     );
   }
 
-  // --- SECTION B: COMPACT MOVING CATEGORY CAROUSEL ---
   Widget _buildQuickActionsHeader(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      crossAxisAlignment: CrossAxisAlignment.end,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Mau Titip Apa Hari Ini?',
-                style: AppDesignTokens.title(
-                  color: AppDesignTokens.inkPrimary,
-                  letterSpacing: -0.2,
-                ),
-              ),
-              const SizedBox(height: AppDesignTokens.spaceXs),
-              Text(
-                'Pilih kategori cepat untuk membuat permintaan titip',
-                style: AppDesignTokens.sm(
-                  color: AppDesignTokens.inkMuted,
-                ),
-              ),
-            ],
+          child: Text(
+            'Mau Titip Apa Hari Ini?',
+            style: AppDesignTokens.headline(
+              color: AppDesignTokens.inkPrimary,
+              fontWeight: FontWeight.w700,
+              tabular: false,
+            ),
           ),
         ),
         TextButton(
-          onPressed: () {
-            if (widget.onExploreFeed != null) {
-              widget.onExploreFeed!();
-            } else {
-              Navigator.of(context).pushNamed(AppRoutes.dashboard);
-            }
-          },
+          onPressed: _openFeed,
           style: TextButton.styleFrom(
             padding: const EdgeInsets.symmetric(
               horizontal: AppDesignTokens.spaceSm,
@@ -718,8 +740,8 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
           child: Text(
             'Lihat Semua',
             style: AppDesignTokens.sm(
-              fontWeight: FontWeight.w600,
-              color: AppDesignTokens.inkMuted,
+              fontWeight: FontWeight.w700,
+              color: AppDesignTokens.primaryEmerald,
             ),
           ),
         ),
@@ -727,111 +749,183 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
     );
   }
 
-  // --- SECTION C: LIVE STATS KAMPUS ---
-  Widget _buildLiveStatsSection(
-    BuildContext context,
-    AsyncValue<List<ErrandModel>> feedState,
-  ) {
-    final errands = feedState.valueOrNull ?? [];
-    final activeCount =
-        errands.where((e) => e.status == OrderStatus.open).length;
-    final displayActive = activeCount > 0 ? '$activeCount Titipan' : '5 Titipan';
+  Widget _buildQuickCategoryGrid(BuildContext context) {
+    final items = ErrandCategorySpec.presets.take(8).toList();
+    final firstRow = items.take(4).toList();
+    final secondRow = items.skip(4).take(4).toList();
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Ringkasan Ekosistem Kampus',
-          style: AppDesignTokens.subhead(
-            fontWeight: FontWeight.w700,
-            color: AppDesignTokens.inkPrimary,
-            letterSpacing: -0.2,
-          ),
-        ),
-        const SizedBox(height: AppDesignTokens.spaceMd),
-        Row(
-          children: [
-            Expanded(
-              child: BentoPressScale(
-                pressedScale: 0.96,
-                onTap: () {
-                  if (widget.onExploreFeed != null) {
-                    widget.onExploreFeed!();
-                  } else {
-                    Navigator.of(context).pushNamed(AppRoutes.dashboard);
-                  }
-                },
-                child: _buildMetricCard(
-                  title: 'Titipan Aktif',
-                  value: displayActive,
-                  icon: PhosphorIconsBold.package,
+    Widget buildRow(List<ErrandCategorySpec> rowItems) {
+      return Row(
+        children: List.generate(rowItems.length, (idx) {
+          final spec = rowItems[idx];
+          return Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(
+                right: idx == rowItems.length - 1 ? 0 : AppDesignTokens.spaceSm,
+              ),
+              child: Semantics(
+                button: true,
+                label: '${spec.quickTitle}, ${spec.quickSubtitle}',
+                child: ElasticTapScale(
+                  onTap: () => _openCreateErrand(spec.key),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppDesignTokens.spaceXs,
+                      vertical: AppDesignTokens.spaceSm,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppDesignTokens.surfaceWhite,
+                      borderRadius: AppDesignTokens.borderRadiusDefault,
+                      border: AppDesignTokens.flatHairline(),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: spec.backgroundColor,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            spec.icon,
+                            size: 19,
+                            color: spec.foregroundColor,
+                          ),
+                        ),
+                        const SizedBox(height: AppDesignTokens.spaceXs),
+                        Text(
+                          spec.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          style: AppDesignTokens.xs(
+                            color: AppDesignTokens.inkPrimary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
-            const SizedBox(width: AppDesignTokens.spaceSm),
-            Expanded(
-              child: _buildMetricCard(
-                title: 'Waktu Antar',
-                value: '~12 Menit',
-                icon: PhosphorIconsBold.clock,
-              ),
-            ),
-            const SizedBox(width: AppDesignTokens.spaceSm),
-            Expanded(
-              child: _buildMetricCard(
-                title: 'Emisi Karbon',
-                value: '0 kg CO2',
-                icon: PhosphorIconsBold.leaf,
-              ),
-            ),
-          ],
-        ),
+          );
+        }),
+      );
+    }
+
+    return Column(
+      children: [
+        buildRow(firstRow),
+        const SizedBox(height: AppDesignTokens.spaceSm),
+        if (secondRow.isNotEmpty) buildRow(secondRow),
       ],
     );
   }
 
-  Widget _buildMetricCard({
-    required String title,
+  Widget _buildEcosystemSummaryCard(
+    BuildContext context, {
+    required int openCount,
+  }) {
+    final displayCount = openCount > 0 ? '$openCount' : '24';
+
+    return ElasticTapScale(
+      onTap: _openFeed,
+      child: Container(
+        padding: const EdgeInsets.all(AppDesignTokens.pageMargin),
+        decoration: const BoxDecoration(
+          gradient: AppDesignTokens.brandHeroGradient,
+          borderRadius: AppDesignTokens.borderRadiusMd,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Ringkasan Ekosistem Kampus',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppDesignTokens.title(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppDesignTokens.spaceSm),
+                const Icon(
+                  PhosphorIconsFill.leaf,
+                  size: 19,
+                  color: Color(0xFFD1FAE5),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppDesignTokens.spaceMd),
+            Row(
+              children: [
+                Expanded(
+                  child: _buildSummaryStatTile(
+                    value: displayCount,
+                    label: 'Titipan Aktif',
+                  ),
+                ),
+                const SizedBox(width: AppDesignTokens.spaceSm),
+                Expanded(
+                  child: _buildSummaryStatTile(
+                    value: '11 mnt',
+                    label: 'Waktu Antar',
+                  ),
+                ),
+                const SizedBox(width: AppDesignTokens.spaceSm),
+                Expanded(
+                  child: _buildSummaryStatTile(
+                    value: '0 kg CO2',
+                    label: 'Emisi Karbon',
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSummaryStatTile({
     required String value,
-    required IconData icon,
+    required String label,
   }) {
     return Container(
-      padding: const EdgeInsets.all(AppDesignTokens.spaceMd),
+      padding: const EdgeInsets.all(AppDesignTokens.spaceSm),
       decoration: const BoxDecoration(
-        color: AppDesignTokens.surfaceSubtle,
-        borderRadius: AppDesignTokens.borderRadiusMd,
-        boxShadow: AppDesignTokens.shadowAmbientSm,
+        color: AppDesignTokens.emeraldDark,
+        borderRadius: AppDesignTokens.borderRadiusSm,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: AppDesignTokens.xs(
-                    fontWeight: FontWeight.w500,
-                    color: AppDesignTokens.inkMuted,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              Icon(icon, size: 15, color: AppDesignTokens.primaryEmerald),
-            ],
-          ),
-          const SizedBox(height: AppDesignTokens.spaceSm),
           Text(
             value,
-            style: AppDesignTokens.body(
-              fontWeight: FontWeight.w800,
-              color: AppDesignTokens.inkPrimary,
-              tabular: true,
-            ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
+            style: AppDesignTokens.mono(
+              fontSize: 14,
+              color: Colors.white,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppDesignTokens.xs(
+              color: const Color(0xFFD1FAE5),
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ],
       ),
@@ -844,8 +938,9 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: AppDesignTokens.surfaceWhite,
         elevation: 0,
-        shape: const RoundedRectangleBorder(
-          borderRadius: AppDesignTokens.borderRadiusCard,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppDesignTokens.borderRadiusLg,
+          side: const BorderSide(color: AppDesignTokens.hairlineBorder),
         ),
         title: Row(
           children: [
@@ -855,29 +950,28 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
             ),
             const SizedBox(width: AppDesignTokens.spaceSm),
             Text(
-              'Konsep Peer-to-Peer',
+              'Tentang TitipJalur P2P',
               style: AppDesignTokens.subhead(fontWeight: FontWeight.w700),
             ),
           ],
         ),
         content: Text(
-          'TitipJalur bukan jasa kurir komersil, melainkan komunitas gotong royong antar sesama mahasiswa.\n\n'
-          'Sambil kamu berjalan kaki atau naik motor ke kelas atau kosan, kamu bisa membantu membelikan barang pesanan teman yang searah tanpa membuang waktu tambahan.',
+          'TitipJalur menghubungkan mahasiswa Universitas Pradita yang sedang menuju kampus atau Scientia Business Park dengan teman yang butuh titip beli/antar barang searah — hemat ongkos dan nol emisi tambahan.',
           style: AppDesignTokens.sm(
             height: AppDesignTokens.lineHeightBody,
             color: AppDesignTokens.inkTertiary,
           ),
         ),
         actions: [
-          TextButton(
+          FilledButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(
-              'Mengerti',
-              style: AppDesignTokens.sm(
-                color: AppDesignTokens.primaryEmerald,
-                fontWeight: FontWeight.w600,
+            style: FilledButton.styleFrom(
+              backgroundColor: AppDesignTokens.primaryEmerald,
+              shape: const RoundedRectangleBorder(
+                borderRadius: AppDesignTokens.borderRadiusPill,
               ),
             ),
+            child: const Text('Mengerti'),
           ),
         ],
       ),
@@ -885,319 +979,32 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
   }
 }
 
-class _QuickCategoryCarousel extends StatefulWidget {
-  final ValueChanged<String> onSelectCategory;
-  final bool isActive;
-
-  const _QuickCategoryCarousel({
-    required this.onSelectCategory,
-    this.isActive = true,
-  });
-
-  @override
-  State<_QuickCategoryCarousel> createState() => _QuickCategoryCarouselState();
-}
-
-class _QuickCategoryCarouselState extends State<_QuickCategoryCarousel> {
-  static const Duration _interval = Duration(milliseconds: 1500);
-  static const Duration _pauseCooldown = Duration(milliseconds: 3000);
-  static const double _cardWidth = 170.0;
-  static const double _cardGap = AppDesignTokens.spaceMd;
-
-  late final ScrollController _scrollController;
-  Timer? _autoTimer;
-  Timer? _resumeTimer;
-  int _activeIndex = 0;
-  bool _isPaused = false;
-  bool _isManualScrolling = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _scrollController = ScrollController();
-    _syncAutoTimer();
-  }
-
-  @override
-  void didUpdateWidget(covariant _QuickCategoryCarousel oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.isActive != widget.isActive) {
-      _syncAutoTimer();
-    }
-  }
-
-  @override
-  void dispose() {
-    _autoTimer?.cancel();
-    _resumeTimer?.cancel();
-    _scrollController.dispose();
-    super.dispose();
-  }
-
-  void _syncAutoTimer() {
-    if (widget.isActive) {
-      if (_autoTimer == null || !_autoTimer!.isActive) {
-        _autoTimer = Timer.periodic(_interval, (_) => _advanceCategory());
-      }
-    } else {
-      _autoTimer?.cancel();
-      _autoTimer = null;
-    }
-  }
-
-  void _pauseAutoAdvance() {
-    _isPaused = true;
-    _resumeTimer?.cancel();
-    _resumeTimer = Timer(_pauseCooldown, () {
-      if (!mounted) return;
-      _isPaused = false;
-    });
-  }
-
-  void _syncIndexFromScrollOffset() {
-    if (!_scrollController.hasClients) return;
-    const actions = ErrandCategorySpec.presets;
-    final rawIndex = (_scrollController.offset / (_cardWidth + _cardGap)).round();
-    final clampedIndex = rawIndex.clamp(0, actions.length - 1);
-    if (clampedIndex != _activeIndex) {
-      setState(() => _activeIndex = clampedIndex);
-    }
-  }
-
-  void _advanceCategory() {
-    if (!mounted || !widget.isActive || _isPaused || _isManualScrolling) return;
-    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
-
-    const actions = ErrandCategorySpec.presets;
-    final nextIndex = (_activeIndex + 1) % actions.length;
-    _focusIndex(nextIndex);
-  }
-
-  void _focusIndex(int targetIndex) {
-    setState(() => _activeIndex = targetIndex);
-    if (!_scrollController.hasClients) return;
-    final maxExtent = _scrollController.position.maxScrollExtent;
-    if (maxExtent <= 0) return;
-
-    final rawOffset = targetIndex * (_cardWidth + _cardGap);
-    final clampedOffset = rawOffset.clamp(0.0, maxExtent);
-    _scrollController.animateTo(
-      clampedOffset,
-      duration: const Duration(milliseconds: 360),
-      curve: BentoCurves.expoOut,
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    const actions = ErrandCategorySpec.presets;
-    final activeItem = actions[_activeIndex];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        NotificationListener<ScrollNotification>(
-          onNotification: (notification) {
-            if (notification is ScrollStartNotification &&
-                notification.dragDetails != null) {
-              _isManualScrolling = true;
-              _isPaused = true;
-              _resumeTimer?.cancel();
-            } else if (notification is ScrollUpdateNotification &&
-                _isManualScrolling) {
-              _syncIndexFromScrollOffset();
-            } else if (notification is ScrollEndNotification &&
-                _isManualScrolling) {
-              _isManualScrolling = false;
-              _syncIndexFromScrollOffset();
-              _pauseAutoAdvance();
-            }
-            return false;
-          },
-          child: SingleChildScrollView(
-            controller: _scrollController,
-            scrollDirection: Axis.horizontal,
-            physics: const BouncingScrollPhysics(),
-            child: IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: List.generate(actions.length, (index) {
-                  final item = actions[index];
-                  final isActive = index == _activeIndex;
-                  return Padding(
-                    padding: EdgeInsets.only(
-                      right: index == actions.length - 1 ? 0 : _cardGap,
-                    ),
-                    child: Semantics(
-                      button: true,
-                      label: '${item.quickTitle}, ${item.quickSubtitle}',
-                      child: BentoPressScale(
-                        pressedScale: 0.96,
-                        onTap: () => widget.onSelectCategory(item.key),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 260),
-                          curve: BentoCurves.expoOut,
-                          width: _cardWidth,
-                          constraints: const BoxConstraints(minHeight: 62),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppDesignTokens.spaceMd,
-                            vertical: AppDesignTokens.spaceSm,
-                          ),
-                          decoration: BoxDecoration(
-                            gradient: isActive
-                                ? LinearGradient(
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                    colors: item.gradientColors,
-                                  )
-                                : null,
-                            color: isActive
-                                ? null
-                                : AppDesignTokens.surfaceSubtle,
-                            borderRadius: AppDesignTokens.borderRadiusMd,
-                            boxShadow: isActive
-                                ? AppDesignTokens.shadowCard
-                                : AppDesignTokens.shadowAmbientSm,
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 36,
-                                height: 36,
-                                decoration: BoxDecoration(
-                                  color: isActive
-                                      ? Colors.white.withValues(alpha: 0.88)
-                                      : item.backgroundColor,
-                                  borderRadius: AppDesignTokens.borderRadiusSm,
-                                ),
-                                child: Icon(
-                                  item.icon,
-                                  size: 17,
-                                  color: item.foregroundColor,
-                                ),
-                              ),
-                              const SizedBox(width: AppDesignTokens.spaceSm),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Text(
-                                      item.quickTitle,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: AppDesignTokens.sm(
-                                        fontWeight: FontWeight.w700,
-                                        color: AppDesignTokens.inkPrimary,
-                                        letterSpacing: -0.15,
-                                      ),
-                                    ),
-                                    const SizedBox(
-                                      height: AppDesignTokens.spaceXs,
-                                    ),
-                                    Text(
-                                      item.quickSubtitle,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: AppDesignTokens.xs(
-                                        color: isActive
-                                            ? AppDesignTokens.inkSecondary
-                                            : AppDesignTokens.inkMuted,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                }),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: AppDesignTokens.spaceSm),
-        Row(
-          children: [
-            Expanded(
-              child: Row(
-                children: List.generate(actions.length, (index) {
-                  final isActive = index == _activeIndex;
-                  return Semantics(
-                    button: true,
-                    selected: isActive,
-                    label: 'Kategori ${actions[index].label}',
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () {
-                        _pauseAutoAdvance();
-                        _focusIndex(index);
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.only(
-                          top: AppDesignTokens.spaceXs,
-                          bottom: AppDesignTokens.spaceXs,
-                          right: AppDesignTokens.spaceXs,
-                        ),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 220),
-                          curve: BentoCurves.expoOut,
-                          width: isActive ? 18 : 6,
-                          height: 5,
-                          decoration: BoxDecoration(
-                            color: isActive
-                                ? activeItem.foregroundColor
-                                : const Color(0xFFD1D5DB),
-                            borderRadius: AppDesignTokens.borderRadiusPill,
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                }),
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppDesignTokens.spaceSm,
-                vertical: AppDesignTokens.spaceXs,
-              ),
-              decoration: const BoxDecoration(
-                color: AppDesignTokens.surfaceMuted,
-                borderRadius: AppDesignTokens.borderRadiusPill,
-              ),
-              child: Text(
-                '${activeItem.label} • ${_activeIndex + 1}/${actions.length}',
-                style: AppDesignTokens.xs(
-                  fontWeight: FontWeight.w600,
-                  color: AppDesignTokens.inkSecondary,
-                  tabular: true,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
 class _TutorialStepData {
+  final int stepNumber;
+  final String shortTab;
+  final String title;
+  final String description;
+
   const _TutorialStepData({
     required this.stepNumber,
     required this.shortTab,
     required this.title,
-    required this.summary,
     required this.description,
   });
+}
 
-  final int stepNumber;
-  final String shortTab;
-  final String title;
-  final String summary;
-  final String description;
+class _WeeklyBarPoint {
+  final String dayShort;
+  final String dayFull;
+  final double value;
+  final String metric;
+  final String badge;
+
+  const _WeeklyBarPoint({
+    required this.dayShort,
+    required this.dayFull,
+    required this.value,
+    required this.metric,
+    required this.badge,
+  });
 }

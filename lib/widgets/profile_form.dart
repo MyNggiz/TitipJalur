@@ -313,9 +313,13 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
                   label: const Text('Mode Pemohon'),
                   selected: _selectedRole == 'Mahasiswa',
                   selectedColor: AppDesignTokens.primaryEmerald,
-                  backgroundColor: AppDesignTokens.surfaceMuted,
+                  backgroundColor: AppDesignTokens.surfaceWhite,
                   showCheckmark: false,
-                  side: BorderSide.none,
+                  side: BorderSide(
+                    color: _selectedRole == 'Mahasiswa'
+                        ? AppDesignTokens.primaryEmerald
+                        : AppDesignTokens.hairlineBorder,
+                  ),
                   shape: const RoundedRectangleBorder(
                     borderRadius: AppDesignTokens.borderRadiusPill,
                   ),
@@ -340,9 +344,13 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
                   label: const Text('Mode Komuter'),
                   selected: _selectedRole == 'Runner',
                   selectedColor: AppDesignTokens.primaryEmerald,
-                  backgroundColor: AppDesignTokens.surfaceMuted,
+                  backgroundColor: AppDesignTokens.surfaceWhite,
                   showCheckmark: false,
-                  side: BorderSide.none,
+                  side: BorderSide(
+                    color: _selectedRole == 'Runner'
+                        ? AppDesignTokens.primaryEmerald
+                        : AppDesignTokens.hairlineBorder,
+                  ),
                   shape: const RoundedRectangleBorder(
                     borderRadius: AppDesignTokens.borderRadiusPill,
                   ),
@@ -369,6 +377,8 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
           PrimaryButton(
             label: 'Simpan Pembaruan Profil',
             icon: PhosphorIconsBold.floppyDisk,
+            borderRadius: AppDesignTokens.radiusPill,
+            width: double.infinity,
             isLoading: isSubmitting,
             onPressed: isSubmitting ? null : _handleSubmit,
           ),

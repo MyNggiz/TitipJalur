@@ -248,8 +248,16 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
       backgroundColor: AppDesignTokens.scaffoldBg,
       appBar: AppBar(
         backgroundColor: AppDesignTokens.surfaceWhite,
+        foregroundColor: AppDesignTokens.inkPrimary,
         elevation: 0,
         scrolledUnderElevation: 0,
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(
+            height: 1,
+            color: AppDesignTokens.hairlineBorder,
+          ),
+        ),
         title: Text(
           'Detail Permintaan Titipan',
           style: AppDesignTokens.subhead(
@@ -258,6 +266,15 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
           ),
         ),
         actions: [
+          IconButton(
+            tooltip: 'Lihat Peta Lokasi',
+            onPressed: _openLocationMapPicker,
+            icon: const Icon(
+              PhosphorIconsBold.mapTrifold,
+              color: AppDesignTokens.secondaryTeal,
+              size: 20,
+            ),
+          ),
           Container(
             margin: const EdgeInsets.only(right: AppDesignTokens.pageMargin),
             padding: const EdgeInsets.symmetric(
@@ -301,10 +318,10 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
               // Main Item Summary Card
               Container(
                 padding: AppDesignTokens.cardInsets,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: AppDesignTokens.surfaceWhite,
-                  borderRadius: AppDesignTokens.borderRadiusCard,
-                  boxShadow: AppDesignTokens.shadowCard,
+                  borderRadius: AppDesignTokens.borderRadiusMd,
+                  border: AppDesignTokens.flatHairline(),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -438,10 +455,10 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
               // Route Details Card (Pickup & Dropoff)
               Container(
                 padding: AppDesignTokens.cardInsets,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: AppDesignTokens.surfaceWhite,
-                  borderRadius: AppDesignTokens.borderRadiusCard,
-                  boxShadow: AppDesignTokens.shadowCard,
+                  borderRadius: AppDesignTokens.borderRadiusMd,
+                  border: AppDesignTokens.flatHairline(),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -586,10 +603,10 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
               // Requester Card
               Container(
                 padding: AppDesignTokens.cardInsets,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: AppDesignTokens.surfaceWhite,
-                  borderRadius: AppDesignTokens.borderRadiusCard,
-                  boxShadow: AppDesignTokens.shadowCard,
+                  borderRadius: AppDesignTokens.borderRadiusMd,
+                  border: AppDesignTokens.flatHairline(),
                 ),
                 child: Row(
                   children: [
@@ -644,10 +661,10 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
               // Timeline Stepper Card (Terbuka -> Diambil -> Selesai)
               Container(
                 padding: AppDesignTokens.cardInsets,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: AppDesignTokens.surfaceWhite,
-                  borderRadius: AppDesignTokens.borderRadiusCard,
-                  boxShadow: AppDesignTokens.shadowCard,
+                  borderRadius: AppDesignTokens.borderRadiusMd,
+                  border: AppDesignTokens.flatHairline(),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -705,10 +722,10 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
                 const SizedBox(height: AppDesignTokens.cardPadding),
                 Container(
                   padding: AppDesignTokens.cardInsets,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: AppDesignTokens.emeraldSoftBg,
-                    borderRadius: AppDesignTokens.borderRadiusCard,
-                    boxShadow: AppDesignTokens.shadowAmbientSm,
+                    borderRadius: AppDesignTokens.borderRadiusMd,
+                    border: Border.all(color: AppDesignTokens.primaryEmerald),
                   ),
                   child: Row(
                     children: [
@@ -773,6 +790,7 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
                     : (status == OrderStatus.accepted
                         ? PhosphorIconsBold.checkCircle
                         : PhosphorIconsBold.sealCheck),
+                borderRadius: AppDesignTokens.radiusPill,
                 isLoading: _isAccepting,
                 color: status == OrderStatus.open
                     ? AppDesignTokens.primaryEmerald

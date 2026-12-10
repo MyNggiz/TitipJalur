@@ -19,7 +19,7 @@ class _ScriptedGeoService implements IGeoLocationService {
 
   _ScriptedGeoService({
     this.sequence = const [
-      GeoCoordinates(latitude: -7.3117, longitude: 112.7275),
+      GeoCoordinates(latitude: -6.2598, longitude: 106.6179),
     ],
     this.ready = true,
   });
@@ -175,11 +175,13 @@ void main() {
 
         expect(find.byType(LocationMapPickerScreen), findsOneWidget);
         expect(find.text('Geser Pin Lokasi Pengambilan'), findsOneWidget);
-        expect(find.text('-7.3117, 112.7275'), findsOneWidget);
+        expect(find.text('-6.2598, 106.6179'), findsOneWidget);
 
-        await tester.tap(find.text('Gedung C RPL'));
+        final sbpPreset = find.text('Scientia Business Park');
+        await tester.ensureVisible(sbpPreset);
+        await tester.tap(sbpPreset);
         await tester.pumpAndSettle();
-        expect(find.text('-7.3125, 112.7286'), findsOneWidget);
+        expect(find.text('-6.2584, 106.6162'), findsOneWidget);
 
         await tester.tap(find.byKey(const Key('map_confirm_button')));
         await tester.pumpAndSettle();
@@ -190,7 +192,7 @@ void main() {
           findsOneWidget,
         );
         expect(
-          find.text('Kantin Kampus UNESA (-7.3125, 112.7286)'),
+          find.text('Kampus Pradita (-6.2584, 106.6162)'),
           findsOneWidget,
         );
         expect(find.text('GPS Pengambilan Aktif'), findsOneWidget);
@@ -217,13 +219,13 @@ void main() {
           'Paket Modul Praktikum',
         );
 
-        // 1. Set Pickup on map using Kantin Pusat preset (-7.3117, 112.7275)
+        // 1. Set Pickup on map using Pradita Tower 1 preset (-6.2598, 106.6179)
         final pickPickupBtn = find.text('Geser Pin Ambil di Peta');
         await tester.ensureVisible(pickPickupBtn);
         await tester.tap(pickPickupBtn);
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('Kantin Pusat'));
+        await tester.tap(find.text('Pradita Tower 1'));
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('map_confirm_button')));
         await tester.pumpAndSettle();
@@ -231,7 +233,7 @@ void main() {
         // 2. Enter custom Dropoff text and fine-tune coordinates via map picker
         await tester.enterText(
           find.widgetWithText(AppTextField, 'Lokasi Tujuan Pengantaran (Dropoff)'),
-          'Gerbang Selatan UNESA',
+          'Lobby Utama Pradita',
         );
         await tester.pumpAndSettle();
 
@@ -245,15 +247,17 @@ void main() {
         // Pickup marker preview must be shown on the dropoff map
         expect(find.text('Titik Ambil'), findsOneWidget);
 
-        await tester.tap(find.text('Gerbang Utama'));
+        final sdcPreset = find.text('Summarecon Digital Center');
+        await tester.ensureVisible(sdcPreset);
+        await tester.tap(sdcPreset);
         await tester.pumpAndSettle();
-        expect(find.text('-7.3180, 112.7235'), findsOneWidget);
+        expect(find.text('-6.2571, 106.6194'), findsOneWidget);
 
         await tester.tap(find.byKey(const Key('map_confirm_button')));
         await tester.pumpAndSettle();
 
         // Custom place label must remain intact
-        expect(find.text('Gerbang Selatan UNESA'), findsOneWidget);
+        expect(find.text('Lobby Utama Pradita'), findsOneWidget);
         expect(find.textContaining('Titik Antar Saya'), findsNothing);
         expect(find.text('GPS Tujuan Antar Aktif'), findsOneWidget);
 
@@ -267,18 +271,18 @@ void main() {
         expect(createdList, hasLength(1));
         final ErrandModel created = createdList!.first;
 
-        expect(created.pickup, 'Kantin Kampus UNESA (-7.3117, 112.7275)');
-        expect(created.dropoff, 'Gerbang Selatan UNESA');
-        expect(created.latitude, closeTo(-7.3117, 0.0001));
-        expect(created.longitude, closeTo(112.7275, 0.0001));
-        expect(created.dropoffLatitude, closeTo(-7.3180, 0.0001));
-        expect(created.dropoffLongitude, closeTo(112.7235, 0.0001));
+        expect(created.pickup, 'Kampus Pradita (-6.2598, 106.6179)');
+        expect(created.dropoff, 'Lobby Utama Pradita');
+        expect(created.latitude, closeTo(-6.2598, 0.0001));
+        expect(created.longitude, closeTo(106.6179, 0.0001));
+        expect(created.dropoffLatitude, closeTo(-6.2571, 0.0001));
+        expect(created.dropoffLongitude, closeTo(106.6194, 0.0001));
 
         final expectedDistance = GeoLocationService().calculateDistanceKm(
-          startLatitude: -7.3117,
-          startLongitude: 112.7275,
-          endLatitude: -7.3180,
-          endLongitude: 112.7235,
+          startLatitude: -6.2598,
+          startLongitude: 106.6179,
+          endLatitude: -6.2571,
+          endLongitude: 106.6194,
         );
         expect(created.distanceKm, equals(expectedDistance));
       },
@@ -289,8 +293,8 @@ void main() {
       (tester) async {
         final fakeGeo = _ScriptedGeoService(
           sequence: const [
-            GeoCoordinates(latitude: -7.3112, longitude: 112.7279),
-            GeoCoordinates(latitude: -7.3140, longitude: 112.7310),
+            GeoCoordinates(latitude: -6.2594, longitude: 106.6175),
+            GeoCoordinates(latitude: -6.2575, longitude: 106.6189),
           ],
           ready: true,
         );
@@ -316,16 +320,18 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(LocationMapPickerScreen), findsOneWidget);
-        expect(find.text('-7.3112, 112.7279'), findsOneWidget);
+        expect(find.text('-6.2594, 106.6175'), findsOneWidget);
         expect(find.text('Tujuan Antar'), findsOneWidget);
 
-        await tester.tap(find.text('Perpustakaan'));
+        final sspPreset = find.text('Scientia Square Park');
+        await tester.ensureVisible(sspPreset);
+        await tester.tap(sspPreset);
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('map_confirm_button')));
         await tester.pumpAndSettle();
 
         expect(
-          find.text('Kantin Kampus UNESA (-7.3109, 112.7269)'),
+          find.text('Kampus Pradita (-6.2562, 106.6151)'),
           findsOneWidget,
         );
 
@@ -336,16 +342,18 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(LocationMapPickerScreen), findsOneWidget);
-        expect(find.text('-7.3140, 112.7310'), findsOneWidget);
+        expect(find.text('-6.2575, 106.6189'), findsOneWidget);
         expect(find.text('Titik Ambil'), findsOneWidget);
 
-        await tester.tap(find.text('Gedung C RPL'));
+        final sbpPreset = find.text('Scientia Business Park');
+        await tester.ensureVisible(sbpPreset);
+        await tester.tap(sbpPreset);
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('map_confirm_button')));
         await tester.pumpAndSettle();
 
         expect(
-          find.text('Titik Antar Saya (-7.3125, 112.7286)'),
+          find.text('Titik Antar Saya (-6.2584, 106.6162)'),
           findsOneWidget,
         );
       },
@@ -356,7 +364,7 @@ void main() {
       (tester) async {
         final fakeGeo = _ScriptedGeoService(
           sequence: const [
-            GeoCoordinates(latitude: -7.3145, longitude: 112.7295),
+            GeoCoordinates(latitude: -6.2610, longitude: 106.6185),
           ],
           ready: true,
         );
@@ -375,7 +383,7 @@ void main() {
         );
         await tester.enterText(
           find.widgetWithText(AppTextField, 'Lokasi Tujuan Pengantaran (Dropoff)'),
-          'Perpustakaan Pusat',
+          'Scientia Square Park',
         );
 
         final pickPickupBtn = find.text('Geser Pin Ambil di Peta');
@@ -384,7 +392,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Starts centered on live GPS when ready == true
-        expect(find.text('-7.3145, 112.7295'), findsOneWidget);
+        expect(find.text('-6.2610, 106.6185'), findsOneWidget);
 
         // Drag map to shift pin coordinates
         await tester.drag(
@@ -397,13 +405,13 @@ void main() {
             .widget<Text>(find.byKey(const Key('map_coordinates_readout')))
             .data;
         expect(shiftedCoordText, isNotNull);
-        expect(shiftedCoordText, isNot(equals('-7.3145, 112.7295')));
+        expect(shiftedCoordText, isNot(equals('-6.2610, 106.6185')));
 
         await tester.tap(find.byKey(const Key('map_confirm_button')));
         await tester.pumpAndSettle();
 
         expect(
-          find.text('Kantin Kampus UNESA ($shiftedCoordText)'),
+          find.text('Kampus Pradita ($shiftedCoordText)'),
           findsOneWidget,
         );
 
@@ -413,7 +421,9 @@ void main() {
         await tester.tap(pickDropoffBtn);
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('Perpustakaan'));
+        final sspPreset = find.text('Scientia Square Park');
+        await tester.ensureVisible(sspPreset);
+        await tester.tap(sspPreset);
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('map_confirm_button')));
         await tester.pumpAndSettle();
@@ -429,9 +439,9 @@ void main() {
 
         expect(created.latitude, isNotNull);
         expect(created.longitude, isNotNull);
-        expect(created.latitude, isNot(closeTo(-7.3145, 0.00001)));
-        expect(created.dropoffLatitude, closeTo(-7.3109, 0.0001));
-        expect(created.dropoffLongitude, closeTo(112.7269, 0.0001));
+        expect(created.latitude, isNot(closeTo(-6.2610, 0.00001)));
+        expect(created.dropoffLatitude, closeTo(-6.2562, 0.0001));
+        expect(created.dropoffLongitude, closeTo(106.6151, 0.0001));
         expect(created.distanceKm, greaterThanOrEqualTo(0.0));
       },
     );

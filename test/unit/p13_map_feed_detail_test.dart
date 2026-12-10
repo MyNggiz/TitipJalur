@@ -22,8 +22,8 @@ class _FakeGeoLocationService extends GeoLocationService {
 
   _FakeGeoLocationService({
     this.currentCoords = const GeoCoordinates(
-      latitude: -7.3125,
-      longitude: 112.7286,
+      latitude: -6.2584,
+      longitude: 106.6162,
     ),
     this.ready = false,
   });
@@ -57,14 +57,14 @@ void main() {
           const ErrandModel(
             id: 'feed_360_1',
             item: 'Es Teh Kampus',
-            pickup: 'Kantin Pusat',
-            dropoff: 'Gedung C',
+            pickup: 'Pradita Tower 1',
+            dropoff: 'Scientia Park',
             tip: 3000,
             requester: 'Rina',
             distanceKm: 0.8,
             category: 'Kafe',
-            latitude: -7.3117,
-            longitude: 112.7275,
+            latitude: -6.2598,
+            longitude: 106.6179,
           ),
         ];
 
@@ -98,15 +98,15 @@ void main() {
         final errands = [
           const ErrandModel(
             id: 'err_kantin',
-            item: 'Nasi Goreng Kantin Pusat',
-            pickup: 'Kantin Pusat',
-            dropoff: 'Gedung C RPL',
+            item: 'Nasi Goreng Kantin Pradita',
+            pickup: 'Kantin Pradita',
+            dropoff: 'Scientia Business Park',
             tip: 5000,
             requester: 'Adi',
             distanceKm: 4.5, // hidden under default 3.0 km until map center picked
             category: 'Kantin',
-            latitude: -7.3117,
-            longitude: 112.7275,
+            latitude: -6.2598,
+            longitude: 106.6179,
           ),
           const ErrandModel(
             id: 'err_far',
@@ -117,8 +117,8 @@ void main() {
             requester: 'Bela',
             distanceKm: 0.4, // visible under default 3.0 km before live center set
             category: 'Logistik',
-            latitude: -7.3500,
-            longitude: 112.7800,
+            latitude: -6.2900,
+            longitude: 106.6700,
           ),
         ];
 
@@ -140,7 +140,7 @@ void main() {
 
         // Initially uses static distanceKm
         expect(find.text('Paket Luar Kampus'), findsOneWidget);
-        expect(find.text('Nasi Goreng Kantin Pusat'), findsNothing);
+        expect(find.text('Nasi Goreng Kantin Pradita'), findsNothing);
 
         // Tap "Geser Peta"
         await tester.tap(find.byKey(const Key('dashboard_map_picker_button')));
@@ -159,18 +159,18 @@ void main() {
         expect(picker.previewMarkers, hasLength(2));
         expect(find.byType(CircleLayer), findsOneWidget);
 
-        // Select "Gedung C RPL" preset (-7.3125, 112.7286) and confirm
-        await tester.tap(find.text('Gedung C RPL'));
+        // Select "Scientia Business Park" preset (-6.2584, 106.6162) and confirm
+        final sbpPreset = find.text('Scientia Business Park');
+        await tester.ensureVisible(sbpPreset);
+        await tester.tap(sbpPreset);
         await tester.pumpAndSettle();
         await tester.tap(find.text('Terapkan Lokasi Ini'));
         await tester.pumpAndSettle();
 
         // Returned to DashboardScreen with updated _userLocation and Haversine distances
         expect(find.byType(LocationMapPickerScreen), findsNothing);
-        expect(
-          find.textContaining('GPS Ponsel Aktif (-7.3125, 112.7286)'),
-          findsOneWidget,
-        );
+        expect(find.text('GPS Ponsel Aktif'), findsOneWidget);
+        expect(find.text('-6.2584, 106.6162'), findsOneWidget);
         expect(find.text('Perbarui GPS'), findsOneWidget);
         expect(find.text('GPS Live'), findsOneWidget);
         expect(
@@ -178,10 +178,10 @@ void main() {
           findsOneWidget,
         );
 
-        // Haversine distance from -7.3125, 112.7286:
-        // err_kantin (-7.3117, 112.7275) ~= 0.1 km (included)
-        // err_far (-7.3500, 112.7800) ~= 7.1 km (filtered out)
-        expect(find.text('Nasi Goreng Kantin Pusat'), findsOneWidget);
+        // Haversine distance from -6.2584, 106.6162:
+        // err_kantin (-6.2598, 106.6179) ~= 0.2 km (included)
+        // err_far (-6.2900, 106.6700) ~= 6.9 km (filtered out)
+        expect(find.text('Nasi Goreng Kantin Pradita'), findsOneWidget);
         expect(find.text('Paket Luar Kampus'), findsNothing);
       },
     );
@@ -193,8 +193,8 @@ void main() {
         final notifier = ErrandFeedNotifier(repo);
         final fakeGeo = _FakeGeoLocationService(
           currentCoords: const GeoCoordinates(
-            latitude: -7.3109,
-            longitude: 112.7269,
+            latitude: -6.2562,
+            longitude: 106.6151,
           ),
           ready: true,
         );
@@ -215,7 +215,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(LocationMapPickerScreen), findsOneWidget);
-        expect(find.text('-7.3109, 112.7269'), findsOneWidget);
+        expect(find.text('-6.2562, 106.6151'), findsOneWidget);
       },
     );
   });
@@ -275,7 +275,7 @@ void main() {
 
         final elevated = tester.widget<ElevatedButton>(mapBtnFinder);
         final bgColor = elevated.style?.backgroundColor?.resolve({});
-        expect(bgColor, equals(AppDesignTokens.primaryEmerald));
+        expect(bgColor, equals(AppDesignTokens.secondaryTeal));
         expect(bgColor, isNot(equals(Colors.black)));
       },
     );
@@ -286,15 +286,15 @@ void main() {
         const targetErrand = ErrandModel(
           id: 'detail_map_1',
           item: 'Kopi Susu Gula Aren',
-          pickup: 'Kantin Pusat',
-          dropoff: 'Gerbang Utama',
+          pickup: 'Pradita Tower 1',
+          dropoff: 'Summarecon Digital Center',
           tip: 5000,
           requester: 'Nadia',
           status: OrderStatus.open,
-          latitude: -7.3117,
-          longitude: 112.7275,
-          dropoffLatitude: -7.3180,
-          dropoffLongitude: 112.7235,
+          latitude: -6.2598,
+          longitude: 106.6179,
+          dropoffLatitude: -6.2571,
+          dropoffLongitude: 106.6194,
         );
 
         // Legacy P3 style without ProviderScope to verify _resolveGeoService() fallback
@@ -316,10 +316,10 @@ void main() {
         final picker = tester.widget<LocationMapPickerScreen>(
           find.byType(LocationMapPickerScreen),
         );
-        // Seeded at dropoff (-7.3180, 112.7235) when _userLocation is null
+        // Seeded at dropoff (-6.2571, 106.6194) when _userLocation is null
         expect(
           picker.initialCoordinates,
-          equals(const GeoCoordinates(latitude: -7.3180, longitude: 112.7235)),
+          equals(const GeoCoordinates(latitude: -6.2571, longitude: 106.6194)),
         );
         expect(picker.previewMarkers, hasLength(2));
         expect(
@@ -331,13 +331,13 @@ void main() {
           equals(AppDesignTokens.dangerText),
         );
 
-        // Confirm position at dropoff ("Gerbang Utama")
+        // Confirm position at dropoff ("Summarecon Digital Center")
         await tester.tap(find.text('Gunakan Posisi Ini'));
         await tester.pumpAndSettle();
 
         expect(find.byType(LocationMapPickerScreen), findsNothing);
         expect(
-          find.text('Posisi ponsel Anda: -7.3180, 112.7235'),
+          find.text('Posisi ponsel Anda: -6.2571, 106.6194'),
           findsOneWidget,
         );
         expect(
@@ -358,17 +358,17 @@ void main() {
         const acceptedErrand = ErrandModel(
           id: 'orders_map_1',
           item: 'Print Laporan Praktikum',
-          pickup: 'Kantin Pusat',
-          dropoff: 'Gedung C RPL',
+          pickup: 'Pradita Tower 1',
+          dropoff: 'Scientia Business Park',
           tip: 7000,
           requester: 'Dimas',
           status: OrderStatus.accepted,
           runnerId: 'usr_mhs_01',
           runnerName: 'Mahasiswa',
-          latitude: -7.3117,
-          longitude: 112.7275,
-          dropoffLatitude: -7.3125,
-          dropoffLongitude: 112.7286,
+          latitude: -6.2598,
+          longitude: 106.6179,
+          dropoffLatitude: -6.2584,
+          dropoffLongitude: 106.6162,
         );
 
         final repo = ErrandRepositoryImpl(initialErrands: [acceptedErrand]);
@@ -407,14 +407,14 @@ void main() {
         expect(find.byType(LocationMapPickerScreen), findsOneWidget);
         expect(find.text('Verifikasi Posisi di Peta'), findsOneWidget);
 
-        // Confirm at seeded dropoff (-7.3125, 112.7286 -> Gedung C RPL)
+        // Confirm at seeded dropoff (-6.2584, 106.6162 -> Scientia Business Park)
         await tester.tap(find.text('Gunakan Posisi Ini'));
         await tester.pumpAndSettle();
 
         expect(find.byType(LocationMapPickerScreen), findsNothing);
         expect(find.text('Selesaikan Tugas?'), findsOneWidget);
         expect(
-          find.text('Posisi ponsel Anda: -7.3125, 112.7286'),
+          find.text('Posisi ponsel Anda: -6.2584, 106.6162'),
           findsOneWidget,
         );
         expect(

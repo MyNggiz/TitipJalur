@@ -68,9 +68,9 @@ abstract class IGeoLocationService {
 
 /// Production implementation of location operations and Haversine distance engine.
 class GeoLocationService implements IGeoLocationService {
-  // UNESA Campus Central Coordinates Reference (Surabaya)
-  static const double campusDefaultLat = -7.3117;
-  static const double campusDefaultLng = 112.7275;
+  // Pradita University Campus Central Coordinates (Scientia Business Park, Gading Serpong)
+  static const double campusDefaultLat = -6.2598;
+  static const double campusDefaultLng = 106.6179;
 
   @override
   Future<bool> isLocationServiceReady() async {

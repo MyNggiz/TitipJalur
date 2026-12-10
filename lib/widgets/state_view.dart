@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../theme/app_design_tokens.dart';
-import 'bento_motion.dart';
 
 class LoadingStateView extends StatelessWidget {
   final String? message;
@@ -26,10 +25,10 @@ class LoadingStateView extends StatelessWidget {
           children: [
             Container(
               padding: AppDesignTokens.cardInsets,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppDesignTokens.surfaceWhite,
                 shape: BoxShape.circle,
-                boxShadow: AppDesignTokens.shadowAmbientSm,
+                border: AppDesignTokens.flatHairline(),
               ),
               child: CircularProgressIndicator(
                 valueColor: AlwaysStoppedAnimation<Color>(effectiveColor),
@@ -75,10 +74,10 @@ class _SkeletonPreviewCard extends StatelessWidget {
       opacity: opacity,
       child: Container(
         padding: AppDesignTokens.cardInsets,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppDesignTokens.surfaceWhite,
           borderRadius: AppDesignTokens.borderRadiusMd,
-          boxShadow: AppDesignTokens.shadowAmbientSm,
+          border: AppDesignTokens.flatHairline(),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -161,10 +160,10 @@ class EmptyStateView extends StatelessWidget {
               Container(
                 width: 148,
                 height: 148,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: AppDesignTokens.surfaceWhite,
                   shape: BoxShape.circle,
-                  boxShadow: AppDesignTokens.shadowCard,
+                  border: AppDesignTokens.flatHairline(),
                 ),
                 padding: AppDesignTokens.cardInsets,
                 child: Image.asset(
@@ -180,10 +179,10 @@ class EmptyStateView extends StatelessWidget {
             else
               Container(
                 padding: const EdgeInsets.all(AppDesignTokens.sectionSpacing),
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: AppDesignTokens.surfaceWhite,
                   shape: BoxShape.circle,
-                  boxShadow: AppDesignTokens.shadowCard,
+                  border: AppDesignTokens.flatHairline(),
                 ),
                 child: Icon(
                   icon ?? PhosphorIconsRegular.package,
@@ -192,8 +191,8 @@ class EmptyStateView extends StatelessWidget {
                 ),
               ),
             const SizedBox(height: AppDesignTokens.sectionSpacing),
-            KineticTextReveal(
-              text: title,
+            Text(
+              title,
               textAlign: TextAlign.center,
               style: AppDesignTokens.title(
                 color: AppDesignTokens.inkPrimary,
@@ -294,7 +293,7 @@ class ErrorStateView extends StatelessWidget {
                     vertical: AppDesignTokens.spaceMd,
                   ),
                   shape: const RoundedRectangleBorder(
-                    borderRadius: AppDesignTokens.borderRadiusSm,
+                    borderRadius: AppDesignTokens.borderRadiusPill,
                   ),
                 ),
               ),

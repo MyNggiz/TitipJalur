@@ -4,6 +4,7 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../theme/app_design_tokens.dart';
 import '../widgets/interactive_bottom_nav.dart';
 import 'account_settings_screen.dart';
+import 'create_errand_screen.dart';
 import 'dashboard_screen.dart';
 import 'errand_orders_page.dart';
 import 'homepage_screen.dart';
@@ -73,7 +74,7 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
     ];
 
     return Scaffold(
-      backgroundColor: AppDesignTokens.surfaceWhite,
+      backgroundColor: AppDesignTokens.scaffoldBg,
       extendBody: false,
       body: IndexedStack(
         index: _currentIndex,
@@ -90,6 +91,13 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
               currentIndex: _currentIndex,
               onTap: _onNavigateTab,
               items: navItems,
+              onCenterActionTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<bool>(
+                    builder: (_) => const CreateErrandScreen(),
+                  ),
+                );
+              },
             ),
           ),
         ),

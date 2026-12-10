@@ -75,7 +75,7 @@ void main() {
       expect(marker.icon, PhosphorIconsFill.package);
     });
 
-    test('campusPresets exposes the 4 UNESA Ketintang quick locations', () {
+    test('campusPresets exposes the 4 Pradita University / Scientia quick locations', () {
       final labels = LocationMapPickerScreen.campusPresets
           .map((preset) => preset.label)
           .toList();
@@ -83,10 +83,10 @@ void main() {
       expect(
         labels,
         equals([
-          'Kantin Pusat',
-          'Gedung C RPL',
-          'Perpustakaan',
-          'Gerbang Utama',
+          'Pradita Tower 1',
+          'Scientia Business Park',
+          'Scientia Square Park',
+          'Summarecon Digital Center',
         ]),
       );
     });
@@ -121,10 +121,10 @@ void main() {
         expect(find.text('Gunakan Titik Ini'), findsOneWidget);
 
         // Quick campus preset chips
-        expect(find.text('Kantin Pusat'), findsOneWidget);
-        expect(find.text('Gedung C RPL'), findsOneWidget);
-        expect(find.text('Perpustakaan'), findsOneWidget);
-        expect(find.text('Gerbang Utama'), findsOneWidget);
+        expect(find.text('Pradita Tower 1'), findsOneWidget);
+        expect(find.text('Scientia Business Park'), findsOneWidget);
+        expect(find.text('Scientia Square Park'), findsOneWidget);
+        expect(find.text('Summarecon Digital Center'), findsOneWidget);
 
         // Confirm button >= 48dp and emerald (not black)
         final confirmSize = tester.getSize(
@@ -146,7 +146,7 @@ void main() {
     );
 
     testWidgets(
-      'defaults to UNESA Kantin Pusat coordinates when initialCoordinates is null',
+      'defaults to Pradita Tower 1 coordinates when initialCoordinates is null',
       (tester) async {
         await tester.pumpWidget(
           _wrapApp(
@@ -157,8 +157,8 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('-7.3117, 112.7275'), findsOneWidget);
-        expect(find.text('Titik Terpilih • Kantin Pusat'), findsOneWidget);
+        expect(find.text('-6.2598, 106.6179'), findsOneWidget);
+        expect(find.text('Titik Terpilih • Pradita Tower 1'), findsOneWidget);
       },
     );
 
@@ -198,15 +198,19 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Gedung C RPL'));
+      final sbpChip = find.text('Scientia Business Park');
+      await tester.ensureVisible(sbpChip);
+      await tester.tap(sbpChip);
       await tester.pumpAndSettle();
-      expect(find.text('-7.3125, 112.7286'), findsOneWidget);
-      expect(find.text('Titik Terpilih • Gedung C RPL'), findsOneWidget);
+      expect(find.text('-6.2584, 106.6162'), findsOneWidget);
+      expect(find.text('Titik Terpilih • Scientia Business Park'), findsOneWidget);
 
-      await tester.tap(find.text('Gerbang Utama'));
+      final sdcChip = find.text('Summarecon Digital Center');
+      await tester.ensureVisible(sdcChip);
+      await tester.tap(sdcChip);
       await tester.pumpAndSettle();
-      expect(find.text('-7.3180, 112.7235'), findsOneWidget);
-      expect(find.text('Titik Terpilih • Gerbang Utama'), findsOneWidget);
+      expect(find.text('-6.2571, 106.6194'), findsOneWidget);
+      expect(find.text('Titik Terpilih • Summarecon Digital Center'), findsOneWidget);
     });
 
     testWidgets('dragging and tapping the map updates selected coordinates', (
@@ -216,8 +220,8 @@ void main() {
         _wrapApp(
           LocationMapPickerScreen(
             initialCoordinates: const GeoCoordinates(
-              latitude: -7.3117,
-              longitude: 112.7275,
+              latitude: -6.2598,
+              longitude: 106.6179,
             ),
             geoService: _MockGeoLocationService(),
           ),
@@ -228,7 +232,7 @@ void main() {
       final initialText = tester
           .widget<Text>(find.byKey(const Key('map_coordinates_readout')))
           .data;
-      expect(initialText, '-7.3117, 112.7275');
+      expect(initialText, '-6.2598, 106.6179');
 
       await tester.drag(
         find.byKey(const Key('location_map_picker_map')),
@@ -261,8 +265,8 @@ void main() {
     ) async {
       final mockGeo = _MockGeoLocationService(
         nextCoordinates: const GeoCoordinates(
-          latitude: -7.3155,
-          longitude: 112.7301,
+          latitude: -6.2565,
+          longitude: 106.6188,
         ),
       );
 
@@ -270,8 +274,8 @@ void main() {
         _wrapApp(
           LocationMapPickerScreen(
             initialCoordinates: const GeoCoordinates(
-              latitude: -7.3117,
-              longitude: 112.7275,
+              latitude: -6.2598,
+              longitude: 106.6179,
             ),
             geoService: mockGeo,
           ),
@@ -283,7 +287,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(mockGeo.getCurrentLocationCalls, equals(1));
-      expect(find.text('-7.3155, 112.7301'), findsOneWidget);
+      expect(find.text('-6.2565, 106.6188'), findsOneWidget);
     });
 
     testWidgets(
@@ -296,8 +300,8 @@ void main() {
           _wrapApp(
             LocationMapPickerScreen(
               initialCoordinates: const GeoCoordinates(
-                latitude: -7.3117,
-                longitude: 112.7275,
+                latitude: -6.2598,
+                longitude: 106.6179,
               ),
               geoService: mockGeo,
             ),
@@ -309,7 +313,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(mockGeo.getCurrentLocationCalls, equals(1));
-        expect(find.text('-7.3117, 112.7275'), findsOneWidget);
+        expect(find.text('-6.2598, 106.6179'), findsOneWidget);
         expect(find.byType(SnackBar), findsOneWidget);
         expect(
           find.text('Izin akses lokasi GPS ditolak oleh pengguna.'),
@@ -330,15 +334,15 @@ void main() {
                 MapPreviewMarker(
                   label: 'Ambil Kantin',
                   coordinates: GeoCoordinates(
-                    latitude: -7.3112,
-                    longitude: 112.7279,
+                    latitude: -6.2594,
+                    longitude: 106.6175,
                   ),
                 ),
                 MapPreviewMarker(
                   label: 'Antar Gedung C',
                   coordinates: GeoCoordinates(
-                    latitude: -7.3125,
-                    longitude: 112.7286,
+                    latitude: -6.2584,
+                    longitude: 106.6162,
                   ),
                   color: AppDesignTokens.emeraldDark,
                 ),
@@ -385,7 +389,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Pratinjau area & titik lokasi'), findsOneWidget);
-        expect(find.text('Kantin Pusat'), findsNothing);
+        expect(find.text('Pradita Tower 1'), findsNothing);
         expect(find.text('-7.3125, 112.7286'), findsOneWidget);
 
         await tester.drag(
@@ -417,8 +421,8 @@ void main() {
                         context,
                         title: 'Pilih Titik Antar',
                         initialCoordinates: const GeoCoordinates(
-                          latitude: -7.3117,
-                          longitude: 112.7275,
+                          latitude: -6.2598,
+                          longitude: 106.6179,
                         ),
                         geoService: mockGeo,
                       );
@@ -433,11 +437,13 @@ void main() {
           ),
         );
 
-        // Open picker, choose Perpustakaan preset, and confirm
+        // Open picker, choose Scientia Business Park preset, and confirm
         await tester.tap(find.text('Buka Peta'));
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('Perpustakaan'));
+        final sbpPreset = find.text('Scientia Business Park');
+        await tester.ensureVisible(sbpPreset);
+        await tester.tap(sbpPreset);
         await tester.pumpAndSettle();
 
         await tester.tap(find.byKey(const Key('map_confirm_button')));
@@ -445,8 +451,8 @@ void main() {
 
         expect(hasReturned, isTrue);
         expect(pickedResult, isNotNull);
-        expect(pickedResult!.latitude, closeTo(-7.3109, 0.0001));
-        expect(pickedResult!.longitude, closeTo(112.7269, 0.0001));
+        expect(pickedResult!.latitude, closeTo(-6.2584, 0.0001));
+        expect(pickedResult!.longitude, closeTo(106.6162, 0.0001));
 
         // Open again and press Back -> returns null
         hasReturned = false;

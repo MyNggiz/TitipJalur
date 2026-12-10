@@ -26,7 +26,8 @@ class TitipJalurApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(
           seedColor: AppDesignTokens.primaryEmerald,
           primary: AppDesignTokens.primaryEmerald,
-          secondary: AppDesignTokens.primaryEmerald,
+          secondary: AppDesignTokens.secondaryTeal,
+          tertiary: AppDesignTokens.tertiaryAmber,
           surface: AppDesignTokens.surfaceWhite,
           brightness: Brightness.light,
         ),

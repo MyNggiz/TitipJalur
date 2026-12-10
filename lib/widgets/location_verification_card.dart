@@ -119,8 +119,8 @@ class LocationVerificationCard extends StatelessWidget {
       statusIcon = PhosphorIconsBold.warningCircle;
       statusTitle = 'Akses lokasi ponsel diperlukan';
     } else if (dropoffResult == null) {
-      bgColor = AppDesignTokens.surfaceSubtle;
-      accentColor = AppDesignTokens.successText;
+      bgColor = AppDesignTokens.secondarySoft;
+      accentColor = AppDesignTokens.secondaryTeal;
       statusIcon = PhosphorIconsBold.crosshair;
       statusTitle = 'Verifikasi Lokasi Ponsel';
     } else {
@@ -162,8 +162,9 @@ class LocationVerificationCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: compact
-            ? AppDesignTokens.borderRadiusSm
+            ? AppDesignTokens.borderRadiusDefault
             : AppDesignTokens.borderRadiusMd,
+        border: Border.all(color: accentColor.withValues(alpha: 0.45)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -273,8 +274,9 @@ class LocationVerificationCard extends StatelessWidget {
         backgroundColor: AppDesignTokens.surfaceWhite,
         elevation: 0,
         shadowColor: Colors.transparent,
+        side: BorderSide(color: accentColor.withValues(alpha: 0.5)),
         shape: const RoundedRectangleBorder(
-          borderRadius: AppDesignTokens.borderRadiusSm,
+          borderRadius: AppDesignTokens.borderRadiusPill,
         ),
         padding: const EdgeInsets.symmetric(
           horizontal: AppDesignTokens.spaceMd,
@@ -304,11 +306,11 @@ class LocationVerificationCard extends StatelessWidget {
       ),
       style: ElevatedButton.styleFrom(
         foregroundColor: Colors.white,
-        backgroundColor: AppDesignTokens.primaryEmerald,
+        backgroundColor: AppDesignTokens.secondaryTeal,
         elevation: 0,
         shadowColor: Colors.transparent,
         shape: const RoundedRectangleBorder(
-          borderRadius: AppDesignTokens.borderRadiusSm,
+          borderRadius: AppDesignTokens.borderRadiusPill,
         ),
         padding: const EdgeInsets.symmetric(
           horizontal: AppDesignTokens.spaceMd,

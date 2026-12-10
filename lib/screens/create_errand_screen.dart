@@ -86,8 +86,10 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
 
     if (isPickup) {
       final existing = _pickupController.text.trim();
-      if (existing.isEmpty || existing.startsWith('Kantin Kampus UNESA (')) {
-        _pickupController.text = 'Kantin Kampus UNESA ($coordText)';
+      if (existing.isEmpty ||
+          existing.startsWith('Kampus Pradita (') ||
+          existing.startsWith('Kantin Kampus UNESA (')) {
+        _pickupController.text = 'Kampus Pradita ($coordText)';
       }
       formNotifier.setPickup(_pickupController.text);
       formNotifier.setPickupCoordinates(coords.latitude, coords.longitude);
@@ -303,26 +305,43 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
 
     return Scaffold(
       resizeToAvoidBottomInset: true,
+      backgroundColor: AppDesignTokens.scaffoldBg,
       appBar: AppBar(
+        backgroundColor: AppDesignTokens.surfaceWhite,
+        foregroundColor: AppDesignTokens.inkPrimary,
+        elevation: 0,
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(
+            height: 1,
+            color: AppDesignTokens.hairlineBorder,
+          ),
+        ),
         title: Text(
           'Buat Titipan Baru',
           style: AppDesignTokens.title(color: AppDesignTokens.inkStrong),
         ),
         actions: [
-          IconButton(
-            tooltip: 'Reset Formulir',
-            icon: const Icon(PhosphorIconsBold.arrowsClockwise),
-            onPressed: formState.isSubmitting
-                ? null
-                : () {
-                    _itemController.clear();
-                    _pickupController.clear();
-                    _dropoffController.clear();
-                    _tipController.text = '5000';
-                    formNotifier.reset();
-                    formNotifier.setTip('5000');
-                    formNotifier.setCategory('Kantin');
-                  },
+          Tooltip(
+            message: 'Reset Formulir',
+            child: TextButton.icon(
+              onPressed: formState.isSubmitting
+                  ? null
+                  : () {
+                      _itemController.clear();
+                      _pickupController.clear();
+                      _dropoffController.clear();
+                      _tipController.text = '5000';
+                      formNotifier.reset();
+                      formNotifier.setTip('5000');
+                      formNotifier.setCategory('Kantin');
+                    },
+              icon: const Icon(PhosphorIconsBold.arrowsClockwise, size: 16),
+              label: const Text('Reset'),
+              style: TextButton.styleFrom(
+                foregroundColor: AppDesignTokens.inkMuted,
+              ),
+            ),
           ),
         ],
       ),
@@ -335,27 +354,28 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-              // Info Card
+              // Secondary-soft Explainer Banner
               Container(
                 padding: AppDesignTokens.cardInsets,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFEFF6FF),
+                decoration: BoxDecoration(
+                  color: AppDesignTokens.secondarySoft,
                   borderRadius: AppDesignTokens.borderRadiusMd,
+                  border: Border.all(color: AppDesignTokens.secondaryTeal),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Icon(
                       PhosphorIconsBold.info,
-                      color: Color(0xFF2563EB),
+                      color: AppDesignTokens.secondaryTeal,
                       size: 20,
                     ),
                     const SizedBox(width: AppDesignTokens.spaceMd),
                     Expanded(
                       child: Text(
-                        'Isi detail titipan Anda. Komuter di sekitar rute kampus akan menerima notifikasi dan membantu membawakannya.',
+                        'Isi detail titipan Anda. Komuter di sekitar rute Pradita & Scientia akan membantu membawakannya.',
                         style: AppDesignTokens.sm(
-                          color: Colors.blue.shade900,
+                          color: AppDesignTokens.onSecondarySoft,
                           height: AppDesignTokens.lineHeightMeta,
                         ),
                       ),
@@ -370,7 +390,7 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
                 'Kategori Titipan',
                 style: AppDesignTokens.body(
                   color: AppDesignTokens.inkPrimary,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: AppDesignTokens.spaceSm),
@@ -388,15 +408,21 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
                     ),
                     label: Text(cat),
                     selected: isSelected,
-                    selectedColor: spec.foregroundColor,
-                    backgroundColor: spec.backgroundColor,
+                    selectedColor: AppDesignTokens.primaryEmerald,
+                    backgroundColor: AppDesignTokens.surfaceWhite,
                     showCheckmark: false,
                     labelStyle: AppDesignTokens.sm(
-                      color: isSelected ? Colors.white : spec.foregroundColor,
+                      color: isSelected
+                          ? Colors.white
+                          : AppDesignTokens.inkPrimary,
                       fontWeight:
                           isSelected ? FontWeight.w700 : FontWeight.w600,
                     ),
-                    side: BorderSide.none,
+                    side: BorderSide(
+                      color: isSelected
+                          ? AppDesignTokens.primaryEmerald
+                          : AppDesignTokens.hairlineBorder,
+                    ),
                     shape: const RoundedRectangleBorder(
                       borderRadius: AppDesignTokens.borderRadiusPill,
                     ),
@@ -415,8 +441,9 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
               // Item Field
               AppTextField(
                 label: 'Nama Barang / Pesanan',
-                hint: 'Minimal 3 karakter (misal: Nasi Padang Rendang)',
+                hint: 'Minimal 3 karakter (misal: Kopi Kenangan & Roti)',
                 controller: _itemController,
+                fillColor: AppDesignTokens.surfaceWhite,
                 prefixIcon: PhosphorIconsRegular.shoppingBagOpen,
                 textInputAction: TextInputAction.next,
                 errorText: formState.itemError,
@@ -425,85 +452,70 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
               ),
               const SizedBox(height: AppDesignTokens.cardPadding),
 
-              // Adaptive Pickup & Dropoff Fields (2-kolom pada layar lebar/tablet, 1-kolom pada mobile)
+              // Adaptive Pickup & Dropoff Structured Cards
               LayoutBuilder(
                 builder: (context, constraints) {
                   final isWide = constraints.maxWidth >= 560;
 
-                  final pickupWidget = AppTextField(
-                    label: 'Lokasi Pengambilan (Pickup)',
-                    hint: 'Minimal 3 karakter (misal: Kantin Utama FMIPA Lt. 1)',
+                  final pickupCard = _buildLocationCard(
+                    title: 'Lokasi Pengambilan (Pickup)',
+                    hint: 'Misal: Kantin Scientia Square Park',
                     controller: _pickupController,
                     prefixIcon: PhosphorIconsRegular.storefront,
-                    textInputAction: TextInputAction.next,
-                    suffixIcon: IconButton(
-                      tooltip: 'Gunakan Koordinat GPS Kampus',
-                      icon: const Icon(
-                        Icons.my_location_rounded,
-                        color: AppDesignTokens.primaryEmerald,
-                        size: 20,
-                      ),
-                      onPressed: formState.isSubmitting
-                          ? null
-                          : () => _captureLocationForField(isPickup: true),
-                    ),
+                    gpsTooltip: 'Gunakan Koordinat GPS Kampus',
+                    gpsIcon: Icons.my_location_rounded,
+                    mapButtonLabel: 'Geser Pin Ambil di Peta',
+                    mapButtonIcon: PhosphorIconsBold.mapPin,
                     errorText: formState.pickupError,
-                    enabled: !formState.isSubmitting,
+                    hasCoords: formState.hasPickupCoordinates,
+                    lat: formState.pickupLatitude,
+                    lng: formState.pickupLongitude,
+                    coordsChipLabel: 'GPS Pengambilan Aktif',
+                    isSubmitting: formState.isSubmitting,
                     onChanged: formNotifier.setPickup,
+                    onCaptureGps: () => _captureLocationForField(isPickup: true),
+                    onPickMap: () => _pickLocationOnMap(isPickup: true),
                   );
 
-                  final dropoffWidget = AppTextField(
-                    label: 'Lokasi Tujuan Pengantaran (Dropoff)',
-                    hint: 'Minimal 3 karakter (misal: Lab Komputer Gedung B R.204)',
+                  final dropoffCard = _buildLocationCard(
+                    title: 'Lokasi Tujuan Pengantaran (Dropoff)',
+                    hint: 'Misal: Lobby Pradita Tower 1 Lt. 2',
                     controller: _dropoffController,
                     prefixIcon: PhosphorIconsRegular.mapPin,
-                    textInputAction: TextInputAction.next,
-                    suffixIcon: IconButton(
-                      tooltip: 'Gunakan Koordinat GPS Tujuan Antar',
-                      icon: const Icon(
-                        PhosphorIconsBold.mapPinArea,
-                        color: AppDesignTokens.primaryEmerald,
-                        size: 20,
-                      ),
-                      onPressed: formState.isSubmitting
-                          ? null
-                          : () => _captureLocationForField(isPickup: false),
-                    ),
+                    gpsTooltip: 'Gunakan Koordinat GPS Tujuan Antar',
+                    gpsIcon: PhosphorIconsBold.mapPinArea,
+                    mapButtonLabel: 'Geser Pin Antar di Peta',
+                    mapButtonIcon: PhosphorIconsBold.mapPinArea,
                     errorText: formState.dropoffError,
-                    enabled: !formState.isSubmitting,
+                    hasCoords: formState.hasDropoffCoordinates,
+                    lat: formState.dropoffLatitude,
+                    lng: formState.dropoffLongitude,
+                    coordsChipLabel: 'GPS Tujuan Antar Aktif',
+                    isSubmitting: formState.isSubmitting,
                     onChanged: formNotifier.setDropoff,
+                    onCaptureGps: () => _captureLocationForField(isPickup: false),
+                    onPickMap: () => _pickLocationOnMap(isPickup: false),
                   );
 
                   if (isWide) {
                     return Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(child: pickupWidget),
+                        Expanded(child: pickupCard),
                         const SizedBox(width: AppDesignTokens.cardPadding),
-                        Expanded(child: dropoffWidget),
+                        Expanded(child: dropoffCard),
                       ],
                     );
                   }
 
                   return Column(
                     children: [
-                      pickupWidget,
+                      pickupCard,
                       const SizedBox(height: AppDesignTokens.cardPadding),
-                      dropoffWidget,
+                      dropoffCard,
                     ],
                   );
                 },
-              ),
-              const SizedBox(height: AppDesignTokens.spaceMd),
-              _GpsSharingHintBanner(
-                hasPickupCoords: formState.hasPickupCoordinates,
-                hasDropoffCoords: formState.hasDropoffCoordinates,
-                onPickPickupOnMap: formState.isSubmitting
-                    ? null
-                    : () => _pickLocationOnMap(isPickup: true),
-                onPickDropoffOnMap: formState.isSubmitting
-                    ? null
-                    : () => _pickLocationOnMap(isPickup: false),
               ),
               const SizedBox(height: AppDesignTokens.cardPadding),
               // Tip Amount
@@ -511,6 +523,7 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
                 label: 'Nominal Tip Imbalan (Rupiah)',
                 hint: 'Minimal 2000',
                 controller: _tipController,
+                fillColor: AppDesignTokens.surfaceWhite,
                 prefixIcon: PhosphorIconsRegular.coins,
                 keyboardType: TextInputType.number,
                 textInputAction: TextInputAction.done,
@@ -610,6 +623,7 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
               PrimaryButton(
                 label: 'Kirim Permintaan Titipan',
                 icon: PhosphorIconsBold.paperPlaneTilt,
+                borderRadius: AppDesignTokens.radiusPill,
                 isLoading: formState.isSubmitting,
                 width: double.infinity,
                 onPressed: _handleSubmit,
@@ -636,6 +650,149 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildLocationCard({
+    required String title,
+    required String hint,
+    required TextEditingController controller,
+    required IconData prefixIcon,
+    required String gpsTooltip,
+    required IconData gpsIcon,
+    required String mapButtonLabel,
+    required IconData mapButtonIcon,
+    required String? errorText,
+    required bool hasCoords,
+    required double? lat,
+    required double? lng,
+    required String coordsChipLabel,
+    required bool isSubmitting,
+    required ValueChanged<String> onChanged,
+    required VoidCallback onCaptureGps,
+    required VoidCallback onPickMap,
+  }) {
+    final String? coordText = (lat != null && lng != null)
+        ? formatGeoCoordinates(GeoCoordinates(latitude: lat, longitude: lng))
+        : null;
+
+    return Container(
+      padding: const EdgeInsets.all(AppDesignTokens.spaceMd),
+      decoration: BoxDecoration(
+        color: AppDesignTokens.surfaceWhite,
+        borderRadius: AppDesignTokens.borderRadiusMd,
+        border: Border.all(
+          color: hasCoords
+              ? AppDesignTokens.secondaryTeal
+              : AppDesignTokens.hairlineBorder,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  mapButtonLabel == 'Geser Pin Ambil di Peta'
+                      ? 'Ambil Barang (Pickup)'
+                      : 'Tujuan Antar (Dropoff)',
+                  style: AppDesignTokens.sm(
+                    color: AppDesignTokens.inkPrimary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              if (hasCoords)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppDesignTokens.spaceSm,
+                    vertical: 2,
+                  ),
+                  decoration: const BoxDecoration(
+                    color: AppDesignTokens.secondarySoft,
+                    borderRadius: AppDesignTokens.borderRadiusPill,
+                  ),
+                  child: Text(
+                    'GPS Aktif',
+                    style: AppDesignTokens.xs(
+                      color: AppDesignTokens.onSecondarySoft,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppDesignTokens.spaceSm),
+          AppTextField(
+            label: title,
+            hint: hint,
+            controller: controller,
+            fillColor: AppDesignTokens.scaffoldBg,
+            prefixIcon: prefixIcon,
+            textInputAction: TextInputAction.next,
+            suffixIcon: IconButton(
+              tooltip: gpsTooltip,
+              icon: Icon(
+                gpsIcon,
+                color: AppDesignTokens.primaryEmerald,
+                size: 20,
+              ),
+              onPressed: isSubmitting ? null : onCaptureGps,
+            ),
+            errorText: errorText,
+            enabled: !isSubmitting,
+            onChanged: onChanged,
+          ),
+          const SizedBox(height: AppDesignTokens.spaceSm),
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppDesignTokens.spaceSm,
+            runSpacing: AppDesignTokens.spaceSm,
+            children: [
+              if (coordText != null)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _CoordStatusChip(
+                      label: coordsChipLabel,
+                      onTap: isSubmitting ? null : onPickMap,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      coordText,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppDesignTokens.mono(
+                        fontSize: 11,
+                        color: AppDesignTokens.secondaryTeal,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                )
+              else
+                Text(
+                  'Tip: ketuk GPS atau geser pin peta',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppDesignTokens.xs(
+                    color: AppDesignTokens.inkMuted,
+                  ),
+                ),
+              _MapPinActionButton(
+                label: mapButtonLabel,
+                icon: mapButtonIcon,
+                accentColor: AppDesignTokens.primaryEmerald,
+                isActive: hasCoords,
+                onTap: isSubmitting ? null : onPickMap,
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -676,112 +833,6 @@ class _QuickTipChip extends StatelessWidget {
             tabular: true,
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _GpsSharingHintBanner extends StatelessWidget {
-  final bool hasPickupCoords;
-  final bool hasDropoffCoords;
-  final VoidCallback? onPickPickupOnMap;
-  final VoidCallback? onPickDropoffOnMap;
-
-  const _GpsSharingHintBanner({
-    required this.hasPickupCoords,
-    required this.hasDropoffCoords,
-    required this.onPickPickupOnMap,
-    required this.onPickDropoffOnMap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final bool hasAny = hasPickupCoords || hasDropoffCoords;
-    return Container(
-      width: double.infinity,
-      padding: AppDesignTokens.cardCompactInsets,
-      decoration: BoxDecoration(
-        color: hasAny
-            ? AppDesignTokens.emeraldSoftBg
-            : AppDesignTokens.surfaceSubtle,
-        borderRadius: AppDesignTokens.borderRadiusMd,
-        border: Border.all(
-          color: hasAny
-              ? AppDesignTokens.emeraldMutedBorder
-              : AppDesignTokens.hairlineBorder,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                hasAny
-                    ? PhosphorIconsBold.navigationArrow
-                    : PhosphorIconsRegular.compass,
-                size: 16,
-                color: hasAny
-                    ? AppDesignTokens.primaryEmerald
-                    : AppDesignTokens.inkMuted,
-              ),
-              const SizedBox(width: AppDesignTokens.spaceSm),
-              Expanded(
-                child: Text(
-                  hasAny
-                      ? 'Koordinat lokasi tersimpan untuk membantu Runner menemukan titik ambil & antar serta memverifikasi lokasi.'
-                      : 'Tip: Ketuk ikon GPS atau geser pin di peta agar Runner mudah menuju titik ambil & antar.',
-                  style: AppDesignTokens.xs(
-                    color: hasAny
-                        ? AppDesignTokens.emeraldDark
-                        : AppDesignTokens.inkTertiary,
-                    fontWeight: hasAny ? FontWeight.w600 : FontWeight.w500,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppDesignTokens.spaceSm),
-          Wrap(
-            spacing: AppDesignTokens.spaceSm,
-            runSpacing: AppDesignTokens.spaceSm,
-            children: [
-              _MapPinActionButton(
-                label: 'Geser Pin Ambil di Peta',
-                icon: PhosphorIconsBold.mapPin,
-                accentColor: AppDesignTokens.primaryEmerald,
-                isActive: hasPickupCoords,
-                onTap: onPickPickupOnMap,
-              ),
-              _MapPinActionButton(
-                label: 'Geser Pin Antar di Peta',
-                icon: PhosphorIconsBold.mapPinArea,
-                accentColor: AppDesignTokens.primaryEmerald,
-                isActive: hasDropoffCoords,
-                onTap: onPickDropoffOnMap,
-              ),
-            ],
-          ),
-          if (hasAny) ...[
-            const SizedBox(height: AppDesignTokens.spaceSm),
-            Wrap(
-              spacing: AppDesignTokens.spaceSm,
-              runSpacing: AppDesignTokens.spaceXs,
-              children: [
-                if (hasPickupCoords)
-                  _CoordStatusChip(
-                    label: 'GPS Pengambilan Aktif',
-                    onTap: onPickPickupOnMap,
-                  ),
-                if (hasDropoffCoords)
-                  _CoordStatusChip(
-                    label: 'GPS Tujuan Antar Aktif',
-                    onTap: onPickDropoffOnMap,
-                  ),
-              ],
-            ),
-          ],
-        ],
       ),
     );
   }

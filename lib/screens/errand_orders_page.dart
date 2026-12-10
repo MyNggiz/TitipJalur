@@ -9,11 +9,10 @@ import '../routes/app_routes.dart';
 import '../services/auth_service.dart';
 import '../services/geo_location_service.dart';
 import '../theme/app_design_tokens.dart';
-import '../widgets/emerald_stage_header.dart';
 import '../widgets/errand_card.dart';
-import '../widgets/fade_slide_entry.dart';
 import '../widgets/location_map_picker.dart';
 import '../widgets/location_verification_card.dart';
+import '../widgets/motion_graphics.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/responsive_container.dart';
 import '../widgets/state_view.dart';
@@ -373,7 +372,7 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
                     foregroundColor: Colors.white,
                     elevation: 0,
                     shape: const RoundedRectangleBorder(
-                      borderRadius: AppDesignTokens.borderRadiusSm,
+                      borderRadius: AppDesignTokens.borderRadiusPill,
                     ),
                   ),
                   child: const Text('Ya, Selesaikan'),
@@ -464,7 +463,7 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
                 foregroundColor: Colors.white,
                 elevation: 0,
                 shape: const RoundedRectangleBorder(
-                  borderRadius: AppDesignTokens.borderRadiusSm,
+                  borderRadius: AppDesignTokens.borderRadiusPill,
                 ),
               ),
               child: const Text('Batalkan Titipan'),
@@ -530,7 +529,7 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
           shadowColor: Colors.transparent,
           padding: const EdgeInsets.symmetric(vertical: AppDesignTokens.spaceMd),
           shape: const RoundedRectangleBorder(
-            borderRadius: AppDesignTokens.borderRadiusMd,
+            borderRadius: AppDesignTokens.borderRadiusPill,
           ),
         ),
       ),
@@ -539,7 +538,7 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
 
   Widget _buildStatusFilterChips() {
     return Container(
-      color: AppDesignTokens.surfaceWhite,
+      color: AppDesignTokens.scaffoldBg,
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(
         0,
@@ -577,11 +576,15 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 visualDensity: VisualDensity.compact,
                 labelStyle: AppDesignTokens.xs(
-                  color: isSelected ? Colors.white : AppDesignTokens.inkTertiary,
+                  color: isSelected ? Colors.white : AppDesignTokens.inkPrimary,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                 ),
-                backgroundColor: AppDesignTokens.surfaceMuted,
-                side: BorderSide.none,
+                backgroundColor: AppDesignTokens.surfaceWhite,
+                side: BorderSide(
+                  color: isSelected
+                      ? AppDesignTokens.primaryEmerald
+                      : AppDesignTokens.hairlineBorder,
+                ),
                 shape: const RoundedRectangleBorder(
                   borderRadius: AppDesignTokens.borderRadiusPill,
                 ),
@@ -599,6 +602,7 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
   }
 
   Widget _buildTrackingBanner(ErrandModel errand) {
+    final bool isAccepted = errand.status == OrderStatus.accepted;
     String estimateText;
     IconData iconData;
     Color statusColor;
@@ -607,18 +611,18 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
       case OrderStatus.open:
         estimateText = 'Menunggu Runner mengambil pesanan';
         iconData = PhosphorIconsBold.hourglassMedium;
-        statusColor = AppDesignTokens.primaryEmerald;
+        statusColor = AppDesignTokens.secondaryTeal;
         break;
       case OrderStatus.accepted:
         final minutes = (errand.distanceKm * 15).round().clamp(5, 45);
-        estimateText = 'Sedang diproses • Estimasi tiba ~$minutes menit';
+        estimateText = 'Dalam Perjalanan • Estimasi tiba ~$minutes menit';
         iconData = PhosphorIconsBold.moped;
-        statusColor = AppDesignTokens.warningText;
+        statusColor = Colors.white;
         break;
       case OrderStatus.completed:
         estimateText = 'Pesanan telah selesai diantar';
         iconData = PhosphorIconsFill.checkCircle;
-        statusColor = AppDesignTokens.inkTertiary;
+        statusColor = AppDesignTokens.primaryEmerald;
         break;
     }
 
@@ -632,8 +636,16 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
         vertical: AppDesignTokens.spaceSm,
       ),
       decoration: BoxDecoration(
-        color: statusColor.withValues(alpha: 0.08),
-        borderRadius: AppDesignTokens.borderRadiusMd,
+        gradient: isAccepted ? AppDesignTokens.brandHeroGradient : null,
+        color: isAccepted
+            ? null
+            : (errand.status == OrderStatus.open
+                ? AppDesignTokens.secondarySoft
+                : AppDesignTokens.emeraldSoftBg),
+        borderRadius: AppDesignTokens.borderRadiusDefault,
+        border: isAccepted
+            ? null
+            : Border.all(color: statusColor.withValues(alpha: 0.35)),
       ),
       child: Row(
         children: [
@@ -644,7 +656,7 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
               estimateText,
               style: AppDesignTokens.sm(
                 color: statusColor,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w700,
                 tabular: true,
               ),
             ),
@@ -678,7 +690,7 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
           foregroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(vertical: AppDesignTokens.spaceMd),
           shape: const RoundedRectangleBorder(
-            borderRadius: AppDesignTokens.borderRadiusMd,
+            borderRadius: AppDesignTokens.borderRadiusPill,
           ),
           elevation: 0,
         ),
@@ -709,7 +721,8 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
           padding: const EdgeInsets.all(AppDesignTokens.sectionSpacingLg),
           children: [
             const SizedBox(height: AppDesignTokens.cardPadding),
-            FadeSlideEntry(
+            KineticPopEntry(
+              index: 0,
               child: EmptyStateView(
                 title: 'Belum Ada Permintaan',
                 message: _selectedFilter == StatusFilter.all
@@ -744,7 +757,7 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
         itemCount: filtered.length,
         itemBuilder: (context, index) {
           final errand = filtered[index];
-          return FadeSlideEntry.staggered(
+          return KineticPopEntry(
             key: ValueKey('req_${errand.id}_$index'),
             index: index,
             child: Padding(
@@ -802,7 +815,8 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
           padding: const EdgeInsets.all(AppDesignTokens.sectionSpacingLg),
           children: [
             const SizedBox(height: AppDesignTokens.cardPadding),
-            FadeSlideEntry(
+            KineticPopEntry(
+              index: 0,
               child: EmptyStateView(
                 title: 'Belum Ada Tugas Belanja',
                 message: _selectedFilter == StatusFilter.all
@@ -841,7 +855,7 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
         itemCount: filtered.length,
         itemBuilder: (context, index) {
           final errand = filtered[index];
-          return FadeSlideEntry.staggered(
+          return KineticPopEntry(
             key: ValueKey('task_${errand.id}_$index'),
             index: index,
             child: Padding(
@@ -886,21 +900,22 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
     final errandFeedAsync = ref.watch(errandFeedNotifierProvider);
     final currentUser = AuthService.instance.currentUser;
     final currentUserName = currentUser?.name ?? 'Muhammad Naufal Fahrel';
-    final topInset = MediaQuery.paddingOf(context).top;
 
     return Scaffold(
-      backgroundColor: AppDesignTokens.surfaceWhite,
-      body: Column(
-        children: [
-          // 1. Standardized Curved Emerald Atmospheric Header + Frosted Switcher
-          EmeraldStageHeader(
-            padding: EdgeInsets.fromLTRB(
-              AppDesignTokens.pageMargin,
-              topInset + AppDesignTokens.spaceMd,
-              AppDesignTokens.pageMargin,
-              AppDesignTokens.cardPadding,
-            ),
-            child: Center(
+      backgroundColor: AppDesignTokens.scaffoldBg,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            // 1. Flat Header + Pill Dual-Tab Switcher
+            Container(
+              color: AppDesignTokens.scaffoldBg,
+              padding: const EdgeInsets.fromLTRB(
+                AppDesignTokens.pageMargin,
+                AppDesignTokens.spaceMd,
+                AppDesignTokens.pageMargin,
+                AppDesignTokens.spaceSm,
+              ),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(
                   maxWidth: ResponsiveContainer.standardMaxWidth,
@@ -911,20 +926,6 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
                   children: [
                     Row(
                       children: [
-                        Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.16),
-                            borderRadius: AppDesignTokens.borderRadiusSm,
-                          ),
-                          child: const Icon(
-                            PhosphorIconsBold.receipt,
-                            size: 18,
-                            color: Colors.white,
-                          ),
-                        ),
-                        const SizedBox(width: AppDesignTokens.spaceMd),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -933,59 +934,105 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
                                 'Manajemen Pesanan',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: AppDesignTokens.subhead(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: -0.25,
+                                style: AppDesignTokens.headline(
+                                  color: AppDesignTokens.inkPrimary,
+                                  fontWeight: FontWeight.w700,
+                                  tabular: false,
                                 ),
                               ),
-                              const SizedBox(height: 1),
                               Text(
                                 'Pantau permintaan & tugas antar komuter',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppDesignTokens.xs(
-                                  color: AppDesignTokens.emeraldMutedBorder,
-                                  fontWeight: FontWeight.w500,
+                                  color: AppDesignTokens.inkMuted,
                                 ),
                               ),
                             ],
                           ),
                         ),
                         const SizedBox(width: AppDesignTokens.spaceSm),
-                        FrostedCircleIcon(
-                          icon: PhosphorIconsBold.arrowsClockwise,
-                          tooltip: 'Muat Ulang Pesanan',
-                          size: 38,
-                          onPressed: () {
-                            ref
-                                .read(errandFeedNotifierProvider.notifier)
-                                .loadErrands();
-                          },
+                        ElasticTapScale(
+                          onTap: () => Navigator.of(context)
+                              .pushNamed(AppRoutes.createErrand),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppDesignTokens.spaceMd,
+                              vertical: AppDesignTokens.spaceSm,
+                            ),
+                            decoration: const BoxDecoration(
+                              color: AppDesignTokens.primaryEmerald,
+                              borderRadius: AppDesignTokens.borderRadiusPill,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  PhosphorIconsBold.plus,
+                                  size: 14,
+                                  color: Colors.white,
+                                ),
+                                const SizedBox(width: AppDesignTokens.spaceXs),
+                                Text(
+                                  'Baru',
+                                  style: AppDesignTokens.xs(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: AppDesignTokens.spaceXs),
+                        Tooltip(
+                          message: 'Muat Ulang Pesanan',
+                          child: InkWell(
+                            onTap: () {
+                              ref
+                                  .read(errandFeedNotifierProvider.notifier)
+                                  .loadErrands();
+                            },
+                            borderRadius: AppDesignTokens.borderRadiusPill,
+                            child: Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: AppDesignTokens.surfaceWhite,
+                                shape: BoxShape.circle,
+                                border: AppDesignTokens.flatHairline(),
+                              ),
+                              child: const Icon(
+                                PhosphorIconsBold.arrowsClockwise,
+                                size: 18,
+                                color: AppDesignTokens.inkPrimary,
+                              ),
+                            ),
+                          ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: AppDesignTokens.cardPadding),
+                    const SizedBox(height: AppDesignTokens.spaceMd),
 
-                    // Frosted Dual-Mode Tab Switcher (matching Homepage's stage switcher)
+                    // Pill Dual-Tab Switcher
                     Container(
                       padding: const EdgeInsets.all(AppDesignTokens.spaceXs),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.14),
+                        color: AppDesignTokens.surfaceWhite,
                         borderRadius: AppDesignTokens.borderRadiusPill,
+                        border: AppDesignTokens.flatHairline(),
                       ),
                       child: SizedBox(
                         height: 40,
                         child: TabBar(
                           controller: _tabController,
                           indicatorSize: TabBarIndicatorSize.tab,
-                          indicator: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.22),
+                          indicator: const BoxDecoration(
+                            color: AppDesignTokens.primaryEmerald,
                             borderRadius: AppDesignTokens.borderRadiusPill,
                           ),
                           labelColor: Colors.white,
-                          unselectedLabelColor:
-                              Colors.white.withValues(alpha: 0.78),
+                          unselectedLabelColor: AppDesignTokens.inkMuted,
                           dividerColor: Colors.transparent,
                           labelPadding: const EdgeInsets.symmetric(
                             horizontal: AppDesignTokens.spaceSm,
@@ -995,8 +1042,8 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
                             fontWeight: FontWeight.w700,
                           ),
                           unselectedLabelStyle: AppDesignTokens.xs(
-                            color: Colors.white.withValues(alpha: 0.78),
-                            fontWeight: FontWeight.w500,
+                            color: AppDesignTokens.inkMuted,
+                            fontWeight: FontWeight.w600,
                           ),
                           tabs: const [
                             Tab(
@@ -1041,52 +1088,52 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
                 ),
               ),
             ),
-          ),
 
-          // 2. Clean White Lower Canvas (Status Filter Chips + Orders Feed)
-          Expanded(
-            child: ResponsiveContainer(
-              maxWidth: ResponsiveContainer.standardMaxWidth,
-              child: Column(
-                children: [
-                  _buildStatusFilterChips(),
-                  Expanded(
-                    child: errandFeedAsync.when(
-                      loading: () => const LoadingStateView(
-                        message: 'Memuat daftar pesanan titipan...',
-                        color: AppDesignTokens.primaryEmerald,
+            // 2. Status Filter Chips + Orders Feed
+            Expanded(
+              child: ResponsiveContainer(
+                maxWidth: ResponsiveContainer.standardMaxWidth,
+                child: Column(
+                  children: [
+                    _buildStatusFilterChips(),
+                    Expanded(
+                      child: errandFeedAsync.when(
+                        loading: () => const LoadingStateView(
+                          message: 'Memuat daftar pesanan titipan...',
+                          color: AppDesignTokens.primaryEmerald,
+                        ),
+                        error: (err, _) => ErrorStateView(
+                          title: 'Gagal Memuat Pesanan',
+                          message: err.toString(),
+                          onRetry: () => ref
+                              .read(errandFeedNotifierProvider.notifier)
+                              .loadErrands(),
+                        ),
+                        data: (errands) {
+                          return TabBarView(
+                            controller: _tabController,
+                            children: [
+                              _buildMyRequestsTab(
+                                errands,
+                                currentUserName,
+                                currentUserId: currentUser?.id,
+                              ),
+                              _buildRunnerTasksTab(
+                                errands,
+                                currentUserName,
+                                currentUserId: currentUser?.id,
+                              ),
+                            ],
+                          );
+                        },
                       ),
-                      error: (err, _) => ErrorStateView(
-                        title: 'Gagal Memuat Pesanan',
-                        message: err.toString(),
-                        onRetry: () => ref
-                            .read(errandFeedNotifierProvider.notifier)
-                            .loadErrands(),
-                      ),
-                      data: (errands) {
-                        return TabBarView(
-                          controller: _tabController,
-                          children: [
-                            _buildMyRequestsTab(
-                              errands,
-                              currentUserName,
-                              currentUserId: currentUser?.id,
-                            ),
-                            _buildRunnerTasksTab(
-                              errands,
-                              currentUserName,
-                              currentUserId: currentUser?.id,
-                            ),
-                          ],
-                        );
-                      },
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

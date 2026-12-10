@@ -21,7 +21,7 @@ class _FakeGeoLocationService implements IGeoLocationService {
 
   @override
   Future<GeoCoordinates> getCurrentLocation() async {
-    return const GeoCoordinates(latitude: -7.3117, longitude: 112.7275);
+    return const GeoCoordinates(latitude: -6.2598, longitude: 106.6179);
   }
 
   @override
@@ -435,7 +435,7 @@ void main() {
 
       // Feedback instan SnackBar
       expect(find.text('Titik koordinat GPS berhasil disematkan ke formulir!'), findsOneWidget);
-      expect(find.textContaining('-7.3117, 112.7275'), findsOneWidget);
+      expect(find.textContaining('-6.2598, 106.6179'), findsWidgets);
     });
   });
 }

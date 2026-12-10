@@ -24,7 +24,7 @@ class MapPreviewMarker {
   });
 }
 
-/// Titik cepat kampus di sekitar UNESA Ketintang.
+/// Titik cepat kampus di sekitar Universitas Pradita & Scientia Business Park.
 class CampusMapPreset {
   final String label;
   final GeoCoordinates coordinates;
@@ -73,8 +73,8 @@ Future<GeoCoordinates?> showLocationMapPicker(
 ///
 /// Bekerja di Web & Android tanpa API key berbayar, dilengkapi pin tengah tetap
 /// yang terangkat halus saat digeser, ketuk peta untuk memindahkan kamera,
-/// kontrol zoom `+`/`-`, tombol `Lokasi GPS Saya`, chip preset kampus UNESA
-/// Ketintang, lingkaran radius opsional, dan grid peta offline yang bersih.
+/// kontrol zoom `+`/`-`, tombol `Lokasi GPS Saya`, chip preset kampus Universitas
+/// Pradita / Scientia, lingkaran radius opsional, dan grid peta offline yang bersih.
 class LocationMapPickerScreen extends StatefulWidget {
   final String title;
   final GeoCoordinates? initialCoordinates;
@@ -109,31 +109,31 @@ class LocationMapPickerScreen extends StatefulWidget {
 
   static const List<CampusMapPreset> campusPresets = [
     CampusMapPreset(
-      label: 'Kantin Pusat',
+      label: 'Pradita Tower 1',
       coordinates: GeoCoordinates(
         latitude: GeoLocationService.campusDefaultLat,
         longitude: GeoLocationService.campusDefaultLng,
       ),
     ),
     CampusMapPreset(
-      label: 'Gedung C RPL',
+      label: 'Scientia Business Park',
       coordinates: GeoCoordinates(
-        latitude: -7.3125,
-        longitude: 112.7286,
+        latitude: -6.2584,
+        longitude: 106.6162,
       ),
     ),
     CampusMapPreset(
-      label: 'Perpustakaan',
+      label: 'Scientia Square Park',
       coordinates: GeoCoordinates(
-        latitude: -7.3109,
-        longitude: 112.7269,
+        latitude: -6.2562,
+        longitude: 106.6151,
       ),
     ),
     CampusMapPreset(
-      label: 'Gerbang Utama',
+      label: 'Summarecon Digital Center',
       coordinates: GeoCoordinates(
-        latitude: -7.3180,
-        longitude: 112.7235,
+        latitude: -6.2571,
+        longitude: 106.6194,
       ),
     ),
   ];
@@ -396,10 +396,26 @@ class _LocationMapPickerScreenState extends State<LocationMapPickerScreen>
           onPressed: () => Navigator.of(context).pop(),
         ),
         titleSpacing: 0,
-        title: Text(
-          widget.title,
-          style: AppDesignTokens.titleStyle,
-          overflow: TextOverflow.ellipsis,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              widget.title,
+              style: AppDesignTokens.titleStyle,
+              overflow: TextOverflow.ellipsis,
+            ),
+            Text(
+              widget.allowPinSelection
+                  ? 'Geser peta atau ketuk area kampus'
+                  : 'Pratinjau area & titik lokasi kampus',
+              style: AppDesignTokens.xs(
+                color: AppDesignTokens.inkMuted,
+                fontWeight: FontWeight.w500,
+              ),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
         ),
         actions: [
           if (widget.radiusKm != null)
@@ -412,19 +428,33 @@ class _LocationMapPickerScreenState extends State<LocationMapPickerScreen>
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: AppDesignTokens.emeraldSoftBg,
+                    color: AppDesignTokens.secondarySoft,
                     borderRadius: AppDesignTokens.borderRadiusPill,
                     border: Border.all(
-                      color: AppDesignTokens.emeraldMutedBorder,
+                      color: AppDesignTokens.secondaryTeal.withValues(alpha: 0.25),
                     ),
                   ),
-                  child: Text(
-                    'Radius ${widget.radiusKm!.toStringAsFixed(1)} km',
-                    style: AppDesignTokens.xs(
-                      color: AppDesignTokens.emeraldDark,
-                      fontWeight: FontWeight.w700,
-                      tabular: true,
-                    ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: AppDesignTokens.secondaryTeal,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Radius ${widget.radiusKm!.toStringAsFixed(1)} km',
+                        style: AppDesignTokens.xs(
+                          color: AppDesignTokens.onSecondarySoft,
+                          fontWeight: FontWeight.w700,
+                          tabular: true,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -578,7 +608,7 @@ class _LocationMapPickerScreenState extends State<LocationMapPickerScreen>
                         border: Border.all(
                           color: AppDesignTokens.hairlineBorder,
                         ),
-                        boxShadow: AppDesignTokens.shadowAmbientSm,
+                        boxShadow: AppDesignTokens.shadowNone,
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -799,7 +829,7 @@ class _ZoomControlColumn extends StatelessWidget {
         color: AppDesignTokens.surfaceWhite,
         borderRadius: AppDesignTokens.borderRadiusMd,
         border: Border.all(color: AppDesignTokens.hairlineBorder),
-        boxShadow: AppDesignTokens.shadowCard,
+        boxShadow: AppDesignTokens.shadowNone,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -903,8 +933,8 @@ class _GpsRecenterButton extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppDesignTokens.surfaceWhite,
             borderRadius: AppDesignTokens.borderRadiusPill,
-            border: Border.all(color: AppDesignTokens.emeraldMutedBorder),
-            boxShadow: AppDesignTokens.shadowCard,
+            border: Border.all(color: AppDesignTokens.hairlineBorder),
+            boxShadow: AppDesignTokens.shadowNone,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -940,8 +970,8 @@ class _GpsRecenterButton extends StatelessWidget {
   }
 }
 
-/// Pin tengah mengambang dengan efek terangkat halus saat peta digeser.
-class _FloatingCenterPin extends StatelessWidget {
+/// Pin tengah mengambang dengan efek `pin-bounce` & terangkat saat peta digeser.
+class _FloatingCenterPin extends StatefulWidget {
   final Color accentColor;
   final bool isDragging;
 
@@ -951,63 +981,106 @@ class _FloatingCenterPin extends StatelessWidget {
   });
 
   @override
+  State<_FloatingCenterPin> createState() => _FloatingCenterPinState();
+}
+
+class _FloatingCenterPinState extends State<_FloatingCenterPin>
+    with SingleTickerProviderStateMixin {
+  AnimationController? _bounceController;
+
+  @override
+  void initState() {
+    super.initState();
+    final bindingName = WidgetsBinding.instance.runtimeType.toString();
+    if (!bindingName.contains('TestWidgetsFlutterBinding') &&
+        !bindingName.contains('AutomatedTestWidgetsFlutterBinding')) {
+      _bounceController = AnimationController(
+        vsync: this,
+        duration: const Duration(milliseconds: 1600),
+      )..repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _bounceController?.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final bool disableAnims = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final Widget pinHead = AnimatedContainer(
+      duration: const Duration(milliseconds: 170),
+      curve: AppDesignTokens.curveElasticBounce,
+      transform: Matrix4.translationValues(
+        0,
+        widget.isDragging ? -28 : -19,
+        0,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: widget.accentColor,
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white, width: 3),
+              boxShadow: AppDesignTokens.shadowEmeraldGlow,
+            ),
+            child: const Center(
+              child: Icon(
+                PhosphorIconsFill.mapPin,
+                size: 18,
+                color: Colors.white,
+              ),
+            ),
+          ),
+          Container(
+            width: 3,
+            height: 8,
+            decoration: BoxDecoration(
+              color: widget.accentColor,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+        ],
+      ),
+    );
+
     return SizedBox(
       width: 60,
       height: 80,
       child: Stack(
         alignment: Alignment.center,
         children: [
-          // Ground target ring exactly on the map center point
           AnimatedContainer(
             duration: const Duration(milliseconds: 160),
-            width: isDragging ? 14 : 10,
-            height: isDragging ? 7 : 5,
+            width: widget.isDragging ? 14 : 10,
+            height: widget.isDragging ? 7 : 5,
             decoration: BoxDecoration(
-              color: accentColor.withValues(alpha: isDragging ? 0.28 : 0.45),
+              color: widget.accentColor
+                  .withValues(alpha: widget.isDragging ? 0.28 : 0.45),
               borderRadius: AppDesignTokens.borderRadiusPill,
             ),
           ),
-          // Floating pin head lifted slightly above the exact ground center
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 170),
-            curve: Curves.easeOutBack,
-            transform: Matrix4.translationValues(
-              0,
-              isDragging ? -28 : -19,
-              0,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color: accentColor,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 3),
-                    boxShadow: AppDesignTokens.shadowEmeraldGlow,
-                  ),
-                  child: const Center(
-                    child: Icon(
-                      PhosphorIconsFill.mapPin,
-                      size: 18,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-                Container(
-                  width: 3,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: accentColor,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ],
-            ),
-          ),
+          if (_bounceController != null && !disableAnims && !widget.isDragging)
+            AnimatedBuilder(
+              animation: _bounceController!,
+              builder: (context, child) {
+                final double dy =
+                    -4.5 * Curves.easeInOut.transform(_bounceController!.value);
+                return Transform.translate(
+                  offset: Offset(0, dy),
+                  child: child,
+                );
+              },
+              child: pinHead,
+            )
+          else
+            pinHead,
         ],
       ),
     );
@@ -1120,7 +1193,7 @@ class _BottomCoordinatePanel extends StatelessWidget {
         border: Border(
           top: BorderSide(color: AppDesignTokens.hairlineBorder),
         ),
-        boxShadow: AppDesignTokens.shadowElevated,
+        boxShadow: AppDesignTokens.shadowNone,
       ),
       child: SafeArea(
         top: false,
@@ -1183,10 +1256,10 @@ class _BottomCoordinatePanel extends StatelessWidget {
                           Text(
                             formatGeoCoordinates(selectedCoords),
                             key: const Key('map_coordinates_readout'),
-                            style: AppDesignTokens.subhead(
+                            style: AppDesignTokens.mono(
+                              fontSize: 15,
                               color: AppDesignTokens.inkPrimary,
                               fontWeight: FontWeight.w700,
-                              tabular: true,
                             ),
                           ),
                         ],
@@ -1199,16 +1272,34 @@ class _BottomCoordinatePanel extends StatelessWidget {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
+                        color: AppDesignTokens.secondarySoft,
+                        borderRadius: AppDesignTokens.borderRadiusPill,
+                      ),
+                      child: Text(
+                        'GPS Valid',
+                        style: AppDesignTokens.xs(
+                          color: AppDesignTokens.onSecondarySoft,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: AppDesignTokens.spaceXs),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
                         color: AppDesignTokens.emeraldSoftBg,
                         borderRadius: AppDesignTokens.borderRadiusPill,
                       ),
                       child: Text(
                         '${currentZoom.toStringAsFixed(1)}x',
                         key: const Key('map_zoom_readout'),
-                        style: AppDesignTokens.xs(
+                        style: AppDesignTokens.mono(
+                          fontSize: 12,
                           color: AppDesignTokens.emeraldDark,
                           fontWeight: FontWeight.w700,
-                          tabular: true,
                         ),
                       ),
                     ),

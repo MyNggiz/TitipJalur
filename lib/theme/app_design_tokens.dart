@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
-/// Unified design tokens for TitipJalur.
+/// Unified Modern Expressive Flat Design tokens for TitipJalur (Google Stitch).
 ///
-/// Anchors the typographic scale to the Golden Ratio ([phi] = 1.61803398875)
-/// around a 14dp [fontSizeBody] baseline, paired with standardized spacing,
-/// border radii, neutral surfaces, and soft ambient elevation shadows.
+/// Anchored to Golden Ratio typography (`12 → 14 → 16 → 19 → 24 → 31 → 50`)
+/// with Outfit display headings, Manrope UI copy, JetBrainsMono metrics,
+/// Fibonacci spacing (`5, 8, 13, 21, 34, 55`), and Mineral Alabaster + Deep
+/// Emerald / Ocean Teal flat tonal layering.
 class AppDesignTokens {
   AppDesignTokens._();
 
@@ -12,107 +13,117 @@ class AppDesignTokens {
   // Golden Ratio Constants & Typographic Scale
   // ---------------------------------------------------------------------------
 
-  /// Golden Ratio mathematical constant.
   static const double phi = 1.61803398875;
-
-  /// Half-step golden ratio (phi^(1/2)).
   static const double sqrtPhi = 1.27201964951;
-
-  /// Quarter-step golden ratio (phi^(1/4)).
   static const double quarterPhi = 1.12783848543;
 
-  /// Anchor baseline font size (dp).
   static const double fontBodyBase = 14.0;
 
-  /// Exact deterministic sizes derived from [fontBodyBase] * [phi]^(k/4):
-  /// - xs / caption : 14 / phi^(1/2) = 11.006 -> 11.0
-  /// - sm / meta    : 14 / phi^(1/4) = 12.413 -> 12.5
-  /// - body         : 14 * phi^0     = 14.000 -> 14.0
-  /// - subhead      : 14 * phi^(1/4) = 15.790 -> 16.0
-  /// - title        : 14 * phi^(1/2) = 17.808 -> 18.0
-  /// - headline     : 14 * phi^1     = 22.652 -> 22.5
-  /// - display      : 14 * phi^(3/2) = 28.814 -> 29.0
-  static const double fontSizeXs = 11.0;
+  static const double fontSizeXs = 12.0;
   static const double fontSizeCaption = fontSizeXs;
-  static const double fontSizeSm = 12.5;
+  static const double fontSizeSm = 12.0;
   static const double fontSizeMeta = fontSizeSm;
   static const double fontSizeBody = fontBodyBase;
   static const double fontSizeSubhead = 16.0;
-  static const double fontSizeTitle = 18.0;
-  static const double fontSizeHeadline = 22.5;
-  static const double fontSizeDisplay = 29.0;
+  static const double fontSizeTitle = 19.0;
+  static const double fontSizeHeadline = 24.0;
+  static const double fontSizeDisplay = 31.0;
+  static const double fontSizeDisplayDesktop = 50.0;
 
-  /// Golden-ratio-informed line heights.
-  static const double lineHeightTight = 1.18;
-  static const double lineHeightHeadline = 1.24; // ~ 2 / phi
-  static const double lineHeightTitle = 1.32;
-  static const double lineHeightSubhead = 1.38; // ~ 2 - 1 / phi
-  static const double lineHeightMeta = 1.40;
-  static const double lineHeightBody = 1.50;
+  static const double lineHeightTight = 1.25;
+  static const double lineHeightHeadline = 1.29;
+  static const double lineHeightTitle = 1.37;
+  static const double lineHeightSubhead = 1.38;
+  static const double lineHeightMeta = 1.50;
+  static const double lineHeightBody = 1.57;
   static const double lineHeightGolden = phi;
 
-  static const String fontFamily = 'Roboto';
+  static const String displayFontFamily = 'Outfit';
+  static const String fontFamily = 'Manrope';
+  static const String monoFontFamily = 'JetBrainsMono';
 
-  /// Tabular numeric figures for aligned prices, distances, and counters.
   static const List<FontFeature> tabularFigures = [
     FontFeature.tabularFigures(),
   ];
 
   // ---------------------------------------------------------------------------
-  // Core Color Tokens
+  // Stitch Mineral Alabaster, Deep Emerald & Ocean Teal Palette
   // ---------------------------------------------------------------------------
 
-  static const Color primaryEmerald = Color(0xFF059669);
-  static const Color emeraldDark = Color(0xFF064E3B);
-  static const Color emeraldDeep = Color(0xFF022C22);
-  static const Color emeraldBright = Color(0xFF10B981);
-  static const Color emeraldSoftBg = Color(0xFFECFDF5);
-  static const Color emeraldMutedBorder = Color(0xFFA7F3D0);
+  static const Color primaryEmerald = Color(0xFF004532);
+  static const Color emeraldDark = Color(0xFF065F46);
+  static const Color emeraldDeep = Color(0xFF003828);
+  static const Color emeraldBright = Color(0xFF006A61);
+  static const Color emeraldSoftBg = Color(0xFFE6F7F0);
+  static const Color emeraldMutedBorder = Color(0xFFD1FAE5);
+  static const Color onPrimaryContainer = Color(0xFFD1FAE5);
 
-  static const Color inkStrong = Color(0xFF09090B);
-  static const Color inkPrimary = Color(0xFF111827);
-  static const Color inkSecondary = Color(0xFF374151);
-  static const Color inkTertiary = Color(0xFF4B5563);
-  static const Color inkMuted = Color(0xFF6B7280);
-  static const Color inkSubtle = Color(0xFF9CA3AF);
+  static const Color secondaryTeal = Color(0xFF006A61);
+  static const Color secondaryContainer = Color(0xFF0D9488);
+  static const Color secondarySoft = Color(0xFFE6FAF7);
+  static const Color onSecondarySoft = Color(0xFF003732);
 
-  static const Color scaffoldBg = Color(0xFFF6F7F9);
+  static const Color tertiaryAmber = Color(0xFF9B4500);
+  static const Color tertiarySoft = Color(0xFFFFF3EB);
+  static const Color onTertiarySoft = Color(0xFF532200);
+
+  static const Color inkStrong = Color(0xFF181C1A);
+  static const Color inkPrimary = Color(0xFF181C1A);
+  static const Color inkSecondary = Color(0xFF3F4944);
+  static const Color inkTertiary = Color(0xFF3F4944);
+  static const Color inkMuted = Color(0xFF6F7973);
+  static const Color inkSubtle = Color(0xFF6F7973);
+
+  static const Color scaffoldBg = Color(0xFFF7FAF6);
   static const Color surfaceWhite = Color(0xFFFFFFFF);
-  static const Color surfaceSubtle = Color(0xFFF8FAFC);
-  static const Color surfaceMuted = Color(0xFFF1F5F9);
-  static const Color hairlineBorder = Color(0xFFECEEF2);
-  static const Color hairlineSubtle = Color(0xFFF1F5F9);
+  static const Color surfaceSubtle = Color(0xFFF1F4F0);
+  static const Color surfaceMuted = Color(0xFFECEFEB);
+  static const Color surfaceHigh = Color(0xFFE6E9E5);
+  static const Color hairlineBorder = Color(0xFFDCE3DE);
+  static const Color hairlineSubtle = Color(0xFFECEFEB);
 
-  static const Color successText = Color(0xFF047857);
-  static const Color successBg = Color(0xFFECFDF5);
+  static const Color successText = Color(0xFF15803D);
+  static const Color successBg = Color(0xFFDCFCE7);
+  static const Color onSuccessContainer = Color(0xFF14532D);
+
   static const Color warningText = Color(0xFFB45309);
   static const Color warningBg = Color(0xFFFEF3C7);
-  static const Color dangerText = Color(0xFFDC2626);
-  static const Color dangerBg = Color(0xFFFEF2F2);
+  static const Color onWarningContainer = Color(0xFF78350F);
+
+  static const Color dangerText = Color(0xFFBA1A1A);
+  static const Color dangerBg = Color(0xFFFFDAD6);
+  static const Color onDangerContainer = Color(0xFF93000A);
+
+  static const LinearGradient brandHeroGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [primaryEmerald, secondaryTeal],
+  );
 
   // ---------------------------------------------------------------------------
-  // Standardized Spacing
+  // Fibonacci / Golden Ratio Spacing (5, 8, 13, 21, 34, 55)
   // ---------------------------------------------------------------------------
 
-  static const double spaceXs = 4.0;
+  static const double spaceXs = 5.0;
   static const double elementSpacingSm = 8.0;
   static const double spaceSm = elementSpacingSm;
-  static const double elementSpacingMd = 12.0;
+  static const double elementSpacingMd = 13.0;
   static const double spaceMd = elementSpacingMd;
 
-  /// Standard horizontal page gutter (16dp).
-  static const double pageMargin = 16.0;
+  /// Standard horizontal page gutter (`21dp` Fibonacci step).
+  static const double pageMargin = 21.0;
 
-  /// Standard interior padding for cards and bento containers (16dp).
-  static const double cardPadding = 16.0;
-  static const double spaceLg = 16.0;
+  /// Standard card padding (`21dp`) and compact inner padding (`13dp`).
+  static const double cardPadding = 21.0;
+  static const double cardCompactPadding = 13.0;
+  static const double spaceLg = 21.0;
 
-  /// Standard vertical separation between sections (20dp / 24dp).
-  static const double sectionSpacing = 20.0;
-  static const double spaceXl = sectionSpacing;
-  static const double sectionSpacingLg = 24.0;
-  static const double space2xl = sectionSpacingLg;
-  static const double space3xl = 32.0;
+  /// Vertical section separation (`21dp` / `34dp` / `55dp`).
+  static const double sectionSpacing = 21.0;
+  static const double spaceXl = 34.0;
+  static const double sectionSpacingLg = 34.0;
+  static const double space2xl = 34.0;
+  static const double space3xl = 55.0;
 
   static const EdgeInsets pageHorizontalInsets = EdgeInsets.symmetric(
     horizontal: pageMargin,
@@ -128,17 +139,22 @@ class AppDesignTokens {
   );
 
   // ---------------------------------------------------------------------------
-  // Border Radii (20 / 16 / 12 / 999)
+  // Concentric Radii (8 / 13 / 21 / 26 / 34 / 9999)
   // ---------------------------------------------------------------------------
 
-  static const double radiusSm = 12.0;
-  static const double radiusMd = 16.0;
-  static const double radiusLg = 20.0;
-  static const double radiusCard = radiusLg;
-  static const double radiusPill = 999.0;
+  static const double radiusSm = 8.0;
+  static const double radiusDefault = 13.0;
+  static const double radiusMd = 21.0;
+  static const double radiusLg = 26.0;
+  static const double radiusCard = radiusMd;
+  static const double radiusXl = 34.0;
+  static const double radiusPill = 9999.0;
 
   static const BorderRadius borderRadiusSm = BorderRadius.all(
     Radius.circular(radiusSm),
+  );
+  static const BorderRadius borderRadiusDefault = BorderRadius.all(
+    Radius.circular(radiusDefault),
   );
   static const BorderRadius borderRadiusMd = BorderRadius.all(
     Radius.circular(radiusMd),
@@ -146,79 +162,49 @@ class AppDesignTokens {
   static const BorderRadius borderRadiusLg = BorderRadius.all(
     Radius.circular(radiusLg),
   );
-  static const BorderRadius borderRadiusCard = borderRadiusLg;
+  static const BorderRadius borderRadiusCard = borderRadiusMd;
+  static const BorderRadius borderRadiusXl = BorderRadius.all(
+    Radius.circular(radiusXl),
+  );
   static const BorderRadius borderRadiusPill = BorderRadius.all(
     Radius.circular(radiusPill),
   );
 
   // ---------------------------------------------------------------------------
-  // Soft Ambient Elevation Shadows (replaces heavy card borders)
+  // Pure Flat Color Blocking & Tonal Layering (no heavy shadows)
   // ---------------------------------------------------------------------------
 
   static const List<BoxShadow> shadowNone = [];
-
-  static const List<BoxShadow> shadowAmbientSm = [
-    BoxShadow(
-      color: Color(0x0A0F172A),
-      blurRadius: 12,
-      offset: Offset(0, 4),
-      spreadRadius: -2,
-    ),
-    BoxShadow(
-      color: Color(0x050F172A),
-      blurRadius: 4,
-      offset: Offset(0, 1),
-      spreadRadius: 0,
-    ),
-  ];
-
-  static const List<BoxShadow> shadowCard = [
-    BoxShadow(
-      color: Color(0x0D0F172A),
-      blurRadius: 20,
-      offset: Offset(0, 8),
-      spreadRadius: -4,
-    ),
-    BoxShadow(
-      color: Color(0x060F172A),
-      blurRadius: 6,
-      offset: Offset(0, 2),
-      spreadRadius: 0,
-    ),
-  ];
-
+  static const List<BoxShadow> shadowAmbientSm = [];
+  static const List<BoxShadow> shadowCard = [];
   static const List<BoxShadow> shadowElevated = [
     BoxShadow(
-      color: Color(0x140F172A),
-      blurRadius: 28,
-      offset: Offset(0, 12),
-      spreadRadius: -6,
-    ),
-    BoxShadow(
-      color: Color(0x080F172A),
-      blurRadius: 10,
-      offset: Offset(0, 4),
-      spreadRadius: 0,
+      color: Color(0x0D181C1A),
+      blurRadius: 12,
+      offset: Offset(0, -2),
     ),
   ];
+  static const List<BoxShadow> shadowEmeraldGlow = [];
 
-  static const List<BoxShadow> shadowEmeraldGlow = [
-    BoxShadow(
-      color: Color(0x22059669),
-      blurRadius: 20,
-      offset: Offset(0, 8),
-      spreadRadius: -4,
-    ),
-    BoxShadow(
-      color: Color(0x0A059669),
-      blurRadius: 6,
-      offset: Offset(0, 2),
-      spreadRadius: 0,
-    ),
-  ];
+  static Border flatHairline([Color color = hairlineBorder]) =>
+      Border.all(color: color, width: 1.0);
 
   // ---------------------------------------------------------------------------
-  // TextStyle Presets & Helpers
+  // Motion Timings & Curves
+  // ---------------------------------------------------------------------------
+
+  static const Duration motionStateChange = Duration(milliseconds: 150);
+  static const Duration motionElasticBounce = Duration(milliseconds: 320);
+  static const Duration motionSurfaceEnter = Duration(milliseconds: 280);
+  static const Duration motionSurfaceExit = Duration(milliseconds: 180);
+
+  static const Curve curveStateChange = Cubic(0.22, 1.0, 0.36, 1.0);
+  static const Curve curveElasticBounce = Cubic(0.34, 1.56, 0.64, 1.0);
+  static const Curve curveSurfaceEnter = Cubic(0.16, 1.0, 0.3, 1.0);
+  static const Curve curveSurfaceExit = Cubic(0.4, 0.0, 1.0, 1.0);
+
+  // ---------------------------------------------------------------------------
+  // TextStyle Presets & Helpers (Outfit Display, Manrope Body, JetBrainsMono)
   // ---------------------------------------------------------------------------
 
   static const TextStyle xsStyle = TextStyle(
@@ -226,6 +212,7 @@ class AppDesignTokens {
     fontSize: fontSizeXs,
     fontWeight: FontWeight.w500,
     height: lineHeightMeta,
+    letterSpacing: 0.1,
     color: inkMuted,
   );
 
@@ -234,8 +221,9 @@ class AppDesignTokens {
   static const TextStyle smStyle = TextStyle(
     fontFamily: fontFamily,
     fontSize: fontSizeSm,
-    fontWeight: FontWeight.w500,
+    fontWeight: FontWeight.w700,
     height: lineHeightMeta,
+    letterSpacing: 0.15,
     color: inkSecondary,
   );
 
@@ -244,40 +232,39 @@ class AppDesignTokens {
   static const TextStyle bodyStyle = TextStyle(
     fontFamily: fontFamily,
     fontSize: fontSizeBody,
-    fontWeight: FontWeight.w400,
+    fontWeight: FontWeight.w500,
     height: lineHeightBody,
     color: inkPrimary,
   );
 
   static const TextStyle subheadStyle = TextStyle(
-    fontFamily: fontFamily,
+    fontFamily: displayFontFamily,
     fontSize: fontSizeSubhead,
-    fontWeight: FontWeight.w600,
+    fontWeight: FontWeight.w700,
     height: lineHeightSubhead,
-    letterSpacing: -0.15,
     color: inkPrimary,
   );
 
   static const TextStyle titleStyle = TextStyle(
-    fontFamily: fontFamily,
+    fontFamily: displayFontFamily,
     fontSize: fontSizeTitle,
     fontWeight: FontWeight.w700,
     height: lineHeightTitle,
-    letterSpacing: -0.25,
+    letterSpacing: -0.2,
     color: inkPrimary,
   );
 
   static const TextStyle headlineStyle = TextStyle(
-    fontFamily: fontFamily,
+    fontFamily: displayFontFamily,
     fontSize: fontSizeHeadline,
     fontWeight: FontWeight.w700,
     height: lineHeightHeadline,
-    letterSpacing: -0.35,
+    letterSpacing: -0.3,
     color: inkStrong,
   );
 
   static const TextStyle displayStyle = TextStyle(
-    fontFamily: fontFamily,
+    fontFamily: displayFontFamily,
     fontSize: fontSizeDisplay,
     fontWeight: FontWeight.w800,
     height: lineHeightTight,
@@ -285,6 +272,29 @@ class AppDesignTokens {
     color: inkStrong,
     fontFeatures: tabularFigures,
   );
+
+  static const TextStyle monoStyle = TextStyle(
+    fontFamily: monoFontFamily,
+    fontSize: fontSizeBody,
+    fontWeight: FontWeight.w600,
+    height: 1.43,
+    color: inkPrimary,
+    fontFeatures: tabularFigures,
+  );
+
+  static TextStyle mono({
+    Color? color,
+    double? fontSize,
+    FontWeight? fontWeight,
+    double? height,
+  }) {
+    return monoStyle.copyWith(
+      color: color,
+      fontSize: fontSize ?? fontSizeBody,
+      fontWeight: fontWeight,
+      height: height,
+    );
+  }
 
   static TextStyle xs({
     Color? color,
@@ -294,6 +304,7 @@ class AppDesignTokens {
     bool tabular = false,
   }) {
     return xsStyle.copyWith(
+      fontFamily: tabular ? monoFontFamily : fontFamily,
       color: color,
       fontWeight: fontWeight,
       height: height,
@@ -325,6 +336,7 @@ class AppDesignTokens {
     bool tabular = false,
   }) {
     return smStyle.copyWith(
+      fontFamily: tabular ? monoFontFamily : fontFamily,
       color: color,
       fontWeight: fontWeight,
       height: height,
@@ -356,6 +368,7 @@ class AppDesignTokens {
     bool tabular = false,
   }) {
     return bodyStyle.copyWith(
+      fontFamily: tabular ? monoFontFamily : fontFamily,
       color: color,
       fontWeight: fontWeight,
       height: height,
@@ -372,6 +385,7 @@ class AppDesignTokens {
     bool tabular = false,
   }) {
     return subheadStyle.copyWith(
+      fontFamily: tabular ? monoFontFamily : displayFontFamily,
       color: color,
       fontWeight: fontWeight,
       height: height,
@@ -388,6 +402,7 @@ class AppDesignTokens {
     bool tabular = false,
   }) {
     return titleStyle.copyWith(
+      fontFamily: tabular ? monoFontFamily : displayFontFamily,
       color: color,
       fontWeight: fontWeight,
       height: height,
@@ -404,6 +419,7 @@ class AppDesignTokens {
     bool tabular = false,
   }) {
     return headlineStyle.copyWith(
+      fontFamily: tabular ? monoFontFamily : displayFontFamily,
       color: color,
       fontWeight: fontWeight,
       height: height,
@@ -420,6 +436,7 @@ class AppDesignTokens {
     bool tabular = true,
   }) {
     return displayStyle.copyWith(
+      fontFamily: tabular ? monoFontFamily : displayFontFamily,
       color: color,
       fontWeight: fontWeight,
       height: height,
@@ -437,16 +454,16 @@ class AppDesignTokens {
         displayMedium: display(fontWeight: FontWeight.w700),
         displaySmall: headline(tabular: true),
         headlineLarge: headline(),
-        headlineMedium: headline(),
-        headlineSmall: title(),
+        headlineMedium: title(),
+        headlineSmall: subhead(),
         titleLarge: title(),
         titleMedium: subhead(),
         titleSmall: body(fontWeight: FontWeight.w700, color: inkPrimary),
-        bodyLarge: subhead(fontWeight: FontWeight.w400),
+        bodyLarge: subhead(fontWeight: FontWeight.w500),
         bodyMedium: body(),
-        bodySmall: sm(fontWeight: FontWeight.w400, color: inkMuted),
-        labelLarge: body(fontWeight: FontWeight.w600),
-        labelMedium: sm(fontWeight: FontWeight.w600),
-        labelSmall: xs(fontWeight: FontWeight.w600),
+        bodySmall: xs(color: inkSecondary),
+        labelLarge: body(fontWeight: FontWeight.w700),
+        labelMedium: sm(),
+        labelSmall: xs(fontWeight: FontWeight.w700),
       );
 }

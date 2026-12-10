@@ -79,6 +79,22 @@ Future<void> loadRealFonts() async {
 
   // Load Phosphor package fonts so vector symbols render cleanly in headless screenshot tests
   await _loadPackageFontsFromManifest();
+
+  // Load bundled Stitch Google Fonts (Outfit, Manrope, JetBrainsMono)
+  const localAppFonts = <String, String>{
+    'Outfit': 'assets/fonts/Outfit.ttf',
+    'Manrope': 'assets/fonts/Manrope.ttf',
+    'JetBrainsMono': 'assets/fonts/JetBrainsMono.ttf',
+  };
+  for (final entry in localAppFonts.entries) {
+    final fontFile = File(entry.value);
+    if (fontFile.existsSync()) {
+      final bytes = fontFile.readAsBytesSync();
+      final loader = FontLoader(entry.key)
+        ..addFont(Future.value(ByteData.view(bytes.buffer)));
+      await loader.load();
+    }
+  }
 }
 
 Future<void> _loadPackageFontsFromManifest() async {

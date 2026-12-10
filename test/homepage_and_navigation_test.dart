@@ -28,7 +28,7 @@ void main() {
 
       // Verify we are on Homepage
       expect(find.byType(HomepageScreen), findsOneWidget);
-      expect(find.textContaining('Nol Emisi, Hemat Waktu'), findsOneWidget);
+      expect(find.text('Ringkasan Ekosistem Kampus'), findsOneWidget);
       expect(find.text('Cara Kerja TitipJalur'), findsOneWidget);
       expect(find.text('Ketik Pesanan Anda'), findsOneWidget);
       expect(find.text('Ringkasan Ekosistem Kampus'), findsOneWidget);
@@ -65,7 +65,7 @@ void main() {
       await tester.tap(find.text('Akun'));
       await tester.pumpAndSettle();
       expect(find.byType(AccountSettingsScreen), findsOneWidget);
-      expect(find.text('Dompet Komuter Kampus'), findsOneWidget);
+      expect(find.text('Komuter Pass • Saldo Tip'), findsOneWidget);
       expect(find.text('Preferensi Perjalanan & Layanan'), findsOneWidget);
       expect(find.text('Tarik Saldo'), findsOneWidget);
     });

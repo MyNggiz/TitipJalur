@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../theme/app_design_tokens.dart';
-import 'bento_motion.dart';
 
 class PrimaryButton extends StatefulWidget {
   final String label;
@@ -24,7 +23,7 @@ class PrimaryButton extends StatefulWidget {
     this.isOutlined = false,
     this.width,
     this.height = 48.0,
-    this.borderRadius = AppDesignTokens.radiusSm,
+    this.borderRadius = AppDesignTokens.radiusPill,
     this.textStyle,
   });
 
@@ -132,7 +131,9 @@ class _PrimaryButtonState extends State<PrimaryButton> {
         child: AnimatedScale(
           scale: _isPressed ? 0.97 : 1.0,
           duration: Duration(milliseconds: _isPressed ? 85 : 210),
-          curve: _isPressed ? Curves.easeOut : BentoCurves.premiumBackOut,
+          curve: _isPressed
+              ? Curves.easeOut
+              : AppDesignTokens.curveElasticBounce,
           child: SizedBox(
             width: widget.width,
             height: effectiveHeight,

@@ -22,9 +22,9 @@ import 'package:titip_jalur/services/geo_location_service.dart';
 import 'package:titip_jalur/controllers/errand_feed_notifier.dart';
 import 'package:titip_jalur/widgets/app_text_field.dart';
 import 'package:titip_jalur/widgets/bento_motion.dart';
-import 'package:titip_jalur/widgets/emerald_stage_header.dart';
 import 'package:titip_jalur/widgets/errand_card.dart';
 import 'package:titip_jalur/widgets/location_verification_card.dart';
+import 'package:titip_jalur/widgets/motion_graphics.dart';
 import '../font_loader_helper.dart';
 
 void main() {
@@ -985,8 +985,8 @@ void main() {
     });
   });
 
-  group('Hairline Precision Bento & Ready-to-Use UI Regression', () {
-    testWidgets('6.1 LoginScreen removes demo wording and renders BentoLaunchStage & KineticTextReveal', (tester) async {
+  group('Stitch Modern Expressive Flat & Motion UI Regression', () {
+    testWidgets('6.1 LoginScreen removes demo wording and renders OrganicFloatingBlob & WavyBottomClipper hero', (tester) async {
       SharedPreferences.setMockInitialValues({});
       AuthService.instance.resetForTest();
 
@@ -997,8 +997,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.byType(BentoLaunchStage), findsOneWidget);
-      expect(find.byType(KineticTextReveal), findsOneWidget);
+      expect(find.byType(OrganicFloatingBlob), findsOneWidget);
+      expect(find.byType(ClipPath), findsOneWidget);
+      expect(find.text('Universitas Pradita'), findsOneWidget);
       expect(find.textContaining('Demo P3'), findsNothing);
       expect(find.text('ATAU MODE DEMO'), findsNothing);
       expect(find.text('Masuk Instan (Akses Mahasiswa)'), findsOneWidget);
@@ -1115,7 +1116,7 @@ void main() {
     });
 
     testWidgets(
-        '6.6 HomepageScreen puts inline Halo inside scroll body, Cara Kerja above Mau Titip Apa Hari Ini, and bottom-right FAB',
+        '6.6 HomepageScreen puts inline Halo inside scroll body, Cara Kerja above Mau Titip Apa Hari Ini, and Titip Cepat pill CTA',
         (tester) async {
       SharedPreferences.setMockInitialValues({});
       final repo = ErrandRepositoryImpl(initialErrands: []);
@@ -1150,7 +1151,6 @@ void main() {
 
       expect(find.text('Buat Permintaan Titip Baru'), findsNothing);
       expect(find.textContaining('Jelajahi Feed Komuter'), findsNothing);
-      expect(find.byType(FloatingActionButton), findsOneWidget);
       expect(find.text('Titip Cepat'), findsOneWidget);
     });
 
@@ -1197,7 +1197,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final atkCard = find.text('Titip ATK/Print');
+      final atkCard = find.text('ATK');
       await tester.ensureVisible(atkCard);
       await tester.tap(atkCard);
       await tester.pumpAndSettle();
@@ -1260,7 +1260,7 @@ void main() {
     });
 
     testWidgets(
-        '6.10 HomepageScreen EmeraldStageHeader interactive mode switcher and ActivitySparklineChart update callout',
+        '6.10 HomepageScreen interactive mode switcher and KineticBarGrow weekly chart update metric readout',
         (tester) async {
       SharedPreferences.setMockInitialValues({});
       final repo = ErrandRepositoryImpl(initialErrands: []);
@@ -1280,20 +1280,21 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Default callout sits on 'Kam' with '10 Titipan' (0 open => +4 = 9)
-      expect(find.text('9 Titipan'), findsOneWidget);
+      // Default callout sits on 'Kam' with '18 Titipan'
+      expect(find.byType(KineticBarGrow), findsNWidgets(6));
+      expect(find.text('18 Titipan'), findsOneWidget);
 
       await tester.tap(find.text('Sab'));
       await tester.pumpAndSettle();
-      expect(find.text('11 Titipan'), findsOneWidget);
+      expect(find.text('8 Titipan'), findsOneWidget);
 
       await tester.tap(find.text('Tip Komuter'));
       await tester.pumpAndSettle();
-      expect(find.text('Rp 32.000'), findsOneWidget);
+      expect(find.text('Rp 28.000'), findsOneWidget);
     });
 
     testWidgets(
-        '6.11 HomepageScreen Mau Titip Apa Hari Ini uses compact carousel that rotates every 1.5 seconds',
+        '6.11 HomepageScreen Mau Titip Apa Hari Ini renders 8 Stitch quick categories in 4x2 layout',
         (tester) async {
       SharedPreferences.setMockInitialValues({});
       tester.view.physicalSize = const Size(360, 760);
@@ -1318,34 +1319,31 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Replaces bulky 2x4 GridView with compact horizontal carousel
-      expect(find.byType(GridView), findsNothing);
-      expect(find.text('Kantin • 1/8'), findsOneWidget);
-
-      // Advances automatically at 1.5s interval (first tick fires at t = 1500ms)
-      await tester.pump(const Duration(milliseconds: 1000));
-      expect(find.text('ATK • 2/8'), findsOneWidget);
-
-      await tester.pump(const Duration(milliseconds: 1500));
-      expect(find.text('Kafe • 3/8'), findsOneWidget);
-
-      // Wraps cleanly around all 8 categories back to 1/8
-      for (var i = 0; i < 6; i++) {
-        await tester.pump(const Duration(milliseconds: 1500));
+      for (final label in const [
+        'Kantin',
+        'ATK',
+        'Kafe',
+        'Belanja',
+        'Obat',
+        'Logistik',
+        'Elektronik',
+        'Laundry',
+      ]) {
+        expect(find.text(label), findsOneWidget);
       }
-      expect(find.text('Kantin • 1/8'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets(
-        '6.12 DashboardScreen uses standardized EmeraldStageHeader and ErrandCard renders category-colored gradient boxes',
+        '6.12 DashboardScreen uses Stitch flat header and ErrandCard renders tinted category badges',
         (tester) async {
       SharedPreferences.setMockInitialValues({});
       final errands = [
         const ErrandModel(
           id: 'grad_1',
           item: 'Ayam Bakar Madu',
-          pickup: 'Kantin Utama',
-          dropoff: 'Gedung A',
+          pickup: 'Kantin Scientia',
+          dropoff: 'Pradita Tower 1',
           tip: 5000,
           requester: 'Farhan',
           distanceKm: 0.4,
@@ -1355,7 +1353,7 @@ void main() {
           id: 'grad_2',
           item: 'Cetak Skripsi',
           pickup: 'Koperasi ATK',
-          dropoff: 'Gedung B',
+          dropoff: 'Studio Lt. 4',
           tip: 7000,
           requester: 'Nadia',
           distanceKm: 0.6,
@@ -1376,34 +1374,18 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.byType(EmeraldStageHeader), findsOneWidget);
       expect(find.text('Feed Rute Komuter'), findsOneWidget);
 
       final cards = tester.widgetList<ErrandCard>(find.byType(ErrandCard)).toList();
       expect(cards, hasLength(2));
-
-      final containers = tester
-          .widgetList<Container>(
-            find.descendant(
-              of: find.byType(ErrandCard),
-              matching: find.byType(Container),
-            ),
-          )
-          .where((c) =>
-              c.decoration is BoxDecoration &&
-              (c.decoration as BoxDecoration).gradient is LinearGradient)
-          .toList();
-
-      expect(containers, hasLength(2));
-      final g1 = (containers[0].decoration as BoxDecoration).gradient as LinearGradient;
-      final g2 = (containers[1].decoration as BoxDecoration).gradient as LinearGradient;
-      expect(g1.colors, equals(ErrandCategorySpec.resolve('Makanan').gradientColors));
-      expect(g2.colors, equals(ErrandCategorySpec.resolve('Dokumen').gradientColors));
-      expect(g1.colors, isNot(equals(g2.colors)));
+      expect(find.text('Makanan'), findsOneWidget);
+      expect(find.text('Dokumen'), findsOneWidget);
+      expect(find.text('Rp 5.000'), findsOneWidget);
+      expect(find.text('Rp 7.000'), findsOneWidget);
     });
 
     testWidgets(
-        '6.13 ErrandOrdersPage uses standardized EmeraldStageHeader with frosted tab switcher and renders cleanly at narrow 360px width',
+        '6.13 ErrandOrdersPage uses Stitch flat header with pill tab switcher and renders cleanly at narrow 360px width',
         (tester) async {
       SharedPreferences.setMockInitialValues({});
       tester.view.physicalSize = const Size(360, 760);
@@ -1460,7 +1442,6 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(AppBar), findsNothing);
-      expect(find.byType(EmeraldStageHeader), findsOneWidget);
       expect(find.text('Manajemen Pesanan'), findsOneWidget);
       expect(find.text('Es Kopi Susu'), findsOneWidget);
 
@@ -1471,7 +1452,7 @@ void main() {
       AuthService.instance.resetForTest();
     });
 
-    testWidgets('6.14 MainShellScreen standardizes EmeraldStageHeader across all 4 tabs with Phosphor nav symbols',
+    testWidgets('6.14 MainShellScreen standardizes 4 primary tabs with Phosphor nav symbols & center CTA',
         (tester) async {
       SharedPreferences.setMockInitialValues({});
       final repo = ErrandRepositoryImpl(initialErrands: []);
@@ -1483,37 +1464,35 @@ void main() {
             errandRepositoryProvider.overrideWithValue(repo),
             errandFeedNotifierProvider.overrideWith((ref) => notifier),
           ],
-          child: const MaterialApp(home: MainShellScreen(initialIndex: 0)),
+          child: const MaterialApp(
+            onGenerateRoute: AppRoutes.onGenerateRoute,
+            home: MainShellScreen(initialIndex: 0),
+          ),
         ),
       );
       await tester.pumpAndSettle();
 
-      // All 4 tabs inside IndexedStack share the standardized EmeraldStageHeader
-      expect(find.byType(EmeraldStageHeader, skipOffstage: false), findsNWidgets(4));
       expect(find.byIcon(PhosphorIconsFill.house), findsOneWidget);
       expect(find.byIcon(PhosphorIconsRegular.compass), findsOneWidget);
       expect(find.byIcon(PhosphorIconsRegular.receipt), findsOneWidget);
       expect(find.byIcon(PhosphorIconsRegular.userCircle), findsOneWidget);
+      expect(find.byTooltip('Buat Titipan Baru'), findsOneWidget);
 
-      // Switching tabs shows an active EmeraldStageHeader on every tab
       await tester.tap(find.text('Feed Rute'));
       await tester.pumpAndSettle();
-      expect(find.byType(EmeraldStageHeader), findsOneWidget);
       expect(find.byIcon(PhosphorIconsFill.compass), findsOneWidget);
 
       await tester.tap(find.text('Titipan'));
       await tester.pumpAndSettle();
-      expect(find.byType(EmeraldStageHeader), findsOneWidget);
       expect(find.byIcon(PhosphorIconsFill.receipt), findsOneWidget);
 
       await tester.tap(find.text('Akun'));
       await tester.pumpAndSettle();
-      expect(find.byType(EmeraldStageHeader), findsOneWidget);
       expect(find.byIcon(PhosphorIconsFill.userCircle), findsOneWidget);
     });
 
     testWidgets(
-        '6.15 Homepage carousel pauses auto-advance for 3s after manual drag/dot tap and resumes cleanly',
+        '6.15 Homepage analytics chart toggles cleanly between Aktivitas Titipan and Tip Komuter',
         (tester) async {
       SharedPreferences.setMockInitialValues({});
       tester.view.physicalSize = const Size(360, 760);
@@ -1538,43 +1517,14 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Scroll down so the horizontal category carousel is visible onscreen before dragging
-      final carouselScroller = find.descendant(
-        of: find.byType(HomepageScreen),
-        matching: find.byWidgetPredicate(
-          (w) => w is SingleChildScrollView && w.scrollDirection == Axis.horizontal,
-        ),
-      );
-      expect(carouselScroller, findsOneWidget);
-      await tester.ensureVisible(carouselScroller);
+      await tester.tap(find.text('Tip Komuter'));
       await tester.pumpAndSettle();
-
-      final indicatorBeforeDrag = tester
-          .widgetList<Text>(find.textContaining('/8'))
-          .first
-          .data!;
-
-      await tester.drag(carouselScroller, const Offset(-260, 0));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
-
-      // Verify index synced forward and stays paused across a 1.5s interval
-      final indicatorAfterDrag = tester
-          .widgetList<Text>(find.textContaining('/8'))
-          .first
-          .data!;
-      expect(indicatorAfterDrag, isNot(indicatorBeforeDrag));
-
-      await tester.pump(const Duration(milliseconds: 1500));
-      expect(find.text(indicatorAfterDrag), findsOneWidget);
-
-      // After 3s cooldown finishes and next 1.5s tick fires, auto-advance resumes
-      await tester.pump(const Duration(milliseconds: 3000));
-      expect(find.text(indicatorAfterDrag), findsNothing);
+      expect(find.text('Rp 85.000'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets(
-        '6.16 MainShellScreen pauses Homepage carousel timer when user switches away from Home tab',
+        '6.16 MainShellScreen center (+) dock button launches CreateErrandScreen',
         (tester) async {
       SharedPreferences.setMockInitialValues({});
       final repo = ErrandRepositoryImpl(initialErrands: []);
@@ -1586,24 +1536,17 @@ void main() {
             errandRepositoryProvider.overrideWithValue(repo),
             errandFeedNotifierProvider.overrideWith((ref) => notifier),
           ],
-          child: const MaterialApp(home: MainShellScreen(initialIndex: 0)),
+          child: const MaterialApp(
+            onGenerateRoute: AppRoutes.onGenerateRoute,
+            home: MainShellScreen(initialIndex: 0),
+          ),
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Kantin • 1/8'), findsOneWidget);
 
-      // Switch to Feed Rute tab -> Homepage carousel must stay paused offstage
-      await tester.tap(find.text('Feed Rute'));
+      await tester.tap(find.byTooltip('Buat Titipan Baru'));
       await tester.pumpAndSettle();
-      await tester.pump(const Duration(milliseconds: 3000));
-
-      // Switch back to Home -> carousel stayed at 1/8 while offstage, then advances after 1.5s
-      await tester.tap(find.text('Home'));
-      await tester.pumpAndSettle();
-      expect(find.text('Kantin • 1/8'), findsOneWidget);
-
-      await tester.pump(const Duration(milliseconds: 1500));
-      expect(find.text('ATK • 2/8'), findsOneWidget);
+      expect(find.byType(CreateErrandScreen), findsOneWidget);
     });
 
     testWidgets(
@@ -1703,8 +1646,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Dompet Komuter Kampus'), findsOneWidget);
-      expect(find.text('TITIPJALUR PASS'), findsOneWidget);
+      expect(find.text('Akun Mahasiswa'), findsOneWidget);
+      expect(find.text('Komuter Pass • Saldo Tip'), findsOneWidget);
       expect(find.text('Aktivitas Dompet Terbaru'), findsOneWidget);
     });
   });

@@ -25,7 +25,7 @@ void main() {
 
       // Check branding
       expect(find.text('TitipJalur'), findsOneWidget);
-      expect(find.textContaining('P2P Micro-Errand & Commuter Delivery'), findsOneWidget);
+      expect(find.textContaining('Ekosistem Komuter Rendah Emisi'), findsOneWidget);
 
       // Check fields
       expect(find.text('Email Kampus'), findsOneWidget);
@@ -48,7 +48,7 @@ void main() {
 
       // Should arrive at Homepage with welcome greeting
       expect(find.textContaining('Halo,'), findsOneWidget);
-      expect(find.textContaining('Nol Emisi, Hemat Waktu'), findsOneWidget);
+      expect(find.text('Ringkasan Ekosistem Kampus'), findsOneWidget);
 
       // Switch to Feed Rute tab to verify feed elements
       await tester.tap(find.text('Feed Rute'));
