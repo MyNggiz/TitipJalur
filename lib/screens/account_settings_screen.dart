@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+import '../controllers/errand_feed_notifier.dart';
 import '../models/errand_model.dart';
 import '../routes/app_routes.dart';
 import '../services/auth_service.dart';
@@ -9,6 +10,7 @@ import '../widgets/app_text_field.dart';
 import '../widgets/motion_graphics.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/responsive_container.dart';
+import '../widgets/standard_page_header.dart';
 
 class AccountSettingsScreen extends ConsumerStatefulWidget {
   const AccountSettingsScreen({super.key});
@@ -296,288 +298,270 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
         : '22051204001';
     final userInitial = userName.isNotEmpty ? userName[0].toUpperCase() : 'M';
     final bool isRunnerMode = userRole == 'Runner';
+    final errands = ref.watch(errandFeedNotifierProvider).valueOrNull ?? const [];
+    final int liveCompleted =
+        errands.where((e) => e.status == OrderStatus.completed).length;
+    final int liveTipSum = errands
+        .where((e) => e.status == OrderStatus.completed)
+        .fold<int>(0, (sum, e) => sum + e.tip);
+    final int totalDoneDisplay = 28 + liveCompleted;
+    final String totalTipDisplay =
+        liveTipSum > 0 ? 'Rp ${_formatRupiah(310000 + liveTipSum)}' : 'Rp 310rb';
 
     return Scaffold(
       backgroundColor: AppDesignTokens.scaffoldBg,
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-            AppDesignTokens.pageMargin,
-            AppDesignTokens.spaceMd,
-            AppDesignTokens.pageMargin,
-            AppDesignTokens.spaceDockClearance,
+          padding: const EdgeInsets.only(
+            bottom: AppDesignTokens.spaceDockClearance,
           ),
           child: ResponsiveContainer(
+            maxWidth: 960,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // 1. Top Header ('Akun Mahasiswa' + NIM Pill + Edit Profil Button)
+                // 1. Standardized Top Page Header
                 KineticPopEntry(
                   index: 0,
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'Akun Mahasiswa',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppDesignTokens.headline(
-                            color: AppDesignTokens.inkPrimary,
-                            fontWeight: FontWeight.w700,
-                            tabular: false,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: AppDesignTokens.spaceSm),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppDesignTokens.spaceSm,
-                          vertical: 4,
-                        ),
-                        decoration: const BoxDecoration(
-                          color: AppDesignTokens.secondarySoft,
-                          borderRadius: AppDesignTokens.borderRadiusPill,
-                        ),
-                        child: Text(
-                          userNim,
-                          style: AppDesignTokens.mono(
-                            fontSize: AppDesignTokens.fontSizeSm,
-                            color: AppDesignTokens.onSecondarySoft,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: AppDesignTokens.spaceXs),
-                      Tooltip(
-                        message: 'Edit Profil',
-                        child: InkWell(
-                          onTap: () async {
-                            await Navigator.pushNamed(context, AppRoutes.profile);
-                            if (mounted) setState(() {});
-                          },
-                          borderRadius: AppDesignTokens.borderRadiusPill,
-                          child: Container(
-                            width: 38,
-                            height: 38,
-                            decoration: BoxDecoration(
-                              color: AppDesignTokens.surfaceWhite,
-                              shape: BoxShape.circle,
-                              border: AppDesignTokens.flatHairline(),
-                            ),
-                            child: const Icon(
-                              PhosphorIconsBold.pencilSimple,
-                              size: 17,
-                              color: AppDesignTokens.primaryEmerald,
-                            ),
-                          ),
-                        ),
+                  child: StandardPageHeader(
+                    title: 'Akun Mahasiswa',
+                    subtitle: 'NIM $userNim • $userRole',
+                    actions: [
+                      HeaderCircleAction(
+                        icon: PhosphorIconsBold.pencilSimple,
+                        iconColor: AppDesignTokens.primaryEmerald,
+                        tooltip: 'Edit Profil',
+                        onTap: () async {
+                          await Navigator.pushNamed(context, AppRoutes.profile);
+                          if (mounted) setState(() {});
+                        },
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: AppDesignTokens.spaceLg),
 
-                // 2. Digital Komuter Pass Wallet Card (Brand Hero Gradient)
-                KineticPopEntry(
-                  index: 1,
-                  child: Container(
-                    padding: const EdgeInsets.all(AppDesignTokens.pageMargin),
-                    decoration: const BoxDecoration(
-                      gradient: AppDesignTokens.brandHeroGradient,
-                      borderRadius: AppDesignTokens.borderRadiusLg,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: Column(
+                Padding(
+                  padding: AppDesignTokens.pageHorizontalInsets,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final bool isWide = constraints.maxWidth >= 680;
+                      final walletCard = KineticPopEntry(
+                        index: 1,
+                        child: Container(
+                          padding: const EdgeInsets.all(AppDesignTokens.pageMargin),
+                          decoration: const BoxDecoration(
+                            gradient: AppDesignTokens.brandHeroGradient,
+                            borderRadius: AppDesignTokens.borderRadiusLg,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
-                                    'Komuter Pass • Saldo Tip',
-                                    style: AppDesignTokens.xs(
-                                      color: const Color(0xFFD1FAE5),
-                                      fontWeight: FontWeight.w700,
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'Komuter Pass • Saldo Tip',
+                                          style: AppDesignTokens.xs(
+                                            color: const Color(0xFFD1FAE5),
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                        const SizedBox(
+                                          height: AppDesignTokens.spaceXs,
+                                        ),
+                                        Text(
+                                          'Rp ${_formatRupiah(_walletBalance)}',
+                                          style: AppDesignTokens.display(
+                                            color: Colors.white,
+                                            letterSpacing: -0.8,
+                                          ),
+                                        ),
+                                        const SizedBox(
+                                          height: AppDesignTokens.spaceXs,
+                                        ),
+                                        Text(
+                                          '$userName • $userEmail',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: AppDesignTokens.xs(
+                                            color: const Color(0xFFA7F3D0),
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
-                                  const SizedBox(
-                                    height: AppDesignTokens.spaceXs,
-                                  ),
-                                  Text(
-                                    'Rp ${_formatRupiah(_walletBalance)}',
-                                    style: AppDesignTokens.display(
-                                      color: Colors.white,
-                                      letterSpacing: -0.8,
+                                  const SizedBox(width: AppDesignTokens.spaceMd),
+                                  Container(
+                                    width: AppDesignTokens.controlHeightMd,
+                                    height: AppDesignTokens.controlHeightMd,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withValues(alpha: 0.2),
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: Colors.white,
+                                        width: 2,
+                                      ),
                                     ),
-                                  ),
-                                  const SizedBox(
-                                    height: AppDesignTokens.spaceXs,
-                                  ),
-                                  Text(
-                                    '$userName • $userEmail',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: AppDesignTokens.xs(
-                                      color: const Color(0xFFA7F3D0),
-                                      fontWeight: FontWeight.w500,
+                                    child: Center(
+                                      child: Text(
+                                        userInitial,
+                                        style: AppDesignTokens.title(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ],
                               ),
-                            ),
-                            const SizedBox(width: AppDesignTokens.spaceMd),
+                              const SizedBox(height: AppDesignTokens.spaceLg),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: ElevatedButton.icon(
+                                      onPressed: _showWithdrawDialog,
+                                      icon: const Icon(
+                                        PhosphorIconsBold.arrowUpRight,
+                                        size: 15,
+                                      ),
+                                      label: const Text('Tarik Saldo'),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.white,
+                                        foregroundColor:
+                                            AppDesignTokens.primaryEmerald,
+                                        elevation: 0,
+                                        minimumSize: const Size(0, 44),
+                                        shape: const RoundedRectangleBorder(
+                                          borderRadius:
+                                              AppDesignTokens.borderRadiusPill,
+                                        ),
+                                        textStyle: AppDesignTokens.sm(
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: AppDesignTokens.spaceSm),
+                                  Expanded(
+                                    child: ElevatedButton.icon(
+                                      onPressed: _showHistoryDialog,
+                                      icon: const Icon(
+                                        PhosphorIconsBold.clockCounterClockwise,
+                                        size: 15,
+                                      ),
+                                      label: const Text('Riwayat'),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: AppDesignTokens.emeraldDark,
+                                        foregroundColor: const Color(0xFFD1FAE5),
+                                        elevation: 0,
+                                        minimumSize: const Size(0, 44),
+                                        shape: const RoundedRectangleBorder(
+                                          borderRadius:
+                                              AppDesignTokens.borderRadiusPill,
+                                        ),
+                                        textStyle: AppDesignTokens.sm(
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+
+                      final roleAndStats = KineticPopEntry(
+                        index: 2,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
                             Container(
-                              width: 48,
-                              height: 48,
+                              padding: const EdgeInsets.all(AppDesignTokens.spaceXs),
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.2),
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: Colors.white,
-                                  width: 2,
-                                ),
+                                color: AppDesignTokens.surfaceWhite,
+                                borderRadius: AppDesignTokens.borderRadiusPill,
+                                border: AppDesignTokens.flatHairline(),
                               ),
-                              child: Center(
-                                child: Text(
-                                  userInitial,
-                                  style: AppDesignTokens.title(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w800,
+                              child: Row(
+                                children: [
+                                  _buildRoleTab(
+                                    label: 'Mode Pemohon',
+                                    isSelected: !isRunnerMode,
+                                    onTap: () async {
+                                      await AuthService.instance
+                                          .switchRole('Mahasiswa');
+                                      if (mounted) setState(() {});
+                                    },
+                                  ),
+                                  _buildRoleTab(
+                                    label: 'Mode Komuter',
+                                    isSelected: isRunnerMode,
+                                    onTap: () async {
+                                      await AuthService.instance
+                                          .switchRole('Runner');
+                                      if (mounted) setState(() {});
+                                    },
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: AppDesignTokens.spaceMd),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: _buildStatTile(
+                                    value: '$totalDoneDisplay',
+                                    label: 'Titipan Selesai',
+                                    valueColor: AppDesignTokens.inkPrimary,
                                   ),
                                 ),
-                              ),
+                                const SizedBox(width: AppDesignTokens.spaceSm),
+                                Expanded(
+                                  child: _buildStatTile(
+                                    value: totalTipDisplay,
+                                    label: 'Tip Terkumpul',
+                                    valueColor: AppDesignTokens.primaryEmerald,
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
-                        const SizedBox(height: AppDesignTokens.spaceLg),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: ElevatedButton.icon(
-                                onPressed: _showWithdrawDialog,
-                                icon: const Icon(
-                                  PhosphorIconsBold.arrowUpRight,
-                                  size: 15,
-                                ),
-                                label: const Text('Tarik Saldo'),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.white,
-                                  foregroundColor:
-                                      AppDesignTokens.primaryEmerald,
-                                  elevation: 0,
-                                  minimumSize: const Size(0, 44),
-                                  shape: const RoundedRectangleBorder(
-                                    borderRadius:
-                                        AppDesignTokens.borderRadiusPill,
-                                  ),
-                                  textStyle: AppDesignTokens.sm(
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: AppDesignTokens.spaceSm),
-                            Expanded(
-                              child: ElevatedButton.icon(
-                                onPressed: _showHistoryDialog,
-                                icon: const Icon(
-                                  PhosphorIconsBold.clockCounterClockwise,
-                                  size: 15,
-                                ),
-                                label: const Text('Riwayat'),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppDesignTokens.emeraldDark,
-                                  foregroundColor: const Color(0xFFD1FAE5),
-                                  elevation: 0,
-                                  minimumSize: const Size(0, 44),
-                                  shape: const RoundedRectangleBorder(
-                                    borderRadius:
-                                        AppDesignTokens.borderRadiusPill,
-                                  ),
-                                  textStyle: AppDesignTokens.sm(
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: AppDesignTokens.spaceLg),
+                      );
 
-                // 3. Role Switcher + Summary Stats
-                KineticPopEntry(
-                  index: 2,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(AppDesignTokens.spaceXs),
-                        decoration: BoxDecoration(
-                          color: AppDesignTokens.surfaceWhite,
-                          borderRadius: AppDesignTokens.borderRadiusPill,
-                          border: AppDesignTokens.flatHairline(),
-                        ),
-                        child: Row(
-                          children: [
-                            _buildRoleTab(
-                              label: 'Mode Pemohon',
-                              isSelected: !isRunnerMode,
-                              onTap: () async {
-                                await AuthService.instance
-                                    .switchRole('Mahasiswa');
-                                if (mounted) setState(() {});
-                              },
-                            ),
-                            _buildRoleTab(
-                              label: 'Mode Komuter',
-                              isSelected: isRunnerMode,
-                              onTap: () async {
-                                await AuthService.instance.switchRole('Runner');
-                                if (mounted) setState(() {});
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: AppDesignTokens.spaceMd),
-                      Row(
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Expanded(
-                            child: _buildStatTile(
-                              value: '28',
-                              label: 'Titipan Selesai',
-                              valueColor: AppDesignTokens.inkPrimary,
-                            ),
-                          ),
-                          const SizedBox(width: AppDesignTokens.spaceSm),
-                          Expanded(
-                            child: _buildStatTile(
-                              value: 'Rp 310rb',
-                              label: 'Tip Terkumpul',
-                              valueColor: AppDesignTokens.primaryEmerald,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: AppDesignTokens.spaceLg),
+                          if (isWide)
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(flex: 6, child: walletCard),
+                                const SizedBox(width: AppDesignTokens.spaceLg),
+                                Expanded(flex: 5, child: roleAndStats),
+                              ],
+                            )
+                          else ...[
+                            walletCard,
+                            const SizedBox(height: AppDesignTokens.spaceLg),
+                            roleAndStats,
+                          ],
+                          const SizedBox(height: AppDesignTokens.spaceLg),
 
-                // 4. Recent Wallet Activity
-                KineticPopEntry(
-                  index: 3,
-                  child: _buildRecentTransactionsSection(),
-                ),
-                const SizedBox(height: AppDesignTokens.spaceLg),
+                          // 4. Recent Wallet Activity
+                          KineticPopEntry(
+                            index: 3,
+                            child: _buildRecentTransactionsSection(),
+                          ),
+                          const SizedBox(height: AppDesignTokens.spaceLg),
 
                 // 5. Preferences & Profile shortcut
                 KineticPopEntry(
@@ -905,6 +889,11 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                   height: 48,
                   onPressed: _handleLogout,
                 ),
+                    ],
+                  );
+                },
+              ),
+            ),
               ],
             ),
           ),

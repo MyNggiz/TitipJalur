@@ -15,6 +15,7 @@ import '../widgets/location_verification_card.dart';
 import '../widgets/motion_graphics.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/responsive_container.dart';
+import '../widgets/standard_page_header.dart';
 import '../widgets/state_view.dart';
 
 enum StatusFilter {
@@ -907,15 +908,10 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
         bottom: false,
         child: Column(
           children: [
-            // 1. Flat Header + Pill Dual-Tab Switcher
+            // 1. Standardized Top Page Header + Pill Dual-Tab Switcher
             Container(
               color: AppDesignTokens.scaffoldBg,
-              padding: const EdgeInsets.fromLTRB(
-                AppDesignTokens.pageMargin,
-                AppDesignTokens.spaceMd,
-                AppDesignTokens.pageMargin,
-                AppDesignTokens.spaceSm,
-              ),
+              padding: const EdgeInsets.only(bottom: AppDesignTokens.spaceSm),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(
                   maxWidth: ResponsiveContainer.standardMaxWidth,
@@ -924,98 +920,32 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Manajemen Pesanan',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppDesignTokens.headline(
-                                  color: AppDesignTokens.inkPrimary,
-                                  fontWeight: FontWeight.w700,
-                                  tabular: false,
-                                ),
-                              ),
-                              Text(
-                                'Pantau permintaan & tugas antar komuter',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppDesignTokens.xs(
-                                  color: AppDesignTokens.inkMuted,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: AppDesignTokens.spaceSm),
-                        ElasticTapScale(
+                    StandardPageHeader(
+                      title: 'Manajemen Pesanan',
+                      subtitle: 'Pantau permintaan & tugas antar komuter',
+                      actions: [
+                        HeaderPillAction(
+                          label: 'Baru',
+                          icon: PhosphorIconsBold.plus,
                           onTap: () => Navigator.of(context)
                               .pushNamed(AppRoutes.createErrand),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppDesignTokens.spaceMd,
-                              vertical: AppDesignTokens.spaceSm,
-                            ),
-                            decoration: const BoxDecoration(
-                              color: AppDesignTokens.primaryEmerald,
-                              borderRadius: AppDesignTokens.borderRadiusPill,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  PhosphorIconsBold.plus,
-                                  size: 14,
-                                  color: Colors.white,
-                                ),
-                                const SizedBox(width: AppDesignTokens.spaceXs),
-                                Text(
-                                  'Baru',
-                                  style: AppDesignTokens.xs(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
                         ),
-                        const SizedBox(width: AppDesignTokens.spaceXs),
-                        Tooltip(
-                          message: 'Muat Ulang Pesanan',
-                          child: InkWell(
-                            onTap: () {
-                              ref
-                                  .read(errandFeedNotifierProvider.notifier)
-                                  .loadErrands();
-                            },
-                            borderRadius: AppDesignTokens.borderRadiusPill,
-                            child: Container(
-                              width: 40,
-                              height: 40,
-                              decoration: BoxDecoration(
-                                color: AppDesignTokens.surfaceWhite,
-                                shape: BoxShape.circle,
-                                border: AppDesignTokens.flatHairline(),
-                              ),
-                              child: const Icon(
-                                PhosphorIconsBold.arrowsClockwise,
-                                size: 18,
-                                color: AppDesignTokens.inkPrimary,
-                              ),
-                            ),
-                          ),
+                        HeaderCircleAction(
+                          icon: PhosphorIconsBold.arrowsClockwise,
+                          tooltip: 'Muat Ulang Pesanan',
+                          onTap: () {
+                            ref
+                                .read(errandFeedNotifierProvider.notifier)
+                                .loadErrands();
+                          },
                         ),
                       ],
                     ),
-                    const SizedBox(height: AppDesignTokens.spaceMd),
 
                     // Pill Dual-Tab Switcher
-                    Container(
+                    Padding(
+                      padding: AppDesignTokens.pageHorizontalInsets,
+                      child: Container(
                       padding: const EdgeInsets.all(AppDesignTokens.spaceXs),
                       decoration: BoxDecoration(
                         color: AppDesignTokens.surfaceWhite,
@@ -1083,6 +1013,7 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
                           ],
                         ),
                       ),
+                    ),
                     ),
                   ],
                 ),

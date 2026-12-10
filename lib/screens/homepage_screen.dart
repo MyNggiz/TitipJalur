@@ -8,6 +8,7 @@ import '../services/auth_service.dart';
 import '../theme/app_design_tokens.dart';
 import '../widgets/motion_graphics.dart';
 import '../widgets/responsive_container.dart';
+import '../widgets/standard_page_header.dart';
 
 class HomepageScreen extends ConsumerStatefulWidget {
   const HomepageScreen({
@@ -186,62 +187,85 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-            AppDesignTokens.pageMargin,
-            AppDesignTokens.spaceLg,
-            AppDesignTokens.pageMargin,
-            AppDesignTokens.spaceDockClearance,
+          padding: const EdgeInsets.only(
+            bottom: AppDesignTokens.spaceDockClearance,
           ),
           child: ResponsiveContainer(
+            maxWidth: 960,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // 1. Top Greeting Header
+                // 1. Standardized Top Page Header
                 KineticPopEntry(
                   index: 0,
                   child: _buildGreetingHeader(context, userName, userInitial),
                 ),
-                const SizedBox(height: AppDesignTokens.spaceLg),
 
-                // 2. Analytics Card with Mode Toggle & Flat Weekly Bar Chart
-                KineticPopEntry(
-                  index: 1,
-                  child: _buildAnalyticsCard(
-                    context,
-                    chartBars: chartBars,
-                    maxChartValue: maxChartValue,
-                    selectedBar: selectedBar,
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppDesignTokens.pageMargin,
                   ),
-                ),
-                const SizedBox(height: AppDesignTokens.spaceLg),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final bool isWide = constraints.maxWidth >= 680;
+                      final analyticsWidget = KineticPopEntry(
+                        index: 1,
+                        child: _buildAnalyticsCard(
+                          context,
+                          chartBars: chartBars,
+                          maxChartValue: maxChartValue,
+                          selectedBar: selectedBar,
+                        ),
+                      );
+                      final tutorialWidget = KineticPopEntry(
+                        index: 2,
+                        child: _buildTutorialSection(context),
+                      );
 
-                // 3. Cara Kerja TitipJalur (Secondary Soft Card + Info P2P Modal)
-                KineticPopEntry(
-                  index: 2,
-                  child: _buildTutorialSection(context),
-                ),
-                const SizedBox(height: AppDesignTokens.spaceLg),
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (isWide)
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(flex: 6, child: analyticsWidget),
+                                const SizedBox(width: AppDesignTokens.spaceLg),
+                                Expanded(flex: 5, child: tutorialWidget),
+                              ],
+                            )
+                          else ...[
+                            analyticsWidget,
+                            const SizedBox(height: AppDesignTokens.spaceLg),
+                            tutorialWidget,
+                          ],
+                          const SizedBox(height: AppDesignTokens.spaceLg),
 
-                // 4. Mau Titip Apa Hari Ini? (4x2 Quick-Start Errand Launcher)
-                KineticPopEntry(
-                  index: 3,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildQuickActionsHeader(context),
-                      const SizedBox(height: AppDesignTokens.spaceMd),
-                      _buildQuickCategoryGrid(context),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: AppDesignTokens.spaceLg),
+                          // 4. Mau Titip Apa Hari Ini? (Dynamic 4x2 mobile / 8-col wide)
+                          KineticPopEntry(
+                            index: 3,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _buildQuickActionsHeader(context),
+                                const SizedBox(height: AppDesignTokens.spaceMd),
+                                _buildQuickCategoryGrid(context, isWide: isWide),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: AppDesignTokens.spaceLg),
 
-                // 5. Ringkasan Ekosistem Kampus (Gradient Card)
-                KineticPopEntry(
-                  index: 4,
-                  child: _buildEcosystemSummaryCard(
-                    context,
-                    openCount: openCount,
+                          // 5. Ringkasan Ekosistem Kampus (Gradient Card)
+                          KineticPopEntry(
+                            index: 4,
+                            child: _buildEcosystemSummaryCard(
+                              context,
+                              openCount: openCount,
+                            ),
+                          ),
+                        ],
+                      );
+                    },
                   ),
                 ),
               ],
@@ -257,128 +281,57 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
     String userName,
     String userInitial,
   ) {
-    return Row(
-      children: [
-        Container(
-          width: 42,
-          height: 42,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: AppDesignTokens.emeraldSoftBg,
-            border: Border.all(
-              color: AppDesignTokens.primaryEmerald,
-              width: 2,
-            ),
+    return StandardPageHeader(
+      title: 'Halo, $userName',
+      subtitle: 'Komuter Pradita • Scientia',
+      leading: Container(
+        width: AppDesignTokens.iconButtonSize,
+        height: AppDesignTokens.iconButtonSize,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: AppDesignTokens.emeraldSoftBg,
+          border: Border.all(
+            color: AppDesignTokens.primaryEmerald,
+            width: 2,
           ),
-          child: ClipOval(
-            child: Image.asset(
-              'assets/images/logo_titipjalur.png',
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Center(
-                child: Text(
-                  userInitial,
-                  style: AppDesignTokens.subhead(
-                    color: AppDesignTokens.primaryEmerald,
-                    fontWeight: FontWeight.w800,
-                  ),
+        ),
+        child: ClipOval(
+          child: Image.asset(
+            'assets/images/logo_titipjalur.png',
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => Center(
+              child: Text(
+                userInitial,
+                style: AppDesignTokens.subhead(
+                  color: AppDesignTokens.primaryEmerald,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
             ),
           ),
         ),
-        const SizedBox(width: AppDesignTokens.spaceSm),
-        Expanded(
-          child: Text(
-            'Halo, $userName',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppDesignTokens.headline(
-              color: AppDesignTokens.inkPrimary,
-              fontWeight: FontWeight.w700,
-              tabular: false,
-            ),
-          ),
-        ),
-        const SizedBox(width: AppDesignTokens.spaceSm),
-        ElasticTapScale(
+      ),
+      actions: [
+        HeaderPillAction(
+          label: 'Titip Cepat',
+          icon: PhosphorIconsBold.plus,
           onTap: () => _openCreateErrand(),
-          child: Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppDesignTokens.spaceMd,
-              vertical: AppDesignTokens.spaceSm,
-            ),
-            decoration: const BoxDecoration(
-              color: AppDesignTokens.primaryEmerald,
-              borderRadius: AppDesignTokens.borderRadiusPill,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  PhosphorIconsBold.plus,
-                  size: 14,
-                  color: Colors.white,
-                ),
-                const SizedBox(width: AppDesignTokens.spaceXs),
-                Text(
-                  'Titip Cepat',
-                  style: AppDesignTokens.xs(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
-          ),
         ),
-        const SizedBox(width: AppDesignTokens.spaceXs),
-        Tooltip(
-          message: 'Notifikasi',
-          child: InkWell(
-            onTap: () {
-              ScaffoldMessenger.of(context)
-                ..hideCurrentSnackBar()
-                ..showSnackBar(
-                  const SnackBar(
-                    content: Text('Belum ada notifikasi baru.'),
-                    duration: Duration(seconds: 2),
-                    behavior: SnackBarBehavior.floating,
-                  ),
-                );
-            },
-            borderRadius: AppDesignTokens.borderRadiusPill,
-            child: Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: AppDesignTokens.surfaceWhite,
-                shape: BoxShape.circle,
-                border: AppDesignTokens.flatHairline(),
-              ),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  const Icon(
-                    PhosphorIconsRegular.bell,
-                    size: 19,
-                    color: AppDesignTokens.inkPrimary,
-                  ),
-                  Positioned(
-                    top: 9,
-                    right: 10,
-                    child: Container(
-                      width: 7,
-                      height: 7,
-                      decoration: const BoxDecoration(
-                        color: AppDesignTokens.primaryEmerald,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+        HeaderCircleAction(
+          icon: PhosphorIconsRegular.bell,
+          tooltip: 'Notifikasi',
+          showBadgeDot: true,
+          onTap: () {
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(
+                const SnackBar(
+                  content: Text('Belum ada notifikasi baru.'),
+                  duration: Duration(seconds: 2),
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+          },
         ),
       ],
     );
@@ -713,43 +666,33 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
   }
 
   Widget _buildQuickActionsHeader(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Expanded(
-          child: Text(
-            'Mau Titip Apa Hari Ini?',
-            style: AppDesignTokens.headline(
-              color: AppDesignTokens.inkPrimary,
-              fontWeight: FontWeight.w700,
-              tabular: false,
-            ),
+    return StandardSectionHeader(
+      title: 'Mau Titip Apa Hari Ini?',
+      trailing: TextButton(
+        onPressed: _openFeed,
+        style: TextButton.styleFrom(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppDesignTokens.spaceSm,
+            vertical: AppDesignTokens.spaceXs,
+          ),
+          minimumSize: Size.zero,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        ),
+        child: Text(
+          'Lihat Semua',
+          style: AppDesignTokens.sm(
+            fontWeight: FontWeight.w700,
+            color: AppDesignTokens.primaryEmerald,
           ),
         ),
-        TextButton(
-          onPressed: _openFeed,
-          style: TextButton.styleFrom(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppDesignTokens.spaceSm,
-              vertical: AppDesignTokens.spaceXs,
-            ),
-            minimumSize: Size.zero,
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          ),
-          child: Text(
-            'Lihat Semua',
-            style: AppDesignTokens.sm(
-              fontWeight: FontWeight.w700,
-              color: AppDesignTokens.primaryEmerald,
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 
-  Widget _buildQuickCategoryGrid(BuildContext context) {
+  Widget _buildQuickCategoryGrid(
+    BuildContext context, {
+    bool isWide = false,
+  }) {
     final items = ErrandCategorySpec.presets.take(8).toList();
     final firstRow = items.take(4).toList();
     final secondRow = items.skip(4).take(4).toList();
@@ -814,6 +757,10 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
           );
         }),
       );
+    }
+
+    if (isWide) {
+      return buildRow(items);
     }
 
     return Column(

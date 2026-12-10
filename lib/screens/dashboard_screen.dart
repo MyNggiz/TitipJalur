@@ -12,6 +12,7 @@ import '../widgets/location_map_picker.dart';
 import '../widgets/motion_graphics.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/responsive_container.dart';
+import '../widgets/standard_page_header.dart';
 import '../widgets/state_view.dart';
 import 'create_errand_screen.dart';
 
@@ -478,89 +479,41 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         bottom: false,
         child: Column(
           children: [
-            // 1. Flat Header & GPS + Radius Panel
+            // 1. Standardized Top Page Header & GPS + Radius Panel
             Container(
               color: AppDesignTokens.scaffoldBg,
-              padding: const EdgeInsets.fromLTRB(
-                AppDesignTokens.pageMargin,
-                AppDesignTokens.spaceMd,
-                AppDesignTokens.pageMargin,
-                AppDesignTokens.spaceSm,
-              ),
+              padding: const EdgeInsets.only(bottom: AppDesignTokens.spaceSm),
               child: ResponsiveContainer(
                 maxWidth: 960,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Row(
-                      children: [
-                        if (!widget.isEmbedded && Navigator.of(context).canPop()) ...[
-                          Tooltip(
-                            message: 'Kembali',
-                            child: InkWell(
+                    StandardPageHeader(
+                      title: 'Feed Rute Komuter',
+                      subtitle: 'Titipan searah di sekitar Pradita',
+                      leading: (!widget.isEmbedded &&
+                              Navigator.of(context).canPop())
+                          ? HeaderBackAction(
                               onTap: () => Navigator.of(context).maybePop(),
-                              borderRadius: AppDesignTokens.borderRadiusPill,
-                              child: Container(
-                                width: 40,
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  color: AppDesignTokens.surfaceWhite,
-                                  shape: BoxShape.circle,
-                                  border: AppDesignTokens.flatHairline(),
-                                ),
-                                child: const Icon(
-                                  PhosphorIconsBold.arrowLeft,
-                                  size: 18,
-                                  color: AppDesignTokens.inkPrimary,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: AppDesignTokens.spaceSm),
-                        ],
-                        Expanded(
-                          child: Text(
-                            'Feed Rute Komuter',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppDesignTokens.headline(
-                              fontWeight: FontWeight.w700,
-                              color: AppDesignTokens.inkPrimary,
-                              tabular: false,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: AppDesignTokens.spaceSm),
-                        Tooltip(
-                          message: 'Muat Ulang Feed',
-                          child: InkWell(
-                            onTap: () {
-                              ref
-                                  .read(errandFeedNotifierProvider.notifier)
-                                  .loadErrands();
-                            },
-                            borderRadius: AppDesignTokens.borderRadiusPill,
-                            child: Container(
-                              width: 40,
-                              height: 40,
-                              decoration: BoxDecoration(
-                                color: AppDesignTokens.surfaceWhite,
-                                shape: BoxShape.circle,
-                                border: AppDesignTokens.flatHairline(),
-                              ),
-                              child: const Icon(
-                                PhosphorIconsBold.arrowsClockwise,
-                                size: 18,
-                                color: AppDesignTokens.inkPrimary,
-                              ),
-                            ),
-                          ),
+                            )
+                          : null,
+                      actions: [
+                        HeaderCircleAction(
+                          icon: PhosphorIconsBold.arrowsClockwise,
+                          tooltip: 'Muat Ulang Feed',
+                          onTap: () {
+                            ref
+                                .read(errandFeedNotifierProvider.notifier)
+                                .loadErrands();
+                          },
                         ),
                       ],
                     ),
-                    const SizedBox(height: AppDesignTokens.spaceMd),
-                    _buildGpsAndRadiusCard(context),
+                    Padding(
+                      padding: AppDesignTokens.pageHorizontalInsets,
+                      child: _buildGpsAndRadiusCard(context),
+                    ),
                   ],
                 ),
               ),
@@ -725,62 +678,33 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                               horizontal: AppDesignTokens.pageMargin,
                               vertical: AppDesignTokens.spaceXs,
                             ),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                        width: 8,
-                                        height: 8,
-                                        decoration: const BoxDecoration(
-                                          color: AppDesignTokens.successText,
-                                          shape: BoxShape.circle,
-                                        ),
-                                      ),
-                                      const SizedBox(
-                                        width: AppDesignTokens.spaceXs,
-                                      ),
-                                      Flexible(
-                                        child: Text(
-                                          'Titipan Tersedia (${filtered.length})',
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: AppDesignTokens.subhead(
-                                            fontWeight: FontWeight.w700,
-                                            color: AppDesignTokens.inkPrimary,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                            child: StandardSectionHeader(
+                              title: 'Titipan Tersedia (${filtered.length})',
+                              leadingDotColor: AppDesignTokens.successText,
+                              trailing: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AppDesignTokens.spaceSm,
+                                  vertical: AppDesignTokens.spaceXs,
                                 ),
-                                const SizedBox(width: AppDesignTokens.spaceSm),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: AppDesignTokens.spaceSm,
-                                    vertical: AppDesignTokens.spaceXs,
-                                  ),
-                                  decoration: BoxDecoration(
+                                decoration: BoxDecoration(
+                                  color: _userLocation != null
+                                      ? AppDesignTokens.successBg
+                                      : AppDesignTokens.surfaceMuted,
+                                  borderRadius:
+                                      AppDesignTokens.borderRadiusPill,
+                                ),
+                                child: Text(
+                                  _userLocation != null
+                                      ? 'GPS Live'
+                                      : 'P2P Kampus',
+                                  style: AppDesignTokens.xs(
+                                    fontWeight: FontWeight.w700,
                                     color: _userLocation != null
-                                        ? AppDesignTokens.successBg
-                                        : AppDesignTokens.surfaceMuted,
-                                    borderRadius:
-                                        AppDesignTokens.borderRadiusPill,
-                                  ),
-                                  child: Text(
-                                    _userLocation != null
-                                        ? 'GPS Live'
-                                        : 'P2P Kampus',
-                                    style: AppDesignTokens.xs(
-                                      fontWeight: FontWeight.w700,
-                                      color: _userLocation != null
-                                          ? AppDesignTokens.successText
-                                          : AppDesignTokens.inkMuted,
-                                    ),
+                                        ? AppDesignTokens.successText
+                                        : AppDesignTokens.inkMuted,
                                   ),
                                 ),
-                              ],
+                              ),
                             ),
                           ),
                           Expanded(
