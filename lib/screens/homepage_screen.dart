@@ -591,14 +591,31 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
   Widget _buildTutorialSection(BuildContext context) {
     final activeStep = _tutorialSteps[_activeStepIndex];
 
-    return Container(
-      padding: const EdgeInsets.all(AppDesignTokens.pageMargin),
-      decoration: BoxDecoration(
-        color: AppDesignTokens.secondarySoft,
-        borderRadius: AppDesignTokens.borderRadiusMd,
-        border: Border.all(color: AppDesignTokens.secondaryTeal),
-      ),
-      child: Column(
+    return ClipRRect(
+      borderRadius: AppDesignTokens.borderRadiusMd,
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppDesignTokens.secondarySoft,
+          borderRadius: AppDesignTokens.borderRadiusMd,
+          border: Border.all(color: AppDesignTokens.secondaryTeal),
+        ),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: IgnorePointer(
+                child: Opacity(
+                  opacity: 0.14,
+                  child: Image.asset(
+                    'assets/images/banner_cara_kerja.png',
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(AppDesignTokens.pageMargin),
+              child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
@@ -649,17 +666,6 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: AppDesignTokens.spaceMd),
-          ClipRRect(
-            borderRadius: AppDesignTokens.borderRadiusSm,
-            child: Image.asset(
-              'assets/images/banner_cara_kerja.png',
-              height: 112,
-              width: double.infinity,
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-            ),
           ),
           const SizedBox(height: AppDesignTokens.spaceMd),
           Row(
@@ -732,6 +738,10 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
             ),
           ),
         ],
+      ),
+            ),
+          ],
+        ),
       ),
     );
   }

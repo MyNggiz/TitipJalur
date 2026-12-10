@@ -159,6 +159,8 @@ class _LoginScreenState extends State<LoginScreen> {
             final horizontalPad = isCompactMobile
                 ? AppDesignTokens.spaceMd
                 : AppDesignTokens.pageMargin;
+            final double wideTopPad =
+                ((constraints.maxHeight - 600) / 2).clamp(24.0, 140.0);
 
             return SingleChildScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -174,9 +176,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               width >= 1024
                                   ? AppDesignTokens.sectionSpacing
                                   : AppDesignTokens.spaceMd,
-                              width >= 1024
-                                  ? AppDesignTokens.sectionSpacingLg
-                                  : AppDesignTokens.spaceLg,
+                              wideTopPad,
                               width >= 1024
                                   ? AppDesignTokens.sectionSpacing
                                   : AppDesignTokens.spaceMd,
@@ -553,9 +553,37 @@ class _LoginScreenState extends State<LoginScreen> {
         decoration: const BoxDecoration(
           gradient: AppDesignTokens.brandHeroGradient,
         ),
-        child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: Opacity(
+                opacity: 0.34,
+                child: Image.asset(
+                  'assets/images/hero_campus_delivery.png',
+                  fit: BoxFit.cover,
+                  alignment: Alignment.center,
+                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                ),
+              ),
+            ),
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      AppDesignTokens.emeraldDark.withValues(alpha: 0.82),
+                      AppDesignTokens.primaryEmerald.withValues(alpha: 0.56),
+                      AppDesignTokens.emeraldDark.withValues(alpha: 0.92),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
           ClipPath(
             clipper: const WavyBottomClipper(waveHeight: 20),
             child: Container(
@@ -676,17 +704,6 @@ class _LoginScreenState extends State<LoginScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                ClipRRect(
-                  borderRadius: AppDesignTokens.borderRadiusMd,
-                  child: Image.asset(
-                    'assets/images/hero_campus_delivery.png',
-                    height: 152,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-                  ),
-                ),
-                const SizedBox(height: AppDesignTokens.spaceLg),
                 _buildHeroHighlight(
                   PhosphorIconsBold.mapPinArea,
                   'Koordinat jemput & antar presisi area kampus Pradita',
@@ -734,8 +751,10 @@ class _LoginScreenState extends State<LoginScreen> {
               ],
             ),
           ),
-        ],
-      ),
+            ],
+          ),
+          ],
+        ),
       ),
     );
   }

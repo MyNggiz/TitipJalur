@@ -370,52 +370,57 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                       final bool isWide = constraints.maxWidth >= 680;
                       final walletCard = KineticPopEntry(
                         index: 1,
-                        child: Container(
-                          padding: const EdgeInsets.all(AppDesignTokens.pageMargin),
-                          decoration: const BoxDecoration(
-                            gradient: AppDesignTokens.brandHeroGradient,
-                            borderRadius: AppDesignTokens.borderRadiusLg,
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            ClipRRect(
-                                              borderRadius: BorderRadius.circular(
-                                                6,
-                                              ),
-                                              child: Image.asset(
-                                                'assets/images/wallet_komuter_pass.png',
-                                                width: 22,
-                                                height: 22,
-                                                fit: BoxFit.cover,
-                                                errorBuilder: (_, __, ___) =>
-                                                    const SizedBox.shrink(),
-                                              ),
-                                            ),
-                                            const SizedBox(
-                                              width: AppDesignTokens.spaceXs,
-                                            ),
-                                            Flexible(
-                                              child: Text(
-                                                'Komuter Pass • Saldo Tip',
-                                                style: AppDesignTokens.xs(
-                                                  color: const Color(0xFFD1FAE5),
-                                                  fontWeight: FontWeight.w700,
+                        child: ClipRRect(
+                          borderRadius: AppDesignTokens.borderRadiusLg,
+                          child: Container(
+                            decoration: const BoxDecoration(
+                              gradient: AppDesignTokens.brandHeroGradient,
+                            ),
+                            child: Stack(
+                              children: [
+                                Positioned(
+                                  right: -12,
+                                  bottom: -18,
+                                  child: IgnorePointer(
+                                    child: Opacity(
+                                      opacity: 0.24,
+                                      child: Image.asset(
+                                        'assets/images/wallet_komuter_pass.png',
+                                        width: 156,
+                                        height: 156,
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (_, __, ___) =>
+                                            const SizedBox.shrink(),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.all(
+                                    AppDesignTokens.pageMargin,
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  'Komuter Pass • Saldo Tip',
+                                                  style: AppDesignTokens.xs(
+                                                    color: const Color(
+                                                      0xFFD1FAE5,
+                                                    ),
+                                                    fontWeight: FontWeight.w700,
+                                                  ),
                                                 ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
                                         const SizedBox(
                                           height: AppDesignTokens.spaceXs,
                                         ),
@@ -520,7 +525,11 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                                   ),
                                 ],
                               ),
-                            ],
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       );
