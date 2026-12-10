@@ -152,8 +152,8 @@ class _LoginScreenState extends State<LoginScreen> {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final width = constraints.maxWidth;
-            final isWide = width >= 860;
-            final isTablet = width >= 560 && width < 860;
+            final isWide = width >= 720;
+            final isTablet = width >= 540 && width < 720;
             final isCompactMobile = width < 380;
             final horizontalPad = isCompactMobile
                 ? AppDesignTokens.spaceMd
@@ -178,13 +178,13 @@ class _LoginScreenState extends State<LoginScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Expanded(
-                                    flex: 5,
+                                    flex: width >= 960 ? 5 : 4,
                                     child: _buildWideHeroShowcase(
                                       theme: theme,
                                     ),
                                   ),
                                   const SizedBox(
-                                    width: AppDesignTokens.sectionSpacingLg,
+                                    width: AppDesignTokens.spaceLg,
                                   ),
                                   Expanded(
                                     flex: 6,
@@ -219,42 +219,73 @@ class _LoginScreenState extends State<LoginScreen> {
                         )
                       : Center(
                           child: ResponsiveContainer(
-                            maxWidth: isTablet ? 620 : 520,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                            maxWidth: isTablet ? 600 : 520,
+                            child: Stack(
                               children: [
-                                _buildHeroBanner(
-                                  theme: theme,
-                                  isWide: false,
-                                  isCompactMobile: isCompactMobile,
-                                ),
-                                Padding(
-                                  padding: EdgeInsets.fromLTRB(
-                                    horizontalPad,
-                                    AppDesignTokens.spaceLg,
-                                    horizontalPad,
-                                    AppDesignTokens.sectionSpacingLg,
+                                Positioned(
+                                  top: 0,
+                                  left: 0,
+                                  right: 0,
+                                  child: ClipPath(
+                                    clipper: const WavyBottomClipper(
+                                      waveHeight: 22,
+                                    ),
+                                    child: Container(
+                                      height: isCompactMobile ? 236 : 252,
+                                      decoration: const BoxDecoration(
+                                        gradient:
+                                            AppDesignTokens.brandHeroGradient,
+                                      ),
+                                      child: const Stack(
+                                        children: [
+                                          Positioned(
+                                            right: -24,
+                                            top: -16,
+                                            child: OrganicFloatingBlob(
+                                              size: 144,
+                                              color: AppDesignTokens.emeraldDark,
+                                              opacity: 0.72,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
                                   ),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: [
-                                      _buildAuthSwitcher(),
-                                      const SizedBox(
-                                        height: AppDesignTokens.spaceLg,
-                                      ),
-                                      _buildAuthFormCard(
-                                        useTwoColumnRegister: isTablet,
-                                      ),
-                                      const SizedBox(
-                                        height: AppDesignTokens.spaceLg,
-                                      ),
-                                      _buildInstantAccessCard(),
-                                      const SizedBox(
-                                        height: AppDesignTokens.sectionSpacing,
-                                      ),
-                                      _buildFooter(),
-                                    ],
+                                ),
+                                SafeArea(
+                                  bottom: false,
+                                  child: Padding(
+                                    padding: EdgeInsets.fromLTRB(
+                                      horizontalPad,
+                                      AppDesignTokens.spaceLg,
+                                      horizontalPad,
+                                      AppDesignTokens.sectionSpacingLg,
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        _buildCompactHeroContent(theme: theme),
+                                        const SizedBox(
+                                          height: AppDesignTokens.spaceLg,
+                                        ),
+                                        _buildAuthSwitcher(),
+                                        const SizedBox(
+                                          height: AppDesignTokens.spaceMd,
+                                        ),
+                                        _buildAuthFormCard(
+                                          useTwoColumnRegister: isTablet,
+                                        ),
+                                        const SizedBox(
+                                          height: AppDesignTokens.spaceLg,
+                                        ),
+                                        _buildInstantAccessCard(),
+                                        const SizedBox(
+                                          height: AppDesignTokens.sectionSpacing,
+                                        ),
+                                        _buildFooter(),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ],
@@ -270,14 +301,96 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
+  Widget _buildCompactHeroContent({required ThemeData theme}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Flexible(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppDesignTokens.spaceMd,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: AppDesignTokens.emeraldDark,
+                  borderRadius: AppDesignTokens.borderRadiusPill,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      PhosphorIconsFill.moped,
+                      size: 16,
+                      color: Color(0xFFD1FAE5),
+                    ),
+                    const SizedBox(width: AppDesignTokens.spaceSm),
+                    Flexible(
+                      child: Text(
+                        'Universitas Pradita',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppDesignTokens.xs(
+                          color: const Color(0xFFD1FAE5),
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(width: AppDesignTokens.spaceSm),
+            Text(
+              '0 kg CO2',
+              style: AppDesignTokens.mono(
+                fontSize: AppDesignTokens.fontSizeSm,
+                color: const Color(0xFFD1FAE5),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppDesignTokens.spaceMd),
+        Text(
+          'TitipJalur',
+          style: theme.textTheme.headlineMedium?.copyWith(
+                fontFamily: AppDesignTokens.displayFontFamily,
+                fontSize: AppDesignTokens.fontSizeDisplay,
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
+                letterSpacing: -0.8,
+                height: 1.05,
+              ) ??
+              AppDesignTokens.display(
+                color: Colors.white,
+                letterSpacing: -0.8,
+                tabular: false,
+              ),
+        ),
+        const SizedBox(height: AppDesignTokens.spaceXs),
+        Text(
+          'Titip barang & jajanan searah rute komuter mahasiswa di Scientia & Gading Serpong.',
+          style: AppDesignTokens.sm(
+            color: const Color(0xFFD1FAE5),
+            fontWeight: FontWeight.w500,
+            height: 1.4,
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildWideHeroShowcase({required ThemeData theme}) {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: AppDesignTokens.brandHeroGradient,
-        borderRadius: AppDesignTokens.borderRadiusLg,
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
+    return ClipRRect(
+      borderRadius: AppDesignTokens.borderRadiusLg,
+      child: Container(
+        decoration: const BoxDecoration(
+          gradient: AppDesignTokens.brandHeroGradient,
+        ),
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ClipPath(
@@ -449,149 +562,7 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildHeroBanner({
-    required ThemeData theme,
-    required bool isWide,
-    required bool isCompactMobile,
-  }) {
-    final heroCard = ClipPath(
-      clipper: const WavyBottomClipper(waveHeight: 20),
-      child: Container(
-        decoration: const BoxDecoration(
-          gradient: AppDesignTokens.brandHeroGradient,
-        ),
-        child: Stack(
-          children: [
-            const Positioned(
-              right: -24,
-              top: -16,
-              child: OrganicFloatingBlob(
-                size: 144,
-                color: AppDesignTokens.emeraldDark,
-                opacity: 0.72,
-              ),
-            ),
-            SafeArea(
-              bottom: false,
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  isCompactMobile
-                      ? AppDesignTokens.spaceMd
-                      : AppDesignTokens.pageMargin,
-                  isWide ? AppDesignTokens.spaceLg : AppDesignTokens.spaceLg,
-                  isCompactMobile
-                      ? AppDesignTokens.spaceMd
-                      : AppDesignTokens.pageMargin,
-                  isWide ? 44 : 40,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Flexible(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppDesignTokens.spaceMd,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppDesignTokens.emeraldDark,
-                              borderRadius: AppDesignTokens.borderRadiusPill,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  PhosphorIconsFill.moped,
-                                  size: 16,
-                                  color: Color(0xFFD1FAE5),
-                                ),
-                                const SizedBox(
-                                  width: AppDesignTokens.spaceSm,
-                                ),
-                                Flexible(
-                                  child: Text(
-                                    'Universitas Pradita',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: AppDesignTokens.xs(
-                                      color: const Color(0xFFD1FAE5),
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: AppDesignTokens.spaceSm),
-                        Text(
-                          '0 kg CO2',
-                          style: AppDesignTokens.mono(
-                            fontSize: AppDesignTokens.fontSizeSm,
-                            color: const Color(0xFFD1FAE5),
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppDesignTokens.sectionSpacing),
-                    Text(
-                      'TitipJalur',
-                      style: theme.textTheme.headlineMedium?.copyWith(
-                            fontFamily: AppDesignTokens.displayFontFamily,
-                            fontSize: AppDesignTokens.fontSizeDisplay,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white,
-                            letterSpacing: -0.8,
-                            height: 1.05,
-                          ) ??
-                          AppDesignTokens.display(
-                            color: Colors.white,
-                            letterSpacing: -0.8,
-                            tabular: false,
-                          ),
-                    ),
-                    const SizedBox(height: AppDesignTokens.spaceXs),
-                    Text(
-                      'Titip barang & jajanan searah rute komuter mahasiswa di Scientia & Gading Serpong.',
-                      style: AppDesignTokens.body(
-                        color: const Color(0xFFD1FAE5),
-                        fontWeight: FontWeight.w500,
-                        height: 1.4,
-                      ),
-                    ),
-                    if (isWide) ...[
-                      const SizedBox(height: AppDesignTokens.spaceLg),
-                      _buildHeroHighlight(
-                        PhosphorIconsBold.mapPinArea,
-                        'Koordinat jemput & antar presisi area kampus Pradita',
-                      ),
-                      const SizedBox(height: AppDesignTokens.spaceSm),
-                      _buildHeroHighlight(
-                        PhosphorIconsBold.shieldCheck,
-                        'Akun mahasiswa persisten & riwayat transaksi terisolasi',
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
-    );
-
-    if (!isWide) return heroCard;
-
-    return ClipRRect(
-      borderRadius: AppDesignTokens.borderRadiusLg,
-      child: heroCard,
     );
   }
 
