@@ -2297,14 +2297,23 @@ void main() {
         final nimTopWide = tester.getTopLeft(find.text('NIM')).dy;
         expect((namaTopWide - nimTopWide).abs(), lessThan(4.0));
 
-        // 2. Narrow Mobile viewport (320x640) -> flush top hero (dy == 0) & stacked fields
+        // 2. Narrow Mobile viewport (320x640) -> flush top (dy == 0), flush left (dx == 0), full width
         tester.view.physicalSize = const Size(320, 640);
         await tester.pumpAndSettle();
 
-        expect(tester.getTopLeft(find.byType(ClipPath)).dy, equals(0.0));
+        expect(tester.getTopLeft(find.byType(ClipPath)), equals(Offset.zero));
+        expect(tester.getSize(find.byType(ClipPath)).width, equals(320.0));
         final namaTopMobile = tester.getTopLeft(find.text('Nama Lengkap')).dy;
         final nimTopMobile = tester.getTopLeft(find.text('NIM')).dy;
         expect(nimTopMobile, greaterThan(namaTopMobile));
+        expect(tester.takeException(), isNull);
+
+        // 3. Mid viewport (600x800) -> hero still spans full width (600.0) edge-to-edge
+        tester.view.physicalSize = const Size(600, 800);
+        await tester.pumpAndSettle();
+
+        expect(tester.getTopLeft(find.byType(ClipPath)), equals(Offset.zero));
+        expect(tester.getSize(find.byType(ClipPath)).width, equals(600.0));
         expect(tester.takeException(), isNull);
       },
     );

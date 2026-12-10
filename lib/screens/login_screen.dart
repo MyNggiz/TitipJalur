@@ -148,6 +148,8 @@ class _LoginScreenState extends State<LoginScreen> {
       backgroundColor: AppDesignTokens.scaffoldBg,
       body: SafeArea(
         top: false,
+        left: false,
+        right: false,
         child: LayoutBuilder(
           builder: (context, constraints) {
             final width = constraints.maxWidth;
@@ -219,82 +221,84 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ),
                       )
-                    : Align(
-                        alignment: Alignment.topCenter,
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxWidth: isTablet ? 620 : 720,
-                          ),
-                          child: Stack(
-                            children: [
-                              Positioned(
-                                top: 0,
-                                left: 0,
-                                right: 0,
-                                child: ClipPath(
-                                  clipper: const WavyBottomClipper(
-                                    waveHeight: 22,
+                    : SizedBox(
+                        width: double.infinity,
+                        child: Stack(
+                          children: [
+                            Positioned(
+                              top: 0,
+                              left: 0,
+                              right: 0,
+                              child: ClipPath(
+                                clipper: const WavyBottomClipper(
+                                  waveHeight: 22,
+                                ),
+                                child: Container(
+                                  height: isCompactMobile ? 236 : 252,
+                                  decoration: const BoxDecoration(
+                                    gradient:
+                                        AppDesignTokens.brandHeroGradient,
                                   ),
-                                  child: Container(
-                                    height: isCompactMobile ? 236 : 252,
-                                    decoration: const BoxDecoration(
-                                      gradient:
-                                          AppDesignTokens.brandHeroGradient,
-                                    ),
-                                    child: const Stack(
-                                      children: [
-                                        Positioned(
-                                          right: -24,
-                                          top: -16,
-                                          child: OrganicFloatingBlob(
-                                            size: 144,
-                                            color: AppDesignTokens.emeraldDark,
-                                            opacity: 0.72,
-                                          ),
+                                  child: const Stack(
+                                    children: [
+                                      Positioned(
+                                        right: -24,
+                                        top: -16,
+                                        child: OrganicFloatingBlob(
+                                          size: 144,
+                                          color: AppDesignTokens.emeraldDark,
+                                          opacity: 0.72,
                                         ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            SafeArea(
+                              bottom: false,
+                              child: Center(
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    maxWidth: isTablet ? 600 : double.infinity,
+                                  ),
+                                  child: Padding(
+                                    padding: EdgeInsets.fromLTRB(
+                                      horizontalPad,
+                                      AppDesignTokens.spaceLg,
+                                      horizontalPad,
+                                      AppDesignTokens.sectionSpacingLg,
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        _buildCompactHeroContent(theme: theme),
+                                        const SizedBox(
+                                          height: AppDesignTokens.spaceLg,
+                                        ),
+                                        _buildAuthSwitcher(),
+                                        const SizedBox(
+                                          height: AppDesignTokens.spaceMd,
+                                        ),
+                                        _buildAuthFormCard(
+                                          useTwoColumnRegister: isTablet,
+                                        ),
+                                        const SizedBox(
+                                          height: AppDesignTokens.spaceLg,
+                                        ),
+                                        _buildInstantAccessCard(),
+                                        const SizedBox(
+                                          height: AppDesignTokens.sectionSpacing,
+                                        ),
+                                        _buildFooter(),
                                       ],
                                     ),
                                   ),
                                 ),
                               ),
-                              SafeArea(
-                                bottom: false,
-                                child: Padding(
-                                  padding: EdgeInsets.fromLTRB(
-                                    horizontalPad,
-                                    AppDesignTokens.spaceLg,
-                                    horizontalPad,
-                                    AppDesignTokens.sectionSpacingLg,
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: [
-                                      _buildCompactHeroContent(theme: theme),
-                                      const SizedBox(
-                                        height: AppDesignTokens.spaceLg,
-                                      ),
-                                      _buildAuthSwitcher(),
-                                      const SizedBox(
-                                        height: AppDesignTokens.spaceMd,
-                                      ),
-                                      _buildAuthFormCard(
-                                        useTwoColumnRegister: isTablet,
-                                      ),
-                                      const SizedBox(
-                                        height: AppDesignTokens.spaceLg,
-                                      ),
-                                      _buildInstantAccessCard(),
-                                      const SizedBox(
-                                        height: AppDesignTokens.sectionSpacing,
-                                      ),
-                                      _buildFooter(),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
               ),
