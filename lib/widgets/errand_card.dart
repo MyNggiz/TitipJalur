@@ -134,7 +134,7 @@ class ErrandCard extends StatelessWidget {
                         Text(
                           errand.formattedTip,
                           style: AppDesignTokens.mono(
-                            fontSize: 14,
+                            fontSize: AppDesignTokens.fontSizeBody,
                             fontWeight: FontWeight.w700,
                             color: AppDesignTokens.primaryEmerald,
                           ),
@@ -201,7 +201,7 @@ class ErrandCard extends StatelessWidget {
                           Text(
                             '${errand.distanceKm.toStringAsFixed(1)} km',
                             style: AppDesignTokens.mono(
-                              fontSize: 12,
+                              fontSize: AppDesignTokens.fontSizeSm,
                               color: AppDesignTokens.secondaryTeal,
                               fontWeight: FontWeight.w700,
                             ),

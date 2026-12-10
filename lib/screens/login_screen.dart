@@ -243,7 +243,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                         Text(
                                           '0 kg CO2',
                                           style: AppDesignTokens.mono(
-                                            fontSize: 12,
+                                            fontSize: AppDesignTokens.fontSizeSm,
                                             color: const Color(0xFFD1FAE5),
                                             fontWeight: FontWeight.w600,
                                           ),

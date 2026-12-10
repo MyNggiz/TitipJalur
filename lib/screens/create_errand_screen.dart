@@ -761,13 +761,13 @@ class _CreateErrandScreenState extends ConsumerState<CreateErrandScreen> {
                       label: coordsChipLabel,
                       onTap: isSubmitting ? null : onPickMap,
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppDesignTokens.spaceXs),
                     Text(
                       coordText,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppDesignTokens.mono(
-                        fontSize: 11,
+                        fontSize: AppDesignTokens.fontSizeXs,
                         color: AppDesignTokens.secondaryTeal,
                         fontWeight: FontWeight.w700,
                       ),
@@ -890,7 +890,7 @@ class _MapPinActionButton extends StatelessWidget {
                   size: 15,
                   color: enabled ? accentColor : AppDesignTokens.inkSubtle,
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: AppDesignTokens.spaceXs),
                 Flexible(
                   child: Text(
                     label,
@@ -954,7 +954,7 @@ class _CoordStatusChip extends StatelessWidget {
                   ),
                 ),
                 if (onTap != null) ...[
-                  const SizedBox(width: 4),
+                  const SizedBox(width: AppDesignTokens.spaceXs),
                   const Icon(
                     PhosphorIconsBold.pencilSimple,
                     size: 11,

@@ -190,7 +190,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
             AppDesignTokens.pageMargin,
             AppDesignTokens.spaceLg,
             AppDesignTokens.pageMargin,
-            AppDesignTokens.space3xl * 2.5,
+            AppDesignTokens.spaceDockClearance,
           ),
           child: ResponsiveContainer(
             child: Column(
@@ -462,7 +462,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
                 child: Text(
                   selectedBar.badge,
                   style: AppDesignTokens.mono(
-                    fontSize: 12,
+                    fontSize: AppDesignTokens.fontSizeSm,
                     color: AppDesignTokens.successText,
                     fontWeight: FontWeight.w700,
                   ),
@@ -499,14 +499,14 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           SizedBox(
-                            height: 82,
+                            height: AppDesignTokens.chartBarAreaHeight,
                             child: Align(
                               alignment: Alignment.bottomCenter,
                               child: KineticBarGrow(
                                 animationKey: _activeAnalyticsMode,
                                 index: index,
                                 heightFraction: fraction,
-                                maxHeight: 82,
+                                maxHeight: AppDesignTokens.chartBarAreaHeight,
                                 color: isSelected
                                     ? AppDesignTokens.primaryEmerald
                                     : AppDesignTokens.emeraldSoftBg,
@@ -517,7 +517,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
                           Text(
                             bar.dayShort,
                             style: AppDesignTokens.mono(
-                              fontSize: 11,
+                              fontSize: AppDesignTokens.fontSizeXs,
                               color: isSelected
                                   ? AppDesignTokens.primaryEmerald
                                   : AppDesignTokens.inkMuted,
@@ -912,12 +912,12 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppDesignTokens.mono(
-              fontSize: 14,
+              fontSize: AppDesignTokens.fontSizeBody,
               color: Colors.white,
               fontWeight: FontWeight.w700,
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: AppDesignTokens.space2xs),
           Text(
             label,
             maxLines: 1,

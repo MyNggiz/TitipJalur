@@ -201,7 +201,7 @@ class _InteractiveBottomNavState extends State<InteractiveBottomNav> {
                             : AppDesignTokens.inkSecondary,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppDesignTokens.space2xs),
                     Text(
                       item.label,
                       maxLines: 1,

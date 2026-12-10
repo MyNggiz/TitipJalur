@@ -738,7 +738,7 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
                 ),
               ),
             ),
-            const SizedBox(height: 80),
+            const SizedBox(height: AppDesignTokens.space3xl),
           ],
         ),
       );
@@ -752,7 +752,7 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.only(
           top: AppDesignTokens.spaceSm,
-          bottom: 96,
+          bottom: AppDesignTokens.spaceDockClearance,
         ),
         itemCount: filtered.length,
         itemBuilder: (context, index) {
@@ -836,7 +836,7 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
                 ),
               ),
             ),
-            const SizedBox(height: 80),
+            const SizedBox(height: AppDesignTokens.space3xl),
           ],
         ),
       );
@@ -850,7 +850,7 @@ class _ErrandOrdersPageState extends ConsumerState<ErrandOrdersPage>
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.only(
           top: AppDesignTokens.spaceSm,
-          bottom: 96,
+          bottom: AppDesignTokens.spaceDockClearance,
         ),
         itemCount: filtered.length,
         itemBuilder: (context, index) {

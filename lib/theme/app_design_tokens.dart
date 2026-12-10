@@ -19,7 +19,10 @@ class AppDesignTokens {
 
   static const double fontBodyBase = 14.0;
 
-  static const double fontSizeXs = 12.0;
+  /// Strict Golden Ratio Typographic Scale (`phi = 1.618`, `sqrt(phi) = 1.272`, `phi^(1/4) = 1.128`)
+  /// Anchored at `fontBodyBase = 14.0`:
+  /// `11.0 (Xs) -> 12.0 (Sm) -> 14.0 (Body) -> 16.0 (Subhead) -> 19.0 (Title) -> 24.0 (Headline) -> 31.0 (Display) -> 50.0 (DisplayDesktop)`
+  static const double fontSizeXs = 11.0;
   static const double fontSizeCaption = fontSizeXs;
   static const double fontSizeSm = 12.0;
   static const double fontSizeMeta = fontSizeSm;
@@ -101,9 +104,10 @@ class AppDesignTokens {
   );
 
   // ---------------------------------------------------------------------------
-  // Fibonacci / Golden Ratio Spacing (5, 8, 13, 21, 34, 55)
+  // Fibonacci / Golden Ratio Spacing (3, 5, 8, 13, 21, 34, 55, 89)
   // ---------------------------------------------------------------------------
 
+  static const double space2xs = 3.0;
   static const double spaceXs = 5.0;
   static const double elementSpacingSm = 8.0;
   static const double spaceSm = elementSpacingSm;
@@ -118,12 +122,29 @@ class AppDesignTokens {
   static const double cardCompactPadding = 13.0;
   static const double spaceLg = 21.0;
 
-  /// Vertical section separation (`21dp` / `34dp` / `55dp`).
+  /// Vertical section separation (`21dp` / `34dp` / `55dp` / `89dp`).
   static const double sectionSpacing = 21.0;
   static const double spaceXl = 34.0;
   static const double sectionSpacingLg = 34.0;
   static const double space2xl = 34.0;
   static const double space3xl = 55.0;
+  static const double spaceDockClearance = 89.0;
+
+  // ---------------------------------------------------------------------------
+  // Golden Ratio Element & Icon Sizes (`13 -> 16 -> 21 -> 34 -> 55 -> 89`)
+  // ---------------------------------------------------------------------------
+
+  static const double iconXs = 13.0;
+  static const double iconSm = 16.0;
+  static const double iconMd = 21.0;
+  static const double iconLg = 34.0;
+  static const double iconXl = 55.0;
+
+  static const double controlHeightSm = 34.0;
+  static const double controlHeightMd = 48.0;
+  static const double controlHeightLg = 55.0;
+  static const double iconButtonSize = 40.0;
+  static const double chartBarAreaHeight = 89.0;
 
   static const EdgeInsets pageHorizontalInsets = EdgeInsets.symmetric(
     horizontal: pageMargin,

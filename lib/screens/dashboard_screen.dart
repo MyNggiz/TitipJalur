@@ -307,7 +307,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               Text(
                 coordsText,
                 style: AppDesignTokens.mono(
-                  fontSize: 12,
+                  fontSize: AppDesignTokens.fontSizeSm,
                   fontWeight: FontWeight.w700,
                   color: AppDesignTokens.secondaryTeal,
                 ),
@@ -425,7 +425,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     Text(
                       '${_radiusKm.toStringAsFixed(1)} km',
                       style: AppDesignTokens.mono(
-                        fontSize: 12,
+                        fontSize: AppDesignTokens.fontSizeSm,
                         fontWeight: FontWeight.w700,
                         color: AppDesignTokens.secondaryTeal,
                       ),
@@ -448,7 +448,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     ),
                   ),
                   child: SizedBox(
-                    height: 28,
+                    height: AppDesignTokens.controlHeightSm,
                     child: Slider(
                       value: _radiusKm,
                       min: 0.5,
@@ -793,7 +793,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                       AppDesignTokens.pageMargin,
                                       AppDesignTokens.spaceXs,
                                       AppDesignTokens.pageMargin,
-                                      108,
+                                      AppDesignTokens.spaceDockClearance,
                                     ),
                                     gridDelegate:
                                         const SliverGridDelegateWithFixedCrossAxisCount(
@@ -833,7 +833,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                 return ListView.builder(
                                   padding: const EdgeInsets.only(
                                     top: AppDesignTokens.spaceXs,
-                                    bottom: 108,
+                                    bottom: AppDesignTokens.spaceDockClearance,
                                   ),
                                   itemCount: filtered.length,
                                   itemBuilder: (context, index) {

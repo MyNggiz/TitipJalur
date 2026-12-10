@@ -118,7 +118,7 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
           content: Row(
             children: [
               const Icon(PhosphorIconsBold.checkCircle, color: Colors.white, size: 20),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppDesignTokens.spaceSm),
               Expanded(
                 child: Text(
                   'Berhasil! Anda bersedia membantu mengantarkan "${_currentErrand.item}".',

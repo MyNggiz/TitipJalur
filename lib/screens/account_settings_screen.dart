@@ -124,7 +124,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                     Text(
                       'Saldo Tersedia: Rp ${_formatRupiah(_walletBalance)}',
                       style: AppDesignTokens.mono(
-                        fontSize: 13,
+                        fontSize: AppDesignTokens.fontSizeBody,
                         fontWeight: FontWeight.w700,
                         color: AppDesignTokens.primaryEmerald,
                       ),
@@ -306,7 +306,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
             AppDesignTokens.pageMargin,
             AppDesignTokens.spaceMd,
             AppDesignTokens.pageMargin,
-            AppDesignTokens.space3xl * 2,
+            AppDesignTokens.spaceDockClearance,
           ),
           child: ResponsiveContainer(
             child: Column(
@@ -342,7 +342,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                         child: Text(
                           userNim,
                           style: AppDesignTokens.mono(
-                            fontSize: 12,
+                            fontSize: AppDesignTokens.fontSizeSm,
                             color: AppDesignTokens.onSecondarySoft,
                             fontWeight: FontWeight.w700,
                           ),
@@ -884,7 +884,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                           trailing: Text(
                             'v1.1.0+2',
                             style: AppDesignTokens.mono(
-                              fontSize: 12,
+                              fontSize: AppDesignTokens.fontSizeSm,
                               color: AppDesignTokens.inkMuted,
                             ),
                           ),
@@ -964,7 +964,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
           Text(
             value,
             style: AppDesignTokens.mono(
-              fontSize: 19,
+              fontSize: AppDesignTokens.fontSizeTitle,
               color: valueColor,
               fontWeight: FontWeight.w700,
             ),
@@ -1068,7 +1068,7 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                         Text(
                           entry.amount,
                           style: AppDesignTokens.mono(
-                            fontSize: 13,
+                            fontSize: AppDesignTokens.fontSizeBody,
                             fontWeight: FontWeight.w700,
                             color: AppDesignTokens.primaryEmerald,
                           ),
@@ -1114,7 +1114,7 @@ class _HistoryRow extends StatelessWidget {
         Text(
           amount,
           style: AppDesignTokens.mono(
-            fontSize: 12,
+            fontSize: AppDesignTokens.fontSizeSm,
             color: AppDesignTokens.primaryEmerald,
             fontWeight: FontWeight.w700,
           ),

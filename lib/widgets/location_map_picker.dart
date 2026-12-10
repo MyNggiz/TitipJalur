@@ -1257,7 +1257,7 @@ class _BottomCoordinatePanel extends StatelessWidget {
                             formatGeoCoordinates(selectedCoords),
                             key: const Key('map_coordinates_readout'),
                             style: AppDesignTokens.mono(
-                              fontSize: 15,
+                              fontSize: AppDesignTokens.fontSizeSubhead,
                               color: AppDesignTokens.inkPrimary,
                               fontWeight: FontWeight.w700,
                             ),
@@ -1297,7 +1297,7 @@ class _BottomCoordinatePanel extends StatelessWidget {
                         '${currentZoom.toStringAsFixed(1)}x',
                         key: const Key('map_zoom_readout'),
                         style: AppDesignTokens.mono(
-                          fontSize: 12,
+                          fontSize: AppDesignTokens.fontSizeSm,
                           color: AppDesignTokens.emeraldDark,
                           fontWeight: FontWeight.w700,
                         ),
