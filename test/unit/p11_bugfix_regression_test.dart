@@ -2267,6 +2267,46 @@ void main() {
         AuthService.instance.resetForTest();
       },
     );
+
+    testWidgets(
+      'LoginScreen adapts dynamically across wide desktop (1280x800) and narrow mobile (320x640) for login & register',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        AuthService.instance.resetForTest();
+
+        // 1. Wide Desktop viewport
+        tester.view.physicalSize = const Size(1280, 800);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        await tester.pumpWidget(
+          const ProviderScope(
+            child: MaterialApp(home: LoginScreen()),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Masuk ke Akun Anda'), findsOneWidget);
+        // Switch to Daftar Akun on wide desktop -> Nama Lengkap & NIM sit side-by-side (same dy)
+        await tester.tap(find.text('Daftar Akun'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Buat Akun Mahasiswa'), findsOneWidget);
+        final namaTopWide = tester.getTopLeft(find.text('Nama Lengkap')).dy;
+        final nimTopWide = tester.getTopLeft(find.text('NIM')).dy;
+        expect((namaTopWide - nimTopWide).abs(), lessThan(4.0));
+
+        // 2. Narrow Mobile viewport (320x640)
+        tester.view.physicalSize = const Size(320, 640);
+        await tester.pumpAndSettle();
+
+        final namaTopMobile = tester.getTopLeft(find.text('Nama Lengkap')).dy;
+        final nimTopMobile = tester.getTopLeft(find.text('NIM')).dy;
+        expect(nimTopMobile, greaterThan(namaTopMobile));
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }
 

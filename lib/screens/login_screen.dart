@@ -149,593 +149,694 @@ class _LoginScreenState extends State<LoginScreen> {
       backgroundColor: AppDesignTokens.scaffoldBg,
       body: SafeArea(
         top: false,
-        child: SingleChildScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          child: Center(
-            child: ResponsiveContainer(
-              maxWidth: 460,
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Organic Flat Brand Hero with Irregular Wave Edge
-                    ClipPath(
-                      clipper: const WavyBottomClipper(waveHeight: 20),
-                      child: Container(
-                        decoration: const BoxDecoration(
-                          gradient: AppDesignTokens.brandHeroGradient,
-                        ),
-                        child: Stack(
-                          children: [
-                            const Positioned(
-                              right: -24,
-                              top: -16,
-                              child: OrganicFloatingBlob(
-                                size: 144,
-                                color: AppDesignTokens.emeraldDark,
-                                opacity: 0.72,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth;
+            final isWide = width >= 860;
+            final isTablet = width >= 560 && width < 860;
+            final isCompactMobile = width < 380;
+            final horizontalPad = isCompactMobile
+                ? AppDesignTokens.spaceMd
+                : AppDesignTokens.pageMargin;
+
+            return SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: Form(
+                  key: _formKey,
+                  child: isWide
+                      ? Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 1080),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppDesignTokens.spaceLg,
+                                vertical: AppDesignTokens.sectionSpacing,
                               ),
-                            ),
-                            SafeArea(
-                              bottom: false,
-                              child: Padding(
-                                padding: const EdgeInsets.fromLTRB(
-                                  AppDesignTokens.pageMargin,
-                                  AppDesignTokens.spaceLg,
-                                  AppDesignTokens.pageMargin,
-                                  40,
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    flex: 5,
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
                                       children: [
-                                        Flexible(
-                                          child: Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal:
-                                                  AppDesignTokens.spaceMd,
-                                              vertical: 6,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color:
-                                                  AppDesignTokens.emeraldDark,
-                                              borderRadius: AppDesignTokens
-                                                  .borderRadiusPill,
-                                            ),
-                                            child: Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                const Icon(
-                                                  PhosphorIconsFill.moped,
-                                                  size: 16,
-                                                  color: Color(0xFFD1FAE5),
-                                                ),
-                                                const SizedBox(
-                                                  width:
-                                                      AppDesignTokens.spaceSm,
-                                                ),
-                                                Flexible(
-                                                  child: Text(
-                                                    'Universitas Pradita',
-                                                    maxLines: 1,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                    style: AppDesignTokens.xs(
-                                                      color: const Color(
-                                                        0xFFD1FAE5,
-                                                      ),
-                                                      fontWeight:
-                                                          FontWeight.w700,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
+                                        _buildHeroBanner(
+                                          theme: theme,
+                                          isWide: true,
+                                          isCompactMobile: false,
                                         ),
                                         const SizedBox(
-                                          width: AppDesignTokens.spaceSm,
+                                          height: AppDesignTokens.spaceLg,
                                         ),
-                                        Text(
-                                          '0 kg CO2',
-                                          style: AppDesignTokens.mono(
-                                            fontSize: AppDesignTokens.fontSizeSm,
-                                            color: const Color(0xFFD1FAE5),
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
+                                        _buildInstantAccessCard(),
                                       ],
                                     ),
-                                    const SizedBox(
-                                      height: AppDesignTokens.sectionSpacing,
+                                  ),
+                                  const SizedBox(
+                                    width: AppDesignTokens.sectionSpacingLg,
+                                  ),
+                                  Expanded(
+                                    flex: 6,
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        _buildAuthSwitcher(),
+                                        const SizedBox(
+                                          height: AppDesignTokens.spaceLg,
+                                        ),
+                                        _buildAuthFormCard(
+                                          useTwoColumnRegister: true,
+                                        ),
+                                        const SizedBox(
+                                          height: AppDesignTokens.sectionSpacing,
+                                        ),
+                                        _buildFooter(),
+                                      ],
                                     ),
-                                    Text(
-                                      'TitipJalur',
-                                      style: theme.textTheme.headlineMedium
-                                              ?.copyWith(
-                                            fontFamily: AppDesignTokens
-                                                .displayFontFamily,
-                                            fontSize:
-                                                AppDesignTokens.fontSizeDisplay,
-                                            fontWeight: FontWeight.w800,
-                                            color: Colors.white,
-                                            letterSpacing: -0.8,
-                                            height: 1.05,
-                                          ) ??
-                                          AppDesignTokens.display(
-                                            color: Colors.white,
-                                            letterSpacing: -0.8,
-                                            tabular: false,
-                                          ),
-                                    ),
-                                    const SizedBox(
-                                      height: AppDesignTokens.spaceXs,
-                                    ),
-                                    Text(
-                                      'Titip barang & jajanan searah rute komuter mahasiswa di Scientia & Gading Serpong.',
-                                      style: AppDesignTokens.body(
-                                        color: const Color(0xFFD1FAE5),
-                                        fontWeight: FontWeight.w500,
-                                        height: 1.4,
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                                  ),
+                                ],
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                    ),
-
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        AppDesignTokens.pageMargin,
-                        AppDesignTokens.spaceLg,
-                        AppDesignTokens.pageMargin,
-                        AppDesignTokens.sectionSpacingLg,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          // Pill Auth Mode Switcher
-                          Container(
-                            padding: const EdgeInsets.all(
-                              AppDesignTokens.spaceXs,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppDesignTokens.surfaceSubtle,
-                              borderRadius: AppDesignTokens.borderRadiusPill,
-                              border: AppDesignTokens.flatHairline(),
-                            ),
-                            child: Row(
+                          ),
+                        )
+                      : Center(
+                          child: ResponsiveContainer(
+                            maxWidth: isTablet ? 620 : 520,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                _buildModeTab(
-                                  label: 'Masuk Akun',
-                                  isSelected: !_isRegisterMode,
-                                  onTap: () => _switchAuthMode(false),
+                                _buildHeroBanner(
+                                  theme: theme,
+                                  isWide: false,
+                                  isCompactMobile: isCompactMobile,
                                 ),
-                                _buildModeTab(
-                                  label: 'Daftar Akun',
-                                  isSelected: _isRegisterMode,
-                                  onTap: () => _switchAuthMode(true),
+                                Padding(
+                                  padding: EdgeInsets.fromLTRB(
+                                    horizontalPad,
+                                    AppDesignTokens.spaceLg,
+                                    horizontalPad,
+                                    AppDesignTokens.sectionSpacingLg,
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      _buildAuthSwitcher(),
+                                      const SizedBox(
+                                        height: AppDesignTokens.spaceLg,
+                                      ),
+                                      _buildAuthFormCard(
+                                        useTwoColumnRegister: isTablet,
+                                      ),
+                                      const SizedBox(
+                                        height: AppDesignTokens.spaceLg,
+                                      ),
+                                      _buildInstantAccessCard(),
+                                      const SizedBox(
+                                        height: AppDesignTokens.sectionSpacing,
+                                      ),
+                                      _buildFooter(),
+                                    ],
+                                  ),
                                 ),
                               ],
                             ),
                           ),
-                          const SizedBox(height: AppDesignTokens.spaceLg),
+                        ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
 
-                          // Pure Flat Form Card
-                          KineticPopEntry(
-                            key: ValueKey(_isRegisterMode),
-                            index: 0,
-                            child: Container(
-                              padding: const EdgeInsets.all(
-                                AppDesignTokens.pageMargin,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppDesignTokens.surfaceWhite,
-                                borderRadius: AppDesignTokens.borderRadiusMd,
-                                border: AppDesignTokens.flatHairline(),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  Text(
-                                    _isRegisterMode
-                                        ? 'Buat Akun Mahasiswa'
-                                        : 'Masuk ke Akun Anda',
-                                    style: AppDesignTokens.title(
-                                      fontWeight: FontWeight.w700,
-                                      color: AppDesignTokens.inkPrimary,
-                                    ),
-                                  ),
-                                  const SizedBox(
-                                    height: AppDesignTokens.spaceXs,
-                                  ),
-                                  Text(
-                                    _isRegisterMode
-                                        ? 'Lengkapi data mahasiswa Pradita agar akun tersimpan persisten.'
-                                        : 'Masukkan email kampus dan kata sandi akun terdaftar.',
-                                    style: AppDesignTokens.sm(
-                                      color: AppDesignTokens.inkMuted,
-                                    ),
-                                  ),
-                                  const SizedBox(
-                                    height: AppDesignTokens.spaceLg,
-                                  ),
-
-                                  if (_authErrorMessage != null) ...[
-                                    Container(
-                                      padding: const EdgeInsets.all(
-                                        AppDesignTokens.spaceMd,
-                                      ),
-                                      decoration: const BoxDecoration(
-                                        color: AppDesignTokens.dangerBg,
-                                        borderRadius:
-                                            AppDesignTokens.borderRadiusSm,
-                                      ),
-                                      child: Row(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          const Icon(
-                                            PhosphorIconsBold.warningCircle,
-                                            size: 18,
-                                            color: AppDesignTokens.dangerText,
-                                          ),
-                                          const SizedBox(
-                                            width: AppDesignTokens.spaceSm,
-                                          ),
-                                          Expanded(
-                                            child: Text(
-                                              _authErrorMessage!,
-                                              style: AppDesignTokens.sm(
-                                                color:
-                                                    AppDesignTokens.dangerText,
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    const SizedBox(
-                                      height: AppDesignTokens.spaceMd,
-                                    ),
-                                  ],
-
-                                  if (_isRegisterMode) ...[
-                                    AppTextField(
-                                      label: 'Nama Lengkap',
-                                      hint: 'Contoh: Nadia Putri Ramadhani',
-                                      controller: _nameController,
-                                      prefixIcon: PhosphorIconsRegular.user,
-                                      textInputAction: TextInputAction.next,
-                                      borderRadius:
-                                          AppDesignTokens.radiusDefault,
-                                      fillColor: AppDesignTokens.scaffoldBg,
-                                      validator: ProfileValidator.validateName,
-                                      onChanged: (_) {
-                                        if (_authErrorMessage != null) {
-                                          setState(
-                                            () => _authErrorMessage = null,
-                                          );
-                                        }
-                                      },
-                                    ),
-                                    const SizedBox(
-                                      height: AppDesignTokens.spaceMd,
-                                    ),
-                                    AppTextField(
-                                      label: 'NIM',
-                                      hint: '8-15 digit NIM (contoh: 2210104012)',
-                                      controller: _nimController,
-                                      keyboardType: TextInputType.number,
-                                      prefixIcon: PhosphorIconsRegular
-                                          .identificationCard,
-                                      textInputAction: TextInputAction.next,
-                                      borderRadius:
-                                          AppDesignTokens.radiusDefault,
-                                      fillColor: AppDesignTokens.scaffoldBg,
-                                      validator: ProfileValidator.validateNim,
-                                      onChanged: (_) {
-                                        if (_authErrorMessage != null) {
-                                          setState(
-                                            () => _authErrorMessage = null,
-                                          );
-                                        }
-                                      },
-                                    ),
-                                    const SizedBox(
-                                      height: AppDesignTokens.spaceMd,
-                                    ),
-                                  ],
-
-                                  AppTextField(
-                                    label: 'Email Kampus',
-                                    hint: 'nama@student.pradita.ac.id',
-                                    controller: _emailController,
-                                    keyboardType: TextInputType.emailAddress,
-                                    prefixIcon:
-                                        PhosphorIconsRegular.graduationCap,
-                                    textInputAction: TextInputAction.next,
-                                    borderRadius: AppDesignTokens.radiusDefault,
-                                    fillColor: AppDesignTokens.scaffoldBg,
-                                    validator: ProfileValidator.validateEmail,
-                                    onChanged: (_) {
-                                      if (_authErrorMessage != null) {
-                                        setState(
-                                          () => _authErrorMessage = null,
-                                        );
-                                      }
-                                    },
-                                  ),
-                                  const SizedBox(
-                                    height: AppDesignTokens.spaceMd,
-                                  ),
-
-                                  AppTextField(
-                                    label: 'Kata Sandi',
-                                    hint: 'Minimal 6 karakter',
-                                    controller: _passwordController,
-                                    obscureText: _obscurePassword,
-                                    textInputAction: _isRegisterMode
-                                        ? TextInputAction.next
-                                        : TextInputAction.done,
-                                    onFieldSubmitted: _isRegisterMode
-                                        ? null
-                                        : (_) => _handleSubmit(),
-                                    prefixIcon: PhosphorIconsRegular.lock,
-                                    borderRadius: AppDesignTokens.radiusDefault,
-                                    fillColor: AppDesignTokens.scaffoldBg,
-                                    onChanged: (_) {
-                                      if (_authErrorMessage != null) {
-                                        setState(
-                                          () => _authErrorMessage = null,
-                                        );
-                                      }
-                                    },
-                                    suffixIcon: IconButton(
-                                      tooltip: _obscurePassword
-                                          ? 'Tampilkan kata sandi'
-                                          : 'Sembunyikan kata sandi',
-                                      icon: Icon(
-                                        _obscurePassword
-                                            ? PhosphorIconsRegular.eyeSlash
-                                            : PhosphorIconsRegular.eye,
-                                        color: AppDesignTokens.inkMuted,
-                                        size: 20,
-                                      ),
-                                      onPressed: () {
-                                        setState(
-                                          () => _obscurePassword =
-                                              !_obscurePassword,
-                                        );
-                                      },
-                                    ),
-                                    validator: (val) {
-                                      if (val == null || val.trim().isEmpty) {
-                                        return 'Kata sandi wajib diisi';
-                                      }
-                                      if (val.trim().length < 6) {
-                                        return 'Kata sandi minimal 6 karakter';
-                                      }
-                                      return null;
-                                    },
-                                  ),
-
-                                  if (_isRegisterMode) ...[
-                                    const SizedBox(
-                                      height: AppDesignTokens.spaceMd,
-                                    ),
-                                    AppTextField(
-                                      label: 'Konfirmasi Kata Sandi',
-                                      hint: 'Ulangi kata sandi',
-                                      controller: _confirmPasswordController,
-                                      obscureText: _obscureConfirmPassword,
-                                      textInputAction: TextInputAction.done,
-                                      onFieldSubmitted: (_) => _handleSubmit(),
-                                      prefixIcon:
-                                          PhosphorIconsRegular.shieldCheck,
-                                      borderRadius:
-                                          AppDesignTokens.radiusDefault,
-                                      fillColor: AppDesignTokens.scaffoldBg,
-                                      suffixIcon: IconButton(
-                                        tooltip: _obscureConfirmPassword
-                                            ? 'Tampilkan konfirmasi sandi'
-                                            : 'Sembunyikan konfirmasi sandi',
-                                        icon: Icon(
-                                          _obscureConfirmPassword
-                                              ? PhosphorIconsRegular.eyeSlash
-                                              : PhosphorIconsRegular.eye,
-                                          color: AppDesignTokens.inkMuted,
-                                          size: 20,
-                                        ),
-                                        onPressed: () {
-                                          setState(
-                                            () => _obscureConfirmPassword =
-                                                !_obscureConfirmPassword,
-                                          );
-                                        },
-                                      ),
-                                      validator: (val) {
-                                        if (val == null || val.trim().isEmpty) {
-                                          return 'Konfirmasi kata sandi wajib diisi';
-                                        }
-                                        if (val.trim() !=
-                                            _passwordController.text.trim()) {
-                                          return 'Konfirmasi kata sandi tidak cocok';
-                                        }
-                                        return null;
-                                      },
-                                    ),
-                                    const SizedBox(
-                                      height: AppDesignTokens.spaceMd,
-                                    ),
-                                    Text(
-                                      'Pilih Peran Utama',
-                                      style: AppDesignTokens.sm(
-                                        fontWeight: FontWeight.w700,
-                                        color: AppDesignTokens.inkPrimary,
-                                      ),
-                                    ),
-                                    const SizedBox(
-                                      height: AppDesignTokens.spaceSm,
-                                    ),
-                                    Row(
-                                      children: [
-                                        _buildRoleChip(
-                                          'Mahasiswa',
-                                          'Pemohon Titipan',
-                                        ),
-                                        const SizedBox(
-                                          width: AppDesignTokens.spaceSm,
-                                        ),
-                                        _buildRoleChip(
-                                          'Runner',
-                                          'Komuter Pengantar',
-                                        ),
-                                      ],
-                                    ),
-                                  ] else ...[
-                                    const SizedBox(
-                                      height: AppDesignTokens.spaceXs,
-                                    ),
-                                    Align(
-                                      alignment: Alignment.centerRight,
-                                      child: TextButton(
-                                        onPressed: _isLoading
-                                            ? null
-                                            : _openForgotPasswordDialog,
-                                        style: TextButton.styleFrom(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: AppDesignTokens.spaceSm,
-                                            vertical: AppDesignTokens.spaceXs,
-                                          ),
-                                          minimumSize: const Size(0, 32),
-                                          tapTargetSize:
-                                              MaterialTapTargetSize.shrinkWrap,
-                                        ),
-                                        child: Text(
-                                          'Lupa Password?',
-                                          style: AppDesignTokens.sm(
-                                            color: AppDesignTokens.primaryEmerald,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-
-                                  const SizedBox(
-                                    height: AppDesignTokens.spaceLg,
-                                  ),
-                                  PrimaryButton(
-                                    label:
-                                        _isRegisterMode ? 'Buat Akun' : 'Masuk',
-                                    height: 50,
-                                    borderRadius: AppDesignTokens.radiusPill,
-                                    color: AppDesignTokens.primaryEmerald,
-                                    icon: _isRegisterMode
-                                        ? PhosphorIconsBold.userPlus
-                                        : PhosphorIconsBold.arrowRight,
-                                    isLoading: _isLoading,
-                                    onPressed: _handleSubmit,
-                                  ),
-                                ],
-                              ),
+  Widget _buildHeroBanner({
+    required ThemeData theme,
+    required bool isWide,
+    required bool isCompactMobile,
+  }) {
+    final heroCard = ClipPath(
+      clipper: const WavyBottomClipper(waveHeight: 20),
+      child: Container(
+        decoration: const BoxDecoration(
+          gradient: AppDesignTokens.brandHeroGradient,
+        ),
+        child: Stack(
+          children: [
+            const Positioned(
+              right: -24,
+              top: -16,
+              child: OrganicFloatingBlob(
+                size: 144,
+                color: AppDesignTokens.emeraldDark,
+                opacity: 0.72,
+              ),
+            ),
+            SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  isCompactMobile
+                      ? AppDesignTokens.spaceMd
+                      : AppDesignTokens.pageMargin,
+                  isWide ? AppDesignTokens.spaceLg : AppDesignTokens.spaceLg,
+                  isCompactMobile
+                      ? AppDesignTokens.spaceMd
+                      : AppDesignTokens.pageMargin,
+                  isWide ? 44 : 40,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Flexible(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppDesignTokens.spaceMd,
+                              vertical: 6,
                             ),
-                          ),
-                          const SizedBox(height: AppDesignTokens.spaceLg),
-
-                          // Instant Student Access Card (Secondary Soft)
-                          KineticPopEntry(
-                            index: 1,
-                            child: Container(
-                              padding: const EdgeInsets.all(
-                                AppDesignTokens.pageMargin,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppDesignTokens.secondarySoft,
-                                borderRadius: AppDesignTokens.borderRadiusMd,
-                                border: Border.all(
-                                  color: AppDesignTokens.secondaryTeal,
+                            decoration: BoxDecoration(
+                              color: AppDesignTokens.emeraldDark,
+                              borderRadius: AppDesignTokens.borderRadiusPill,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  PhosphorIconsFill.moped,
+                                  size: 16,
+                                  color: Color(0xFFD1FAE5),
                                 ),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  Row(
-                                    children: [
-                                      const Icon(
-                                        PhosphorIconsFill.lightning,
-                                        size: 18,
-                                        color: AppDesignTokens.secondaryTeal,
-                                      ),
-                                      const SizedBox(
-                                        width: AppDesignTokens.spaceSm,
-                                      ),
-                                      Text(
-                                        'Coba Tanpa Ribet',
-                                        style: AppDesignTokens.subhead(
-                                          color:
-                                              AppDesignTokens.onSecondarySoft,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(
-                                    height: AppDesignTokens.spaceXs,
-                                  ),
-                                  Text(
-                                    'Masuk langsung dengan akun demo mahasiswa Pradita untuk melihat rute aktif di Scientia.',
-                                    style: AppDesignTokens.sm(
-                                      color: AppDesignTokens.onSecondarySoft,
+                                const SizedBox(
+                                  width: AppDesignTokens.spaceSm,
+                                ),
+                                Flexible(
+                                  child: Text(
+                                    'Universitas Pradita',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppDesignTokens.xs(
+                                      color: const Color(0xFFD1FAE5),
+                                      fontWeight: FontWeight.w700,
                                     ),
                                   ),
-                                  const SizedBox(
-                                    height: AppDesignTokens.spaceMd,
-                                  ),
-                                  PrimaryButton(
-                                    label: 'Masuk Instan (Akses Mahasiswa)',
-                                    height: 48,
-                                    borderRadius: AppDesignTokens.radiusPill,
-                                    icon: PhosphorIconsBold.sealCheck,
-                                    isLoading: _isQuickLoginLoading,
-                                    color: AppDesignTokens.secondaryTeal,
-                                    onPressed: _handleQuickAccess,
-                                  ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
                           ),
-                          const SizedBox(
-                            height: AppDesignTokens.sectionSpacing,
+                        ),
+                        const SizedBox(width: AppDesignTokens.spaceSm),
+                        Text(
+                          '0 kg CO2',
+                          style: AppDesignTokens.mono(
+                            fontSize: AppDesignTokens.fontSizeSm,
+                            color: const Color(0xFFD1FAE5),
+                            fontWeight: FontWeight.w600,
                           ),
-
-                          Text(
-                            'Ekosistem Komuter Rendah Emisi • Scientia Business Park, Gading Serpong',
-                            textAlign: TextAlign.center,
-                            style: AppDesignTokens.sm(
-                              color: AppDesignTokens.inkMuted,
-                              fontWeight: FontWeight.w500,
-                            ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppDesignTokens.sectionSpacing),
+                    Text(
+                      'TitipJalur',
+                      style: theme.textTheme.headlineMedium?.copyWith(
+                            fontFamily: AppDesignTokens.displayFontFamily,
+                            fontSize: AppDesignTokens.fontSizeDisplay,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                            letterSpacing: -0.8,
+                            height: 1.05,
+                          ) ??
+                          AppDesignTokens.display(
+                            color: Colors.white,
+                            letterSpacing: -0.8,
+                            tabular: false,
                           ),
-                        ],
+                    ),
+                    const SizedBox(height: AppDesignTokens.spaceXs),
+                    Text(
+                      'Titip barang & jajanan searah rute komuter mahasiswa di Scientia & Gading Serpong.',
+                      style: AppDesignTokens.body(
+                        color: const Color(0xFFD1FAE5),
+                        fontWeight: FontWeight.w500,
+                        height: 1.4,
                       ),
                     ),
+                    if (isWide) ...[
+                      const SizedBox(height: AppDesignTokens.spaceLg),
+                      _buildHeroHighlight(
+                        PhosphorIconsBold.mapPinArea,
+                        'Koordinat jemput & antar presisi area kampus Pradita',
+                      ),
+                      const SizedBox(height: AppDesignTokens.spaceSm),
+                      _buildHeroHighlight(
+                        PhosphorIconsBold.shieldCheck,
+                        'Akun mahasiswa persisten & riwayat transaksi terisolasi',
+                      ),
+                    ],
                   ],
                 ),
               ),
             ),
+          ],
+        ),
+      ),
+    );
+
+    if (!isWide) return heroCard;
+
+    return ClipRRect(
+      borderRadius: AppDesignTokens.borderRadiusLg,
+      child: heroCard,
+    );
+  }
+
+  Widget _buildHeroHighlight(IconData icon, String text) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 16, color: const Color(0xFFD1FAE5)),
+        const SizedBox(width: AppDesignTokens.spaceSm),
+        Expanded(
+          child: Text(
+            text,
+            style: AppDesignTokens.sm(
+              color: const Color(0xFFD1FAE5),
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
+      ],
+    );
+  }
+
+  Widget _buildAuthSwitcher() {
+    return Container(
+      padding: const EdgeInsets.all(AppDesignTokens.spaceXs),
+      decoration: BoxDecoration(
+        color: AppDesignTokens.surfaceSubtle,
+        borderRadius: AppDesignTokens.borderRadiusPill,
+        border: AppDesignTokens.flatHairline(),
+      ),
+      child: Row(
+        children: [
+          _buildModeTab(
+            label: 'Masuk Akun',
+            isSelected: !_isRegisterMode,
+            onTap: () => _switchAuthMode(false),
+          ),
+          _buildModeTab(
+            label: 'Daftar Akun',
+            isSelected: _isRegisterMode,
+            onTap: () => _switchAuthMode(true),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAuthFormCard({required bool useTwoColumnRegister}) {
+    final nameField = AppTextField(
+      label: 'Nama Lengkap',
+      hint: 'Contoh: Nadia Putri Ramadhani',
+      controller: _nameController,
+      prefixIcon: PhosphorIconsRegular.user,
+      textInputAction: TextInputAction.next,
+      borderRadius: AppDesignTokens.radiusDefault,
+      fillColor: AppDesignTokens.scaffoldBg,
+      validator: ProfileValidator.validateName,
+      onChanged: (_) {
+        if (_authErrorMessage != null) {
+          setState(() => _authErrorMessage = null);
+        }
+      },
+    );
+
+    final nimField = AppTextField(
+      label: 'NIM',
+      hint: '8-15 digit NIM (contoh: 2210104012)',
+      controller: _nimController,
+      keyboardType: TextInputType.number,
+      prefixIcon: PhosphorIconsRegular.identificationCard,
+      textInputAction: TextInputAction.next,
+      borderRadius: AppDesignTokens.radiusDefault,
+      fillColor: AppDesignTokens.scaffoldBg,
+      validator: ProfileValidator.validateNim,
+      onChanged: (_) {
+        if (_authErrorMessage != null) {
+          setState(() => _authErrorMessage = null);
+        }
+      },
+    );
+
+    final emailField = AppTextField(
+      label: 'Email Kampus',
+      hint: 'nama@student.pradita.ac.id',
+      controller: _emailController,
+      keyboardType: TextInputType.emailAddress,
+      prefixIcon: PhosphorIconsRegular.graduationCap,
+      textInputAction: TextInputAction.next,
+      borderRadius: AppDesignTokens.radiusDefault,
+      fillColor: AppDesignTokens.scaffoldBg,
+      validator: ProfileValidator.validateEmail,
+      onChanged: (_) {
+        if (_authErrorMessage != null) {
+          setState(() => _authErrorMessage = null);
+        }
+      },
+    );
+
+    final passwordField = AppTextField(
+      label: 'Kata Sandi',
+      hint: 'Minimal 6 karakter',
+      controller: _passwordController,
+      obscureText: _obscurePassword,
+      textInputAction:
+          _isRegisterMode ? TextInputAction.next : TextInputAction.done,
+      onFieldSubmitted: _isRegisterMode ? null : (_) => _handleSubmit(),
+      prefixIcon: PhosphorIconsRegular.lock,
+      borderRadius: AppDesignTokens.radiusDefault,
+      fillColor: AppDesignTokens.scaffoldBg,
+      onChanged: (_) {
+        if (_authErrorMessage != null) {
+          setState(() => _authErrorMessage = null);
+        }
+      },
+      suffixIcon: IconButton(
+        tooltip: _obscurePassword
+            ? 'Tampilkan kata sandi'
+            : 'Sembunyikan kata sandi',
+        icon: Icon(
+          _obscurePassword
+              ? PhosphorIconsRegular.eyeSlash
+              : PhosphorIconsRegular.eye,
+          color: AppDesignTokens.inkMuted,
+          size: 20,
+        ),
+        onPressed: () {
+          setState(() => _obscurePassword = !_obscurePassword);
+        },
+      ),
+      validator: (val) {
+        if (val == null || val.trim().isEmpty) {
+          return 'Kata sandi wajib diisi';
+        }
+        if (val.trim().length < 6) {
+          return 'Kata sandi minimal 6 karakter';
+        }
+        return null;
+      },
+    );
+
+    final confirmPasswordField = AppTextField(
+      label: 'Konfirmasi Kata Sandi',
+      hint: 'Ulangi kata sandi',
+      controller: _confirmPasswordController,
+      obscureText: _obscureConfirmPassword,
+      textInputAction: TextInputAction.done,
+      onFieldSubmitted: (_) => _handleSubmit(),
+      prefixIcon: PhosphorIconsRegular.shieldCheck,
+      borderRadius: AppDesignTokens.radiusDefault,
+      fillColor: AppDesignTokens.scaffoldBg,
+      suffixIcon: IconButton(
+        tooltip: _obscureConfirmPassword
+            ? 'Tampilkan konfirmasi sandi'
+            : 'Sembunyikan konfirmasi sandi',
+        icon: Icon(
+          _obscureConfirmPassword
+              ? PhosphorIconsRegular.eyeSlash
+              : PhosphorIconsRegular.eye,
+          color: AppDesignTokens.inkMuted,
+          size: 20,
+        ),
+        onPressed: () {
+          setState(() => _obscureConfirmPassword = !_obscureConfirmPassword);
+        },
+      ),
+      validator: (val) {
+        if (val == null || val.trim().isEmpty) {
+          return 'Konfirmasi kata sandi wajib diisi';
+        }
+        if (val.trim() != _passwordController.text.trim()) {
+          return 'Konfirmasi kata sandi tidak cocok';
+        }
+        return null;
+      },
+    );
+
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+      alignment: Alignment.topCenter,
+      child: KineticPopEntry(
+        key: ValueKey(_isRegisterMode),
+        index: 0,
+        child: Container(
+          padding: const EdgeInsets.all(AppDesignTokens.pageMargin),
+          decoration: BoxDecoration(
+            color: AppDesignTokens.surfaceWhite,
+            borderRadius: AppDesignTokens.borderRadiusMd,
+            border: AppDesignTokens.flatHairline(),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                _isRegisterMode ? 'Buat Akun Mahasiswa' : 'Masuk ke Akun Anda',
+                style: AppDesignTokens.title(
+                  fontWeight: FontWeight.w700,
+                  color: AppDesignTokens.inkPrimary,
+                ),
+              ),
+              const SizedBox(height: AppDesignTokens.spaceXs),
+              Text(
+                _isRegisterMode
+                    ? 'Lengkapi data mahasiswa Pradita agar akun tersimpan persisten.'
+                    : 'Masukkan email kampus dan kata sandi akun terdaftar.',
+                style: AppDesignTokens.sm(
+                  color: AppDesignTokens.inkMuted,
+                ),
+              ),
+              const SizedBox(height: AppDesignTokens.spaceLg),
+              if (_authErrorMessage != null) ...[
+                Container(
+                  padding: const EdgeInsets.all(AppDesignTokens.spaceMd),
+                  decoration: const BoxDecoration(
+                    color: AppDesignTokens.dangerBg,
+                    borderRadius: AppDesignTokens.borderRadiusSm,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(
+                        PhosphorIconsBold.warningCircle,
+                        size: 18,
+                        color: AppDesignTokens.dangerText,
+                      ),
+                      const SizedBox(width: AppDesignTokens.spaceSm),
+                      Expanded(
+                        child: Text(
+                          _authErrorMessage!,
+                          style: AppDesignTokens.sm(
+                            color: AppDesignTokens.dangerText,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppDesignTokens.spaceMd),
+              ],
+              if (_isRegisterMode) ...[
+                if (useTwoColumnRegister)
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(flex: 3, child: nameField),
+                      const SizedBox(width: AppDesignTokens.spaceMd),
+                      Expanded(flex: 2, child: nimField),
+                    ],
+                  )
+                else ...[
+                  nameField,
+                  const SizedBox(height: AppDesignTokens.spaceMd),
+                  nimField,
+                ],
+                const SizedBox(height: AppDesignTokens.spaceMd),
+              ],
+              emailField,
+              const SizedBox(height: AppDesignTokens.spaceMd),
+              if (_isRegisterMode && useTwoColumnRegister)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: passwordField),
+                    const SizedBox(width: AppDesignTokens.spaceMd),
+                    Expanded(child: confirmPasswordField),
+                  ],
+                )
+              else ...[
+                passwordField,
+                if (_isRegisterMode) ...[
+                  const SizedBox(height: AppDesignTokens.spaceMd),
+                  confirmPasswordField,
+                ],
+              ],
+              if (_isRegisterMode) ...[
+                const SizedBox(height: AppDesignTokens.spaceMd),
+                Text(
+                  'Pilih Peran Utama',
+                  style: AppDesignTokens.sm(
+                    fontWeight: FontWeight.w700,
+                    color: AppDesignTokens.inkPrimary,
+                  ),
+                ),
+                const SizedBox(height: AppDesignTokens.spaceSm),
+                LayoutBuilder(
+                  builder: (context, roleConstraints) {
+                    if (roleConstraints.maxWidth < 280) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _buildRoleChip(
+                            'Mahasiswa',
+                            'Pemohon Titipan',
+                            expand: false,
+                          ),
+                          const SizedBox(height: AppDesignTokens.spaceSm),
+                          _buildRoleChip(
+                            'Runner',
+                            'Komuter Pengantar',
+                            expand: false,
+                          ),
+                        ],
+                      );
+                    }
+                    return Row(
+                      children: [
+                        _buildRoleChip('Mahasiswa', 'Pemohon Titipan'),
+                        const SizedBox(width: AppDesignTokens.spaceSm),
+                        _buildRoleChip('Runner', 'Komuter Pengantar'),
+                      ],
+                    );
+                  },
+                ),
+              ] else ...[
+                const SizedBox(height: AppDesignTokens.spaceXs),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: _isLoading ? null : _openForgotPasswordDialog,
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppDesignTokens.spaceSm,
+                        vertical: AppDesignTokens.spaceXs,
+                      ),
+                      minimumSize: const Size(0, 32),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: Text(
+                      'Lupa Password?',
+                      style: AppDesignTokens.sm(
+                        color: AppDesignTokens.primaryEmerald,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+              const SizedBox(height: AppDesignTokens.spaceLg),
+              PrimaryButton(
+                label: _isRegisterMode ? 'Buat Akun' : 'Masuk',
+                height: 50,
+                borderRadius: AppDesignTokens.radiusPill,
+                color: AppDesignTokens.primaryEmerald,
+                icon: _isRegisterMode
+                    ? PhosphorIconsBold.userPlus
+                    : PhosphorIconsBold.arrowRight,
+                isLoading: _isLoading,
+                onPressed: _handleSubmit,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInstantAccessCard() {
+    return KineticPopEntry(
+      index: 1,
+      child: Container(
+        padding: const EdgeInsets.all(AppDesignTokens.pageMargin),
+        decoration: BoxDecoration(
+          color: AppDesignTokens.secondarySoft,
+          borderRadius: AppDesignTokens.borderRadiusMd,
+          border: Border.all(
+            color: AppDesignTokens.secondaryTeal,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                const Icon(
+                  PhosphorIconsFill.lightning,
+                  size: 18,
+                  color: AppDesignTokens.secondaryTeal,
+                ),
+                const SizedBox(width: AppDesignTokens.spaceSm),
+                Expanded(
+                  child: Text(
+                    'Coba Tanpa Ribet',
+                    style: AppDesignTokens.subhead(
+                      color: AppDesignTokens.onSecondarySoft,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppDesignTokens.spaceXs),
+            Text(
+              'Masuk langsung dengan akun demo mahasiswa Pradita untuk melihat rute aktif di Scientia.',
+              style: AppDesignTokens.sm(
+                color: AppDesignTokens.onSecondarySoft,
+              ),
+            ),
+            const SizedBox(height: AppDesignTokens.spaceMd),
+            PrimaryButton(
+              label: 'Masuk Instan (Akses Mahasiswa)',
+              height: 48,
+              borderRadius: AppDesignTokens.radiusPill,
+              icon: PhosphorIconsBold.sealCheck,
+              isLoading: _isQuickLoginLoading,
+              color: AppDesignTokens.secondaryTeal,
+              onPressed: _handleQuickAccess,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFooter() {
+    return Text(
+      'Ekosistem Komuter Rendah Emisi • Scientia Business Park, Gading Serpong',
+      textAlign: TextAlign.center,
+      style: AppDesignTokens.sm(
+        color: AppDesignTokens.inkMuted,
+        fontWeight: FontWeight.w500,
       ),
     );
   }
@@ -771,55 +872,58 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Widget _buildRoleChip(String role, String subtitle) {
+  Widget _buildRoleChip(
+    String role,
+    String subtitle, {
+    bool expand = true,
+  }) {
     final isSelected = _selectedRole == role;
-    return Expanded(
-      child: InkWell(
-        onTap: () => setState(() => _selectedRole = role),
-        borderRadius: AppDesignTokens.borderRadiusSm,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppDesignTokens.spaceMd,
-            vertical: AppDesignTokens.spaceSm,
-          ),
-          decoration: BoxDecoration(
+    final card = InkWell(
+      onTap: () => setState(() => _selectedRole = role),
+      borderRadius: AppDesignTokens.borderRadiusSm,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppDesignTokens.spaceMd,
+          vertical: AppDesignTokens.spaceSm,
+        ),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? AppDesignTokens.emeraldSoftBg
+              : AppDesignTokens.surfaceWhite,
+          borderRadius: AppDesignTokens.borderRadiusMd,
+          border: Border.all(
             color: isSelected
-                ? AppDesignTokens.emeraldSoftBg
-                : AppDesignTokens.surfaceWhite,
-            borderRadius: AppDesignTokens.borderRadiusMd,
-            border: Border.all(
-              color: isSelected
-                  ? AppDesignTokens.primaryEmerald
-                  : AppDesignTokens.hairlineBorder,
-              width: isSelected ? 1.8 : 1.0,
+                ? AppDesignTokens.primaryEmerald
+                : AppDesignTokens.hairlineBorder,
+            width: isSelected ? 1.8 : 1.0,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              role,
+              style: AppDesignTokens.sm(
+                fontWeight: FontWeight.w700,
+                color: isSelected
+                    ? AppDesignTokens.primaryEmerald
+                    : AppDesignTokens.inkPrimary,
+              ),
             ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                role,
-                style: AppDesignTokens.sm(
-                  fontWeight: FontWeight.w700,
-                  color: isSelected
-                      ? AppDesignTokens.primaryEmerald
-                      : AppDesignTokens.inkPrimary,
-                ),
+            Text(
+              subtitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppDesignTokens.xs(
+                color: AppDesignTokens.inkMuted,
               ),
-              Text(
-                subtitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppDesignTokens.xs(
-                  color: AppDesignTokens.inkMuted,
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
+    return expand ? Expanded(child: card) : card;
   }
 }
 
@@ -906,9 +1010,11 @@ class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
           ),
         ],
       ),
-      content: SizedBox(
-        width: 360,
-        child: SingleChildScrollView(
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: SizedBox(
+          width: double.maxFinite,
+          child: SingleChildScrollView(
           child: Form(
             key: _dialogFormKey,
             child: Column(
@@ -1013,6 +1119,7 @@ class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
               ],
             ),
           ),
+        ),
         ),
       ),
       actions: [
