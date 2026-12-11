@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/errand_model.dart';
+import 'auth_service.dart';
 import 'mock_data_service.dart';
 
 /// Exception thrown when persistent local storage is unavailable or fails to write.
@@ -38,18 +39,37 @@ class ErrandLocalStorageService {
     }
   }
 
+  String get _activeStorageKey {
+    final user = AuthService.instance.currentUser;
+    if (user != null && !AuthService.hasSeededActivity(user)) {
+      return '${storageKey}_${user.id}';
+    }
+    return storageKey;
+  }
+
+  bool get _shouldSeedDemoData {
+    final user = AuthService.instance.currentUser;
+    return user == null || AuthService.hasSeededActivity(user);
+  }
+
   /// Memuat daftar pesanan titipan dari penyimpanan lokal.
-  /// Jika belum ada data tersimpan, memuat data awal dari [MockDataService]
-  /// dan menyimpannya secara otomatis ke penyimpanan lokal.
+  /// Akun testing default (`fahrel.hafiz@student.pradita.ac.id`) memuat data awal,
+  /// sedangkan akun baru memulai dengan daftar kosong (`[]`).
   Future<List<ErrandModel>> loadErrands() async {
     try {
       final prefs = await _getPrefs();
       if (prefs == null) {
-        return MockDataService.getInitialErrands();
+        return _shouldSeedDemoData
+            ? MockDataService.getInitialErrands()
+            : <ErrandModel>[];
       }
-      final jsonString = prefs.getString(storageKey);
+      final activeKey = _activeStorageKey;
+      final jsonString = prefs.getString(activeKey);
 
       if (jsonString == null || jsonString.isEmpty) {
+        if (!_shouldSeedDemoData) {
+          return <ErrandModel>[];
+        }
         final seedData = MockDataService.getInitialErrands();
         await saveErrands(seedData);
         return List<ErrandModel>.from(seedData);
@@ -65,10 +85,14 @@ class ErrandLocalStorageService {
             .toList();
         return list;
       }
-      return MockDataService.getInitialErrands();
+      return _shouldSeedDemoData
+          ? MockDataService.getInitialErrands()
+          : <ErrandModel>[];
     } catch (_) {
       // Fallback aman jika terjadi error parsing
-      return MockDataService.getInitialErrands();
+      return _shouldSeedDemoData
+          ? MockDataService.getInitialErrands()
+          : <ErrandModel>[];
     }
   }
 
@@ -91,7 +115,7 @@ class ErrandLocalStorageService {
     try {
       final jsonList = errands.map((e) => e.toMap()).toList();
       final jsonString = jsonEncode(jsonList);
-      final saved = await prefs.setString(storageKey, jsonString);
+      final saved = await prefs.setString(_activeStorageKey, jsonString);
       if (!saved) {
         throw const LocalStorageException(
           'Gagal menulis data titipan ke penyimpanan lokal.',

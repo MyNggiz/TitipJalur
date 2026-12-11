@@ -19,6 +19,7 @@ import 'package:titip_jalur/screens/main_shell_screen.dart';
 import 'package:titip_jalur/services/auth_service.dart';
 import 'package:titip_jalur/services/errand_local_storage_service.dart';
 import 'package:titip_jalur/services/geo_location_service.dart';
+import 'package:titip_jalur/services/user_preferences_service.dart';
 import 'package:titip_jalur/controllers/errand_feed_notifier.dart';
 import 'package:titip_jalur/widgets/app_text_field.dart';
 import 'package:titip_jalur/widgets/bento_motion.dart';
@@ -1002,7 +1003,7 @@ void main() {
       expect(find.text('Universitas Pradita'), findsOneWidget);
       expect(find.textContaining('Demo P3'), findsNothing);
       expect(find.text('ATAU MODE DEMO'), findsNothing);
-      expect(find.text('Masuk Instan (Akses Mahasiswa)'), findsOneWidget);
+      expect(find.text('Masuk Instan (Akses Mahasiswa)'), findsNothing);
     });
 
     testWidgets('6.2 DashboardScreen removes Demo P4 menu and exposes Muat Ulang Feed', (tester) async {
@@ -1794,7 +1795,7 @@ void main() {
       expect(find.text('fahrel@kampus.ac.id'), findsNothing);
       expect(find.text('secret123'), findsNothing);
       expect(find.text('Lupa Password?'), findsOneWidget);
-      expect(find.text('Masuk Instan (Akses Mahasiswa)'), findsOneWidget);
+      expect(find.text('Masuk Instan (Akses Mahasiswa)'), findsNothing);
 
       // Switch to Daftar Akun and create a real user
       await tester.tap(find.text('Daftar Akun'));
@@ -2323,6 +2324,45 @@ void main() {
         expect(tester.getTopLeft(find.byType(ClipPath)), equals(Offset.zero));
         expect(tester.getSize(find.byType(ClipPath)).width, equals(600.0));
         expect(tester.takeException(), isNull);
+      },
+    );
+
+    test(
+      'UserPreferencesService persists preferences and ErrandLocalStorageService isolates new accounts with 0 seeded errands',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        AuthService.instance.resetForTest();
+        UserPreferencesService.instance.resetForTest();
+
+        final freshUser = await AuthService.instance.registerAccount(
+          name: 'Nadia Baru',
+          email: 'nadia.baru@student.pradita.ac.id',
+          password: 'password123',
+          nim: '2210104077',
+        );
+        expect(AuthService.hasSeededActivity(freshUser), isFalse);
+
+        final storage = ErrandLocalStorageService();
+        final newUserErrands = await storage.loadErrands();
+        expect(newUserErrands, isEmpty);
+
+        await UserPreferencesService.instance.setCommuterRadius(4.5);
+        await UserPreferencesService.instance.setOfflineFirstMode(false);
+        await UserPreferencesService.instance.setNearbyNotifications(false);
+        await UserPreferencesService.instance.setAutoRunnerMode(true);
+
+        expect(UserPreferencesService.instance.commuterRadius, equals(4.5));
+        expect(UserPreferencesService.instance.offlineFirstMode, isFalse);
+        expect(UserPreferencesService.instance.nearbyNotifications, isFalse);
+        expect(UserPreferencesService.instance.autoRunnerMode, isTrue);
+        expect(AuthService.instance.isRunner, isTrue);
+
+        UserPreferencesService.instance.resetForTest();
+        await UserPreferencesService.instance.load(force: true);
+        expect(UserPreferencesService.instance.commuterRadius, equals(4.5));
+        expect(UserPreferencesService.instance.offlineFirstMode, isFalse);
+        expect(UserPreferencesService.instance.nearbyNotifications, isFalse);
+        expect(UserPreferencesService.instance.autoRunnerMode, isTrue);
       },
     );
   });

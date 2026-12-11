@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app.dart';
 import 'services/auth_service.dart';
 import 'services/runtime_log.dart';
+import 'services/user_preferences_service.dart';
 
 Future<void> main() async {
   final previousFlutterError = FlutterError.onError;
@@ -23,6 +24,7 @@ Future<void> main() async {
   try {
     WidgetsFlutterBinding.ensureInitialized();
     await AuthService.instance.restoreSession();
+    await UserPreferencesService.instance.load();
     runApp(
       const ProviderScope(
         child: TitipJalurApp(),

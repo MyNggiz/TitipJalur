@@ -6,6 +6,7 @@ import '../models/errand_model.dart';
 import '../repositories/errand_repository.dart';
 import '../routes/app_routes.dart';
 import '../services/geo_location_service.dart';
+import '../services/user_preferences_service.dart';
 import '../theme/app_design_tokens.dart';
 import '../widgets/errand_card.dart';
 import '../widgets/location_map_picker.dart';
@@ -25,7 +26,7 @@ class DashboardScreen extends ConsumerStatefulWidget {
 }
 
 class _DashboardScreenState extends ConsumerState<DashboardScreen> {
-  double _radiusKm = 3.0;
+  late double _radiusKm;
   String _selectedCategory = 'Semua';
   GeoCoordinates? _userLocation;
   bool _isLocating = false;
@@ -36,9 +37,25 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   @override
   void initState() {
     super.initState();
+    _radiusKm = UserPreferencesService.instance.commuterRadius;
+    UserPreferencesService.instance.addListener(_syncRadiusPreference);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _tryAutoDetectLocation();
     });
+  }
+
+  @override
+  void dispose() {
+    UserPreferencesService.instance.removeListener(_syncRadiusPreference);
+    super.dispose();
+  }
+
+  void _syncRadiusPreference() {
+    if (!mounted) return;
+    final prefRadius = UserPreferencesService.instance.commuterRadius;
+    if (_radiusKm != prefRadius) {
+      setState(() => _radiusKm = prefRadius);
+    }
   }
 
   Future<void> _tryAutoDetectLocation() async {

@@ -5,6 +5,7 @@ import '../controllers/errand_feed_notifier.dart';
 import '../models/errand_model.dart';
 import '../routes/app_routes.dart';
 import '../services/auth_service.dart';
+import '../services/user_preferences_service.dart';
 import '../theme/app_design_tokens.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/motion_graphics.dart';
@@ -21,11 +22,27 @@ class AccountSettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
-  double _commuterRadius = 2.0;
-  bool _offlineFirstMode = true;
-  bool _nearbyNotifications = true;
-  bool _autoRunnerMode = false;
+  double _commuterRadius = UserPreferencesService.instance.commuterRadius;
+  bool _offlineFirstMode = UserPreferencesService.instance.offlineFirstMode;
+  bool _nearbyNotifications =
+      UserPreferencesService.instance.nearbyNotifications;
+  bool _autoRunnerMode = UserPreferencesService.instance.autoRunnerMode;
   int _withdrawnAmount = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    UserPreferencesService.instance.load().then((_) {
+      if (!mounted) return;
+      setState(() {
+        _commuterRadius = UserPreferencesService.instance.commuterRadius;
+        _offlineFirstMode = UserPreferencesService.instance.offlineFirstMode;
+        _nearbyNotifications =
+            UserPreferencesService.instance.nearbyNotifications;
+        _autoRunnerMode = UserPreferencesService.instance.autoRunnerMode;
+      });
+    });
+  }
 
   void _showHistoryDialog(bool hasSeededActivity) {
     showDialog<void>(
@@ -721,8 +738,11 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                                     max: 5.0,
                                     divisions: 9,
                                     activeColor: AppDesignTokens.primaryEmerald,
-                                    onChanged: (val) =>
-                                        setState(() => _commuterRadius = val),
+                                    onChanged: (val) {
+                                      setState(() => _commuterRadius = val);
+                                      UserPreferencesService.instance
+                                          .setCommuterRadius(val);
+                                    },
                                   ),
                                 ),
                               ),
@@ -758,8 +778,11 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                                   ),
                                 ),
                                 value: _offlineFirstMode,
-                                onChanged: (val) =>
-                                    setState(() => _offlineFirstMode = val),
+                                onChanged: (val) {
+                                  setState(() => _offlineFirstMode = val);
+                                  UserPreferencesService.instance
+                                      .setOfflineFirstMode(val);
+                                },
                               ),
                               const Divider(
                                 height: 1,
@@ -793,8 +816,11 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                                   ),
                                 ),
                                 value: _nearbyNotifications,
-                                onChanged: (val) =>
-                                    setState(() => _nearbyNotifications = val),
+                                onChanged: (val) {
+                                  setState(() => _nearbyNotifications = val);
+                                  UserPreferencesService.instance
+                                      .setNearbyNotifications(val);
+                                },
                               ),
                               const Divider(
                                 height: 1,
@@ -828,8 +854,12 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                                   ),
                                 ),
                                 value: _autoRunnerMode,
-                                onChanged: (val) =>
-                                    setState(() => _autoRunnerMode = val),
+                                onChanged: (val) async {
+                                  setState(() => _autoRunnerMode = val);
+                                  await UserPreferencesService.instance
+                                      .setAutoRunnerMode(val);
+                                  if (mounted) setState(() {});
+                                },
                               ),
                             ],
                           ),

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'user_preferences_service.dart';
 
 /// Abstract contract for local notification operations, enabling isolated unit testing.
 abstract class IAppNotificationService {
@@ -93,6 +94,7 @@ class AppNotificationService implements IAppNotificationService {
     required String item,
     required int tip,
   }) async {
+    if (!UserPreferencesService.instance.nearbyNotifications) return;
     await initialize();
     try {
       await _plugin.show(
@@ -114,6 +116,7 @@ class AppNotificationService implements IAppNotificationService {
     required String item,
     required String runnerName,
   }) async {
+    if (!UserPreferencesService.instance.nearbyNotifications) return;
     await initialize();
     try {
       await _plugin.show(
@@ -135,6 +138,7 @@ class AppNotificationService implements IAppNotificationService {
     required String item,
     bool hasProofOfDelivery = true,
   }) async {
+    if (!UserPreferencesService.instance.nearbyNotifications) return;
     await initialize();
     final podText = hasProofOfDelivery
         ? 'Bukti foto serah terima (Proof of Delivery) telah terverifikasi.'

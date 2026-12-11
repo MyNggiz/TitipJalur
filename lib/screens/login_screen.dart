@@ -28,7 +28,6 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
   bool _isLoading = false;
-  bool _isQuickLoginLoading = false;
   String? _authErrorMessage;
 
   @override
@@ -83,20 +82,6 @@ class _LoginScreenState extends State<LoginScreen> {
       });
     } finally {
       if (mounted) setState(() => _isLoading = false);
-    }
-  }
-
-  Future<void> _handleQuickAccess() async {
-    setState(() {
-      _authErrorMessage = null;
-      _isQuickLoginLoading = true;
-    });
-    try {
-      await AuthService.instance.loginAsGuest();
-      if (!mounted) return;
-      Navigator.pushReplacementNamed(context, AppRoutes.home);
-    } finally {
-      if (mounted) setState(() => _isQuickLoginLoading = false);
     }
   }
 
@@ -277,64 +262,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                                 embedded: true,
                                               ),
                                               const SizedBox(
-                                                height: AppDesignTokens.spaceMd,
-                                              ),
-                                              Row(
-                                                children: [
-                                                  const Expanded(
-                                                    child: Divider(
-                                                      color: AppDesignTokens
-                                                          .hairlineBorder,
-                                                      height: 1,
-                                                    ),
-                                                  ),
-                                                  Padding(
-                                                    padding: const EdgeInsets
-                                                        .symmetric(
-                                                      horizontal:
-                                                          AppDesignTokens
-                                                              .spaceMd,
-                                                    ),
-                                                    child: Text(
-                                                      'atau akses cepat',
-                                                      style: AppDesignTokens.xs(
-                                                        color: AppDesignTokens
-                                                            .inkMuted,
-                                                        fontWeight:
-                                                            FontWeight.w600,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  const Expanded(
-                                                    child: Divider(
-                                                      color: AppDesignTokens
-                                                          .hairlineBorder,
-                                                      height: 1,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                              const SizedBox(
-                                                height: AppDesignTokens.spaceMd,
-                                              ),
-                                              PrimaryButton(
-                                                label:
-                                                    'Masuk Instan (Akses Mahasiswa)',
-                                                height: 46,
-                                                borderRadius:
-                                                    AppDesignTokens.radiusPill,
-                                                icon:
-                                                    PhosphorIconsBold.sealCheck,
-                                                isLoading:
-                                                    _isQuickLoginLoading,
-                                                color: AppDesignTokens
-                                                    .secondaryTeal,
-                                                onPressed: _handleQuickAccess,
-                                              ),
-                                              const SizedBox(
                                                 height: AppDesignTokens.spaceLg,
                                               ),
-                                          _buildFooter(),
+                                              _buildFooter(),
                                         ],
                                       ),
                                     ),
@@ -415,10 +345,6 @@ class _LoginScreenState extends State<LoginScreen> {
                                           useTwoColumnRegister: isTablet,
                                           stackRoleChips: width < 340,
                                         ),
-                                        const SizedBox(
-                                          height: AppDesignTokens.spaceLg,
-                                        ),
-                                        _buildInstantAccessCard(),
                                         const SizedBox(
                                           height: AppDesignTokens.sectionSpacing,
                                         ),
@@ -1091,63 +1017,6 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 child: formBody,
               ),
-      ),
-    );
-  }
-
-  Widget _buildInstantAccessCard() {
-    return KineticPopEntry(
-      index: 1,
-      child: Container(
-        padding: const EdgeInsets.all(AppDesignTokens.pageMargin),
-        decoration: BoxDecoration(
-          color: AppDesignTokens.secondarySoft,
-          borderRadius: AppDesignTokens.borderRadiusMd,
-          border: Border.all(
-            color: AppDesignTokens.secondaryTeal,
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                const Icon(
-                  PhosphorIconsFill.lightning,
-                  size: 18,
-                  color: AppDesignTokens.secondaryTeal,
-                ),
-                const SizedBox(width: AppDesignTokens.spaceSm),
-                Expanded(
-                  child: Text(
-                    'Coba Tanpa Ribet',
-                    style: AppDesignTokens.subhead(
-                      color: AppDesignTokens.onSecondarySoft,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppDesignTokens.spaceXs),
-            Text(
-              'Masuk langsung dengan akun demo mahasiswa Pradita untuk melihat rute aktif di Scientia.',
-              style: AppDesignTokens.sm(
-                color: AppDesignTokens.onSecondarySoft,
-              ),
-            ),
-            const SizedBox(height: AppDesignTokens.spaceMd),
-            PrimaryButton(
-              label: 'Masuk Instan (Akses Mahasiswa)',
-              height: 48,
-              borderRadius: AppDesignTokens.radiusPill,
-              icon: PhosphorIconsBold.sealCheck,
-              isLoading: _isQuickLoginLoading,
-              color: AppDesignTokens.secondaryTeal,
-              onPressed: _handleQuickAccess,
-            ),
-          ],
-        ),
       ),
     );
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+import '../controllers/errand_feed_notifier.dart';
 import '../theme/app_design_tokens.dart';
 import '../widgets/interactive_bottom_nav.dart';
 import 'account_settings_screen.dart';
@@ -28,6 +29,11 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
   void initState() {
     super.initState();
     _currentIndex = widget.initialIndex;
+    Future.microtask(() {
+      if (mounted) {
+        ref.read(errandFeedNotifierProvider.notifier).loadErrands();
+      }
+    });
   }
 
   void _onNavigateTab(int index) {

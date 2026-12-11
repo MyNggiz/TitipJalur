@@ -15,15 +15,22 @@ void main() {
       SharedPreferences.setMockInitialValues({});
     });
 
-    testWidgets('Guest login lands on HomepageScreen with tutorial and live stats',
+    testWidgets('Authenticated login lands on HomepageScreen with tutorial and live stats',
         (tester) async {
       await tester.pumpWidget(const ProviderScope(child: TitipJalurApp()));
       await tester.pumpAndSettle();
 
-      // Tap instant student access
-      final guestBtn = find.text('Masuk Instan (Akses Mahasiswa)');
-      await tester.ensureVisible(guestBtn);
-      await tester.tap(guestBtn);
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Email Kampus'),
+        'fahrel.hafiz@student.pradita.ac.id',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Kata Sandi'),
+        '123456',
+      );
+      final loginBtn = find.widgetWithText(ElevatedButton, 'Masuk');
+      await tester.ensureVisible(loginBtn);
+      await tester.tap(loginBtn);
       await tester.pumpAndSettle();
 
       // Verify we are on Homepage
