@@ -377,3 +377,101 @@ class _ElasticTapScaleState extends State<ElasticTapScale> {
     );
   }
 }
+
+/// Interactive hover lift (web/desktop) + elastic press rebound (mobile/touch).
+class InteractiveHoverScale extends StatefulWidget {
+  final Widget child;
+  final VoidCallback? onTap;
+  final double hoverScale;
+  final double pressedScale;
+
+  const InteractiveHoverScale({
+    super.key,
+    required this.child,
+    this.onTap,
+    this.hoverScale = 1.025,
+    this.pressedScale = 0.96,
+  });
+
+  @override
+  State<InteractiveHoverScale> createState() => _InteractiveHoverScaleState();
+}
+
+class _InteractiveHoverScaleState extends State<InteractiveHoverScale> {
+  bool _hovered = false;
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = _pressed
+        ? widget.pressedScale
+        : (_hovered ? widget.hoverScale : 1.0);
+    return MouseRegion(
+      cursor: widget.onTap != null
+          ? SystemMouseCursors.click
+          : SystemMouseCursors.basic,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() {
+        _hovered = false;
+        _pressed = false;
+      }),
+      child: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTapDown:
+            widget.onTap != null ? (_) => setState(() => _pressed = true) : null,
+        onTapUp: widget.onTap != null
+            ? (_) {
+                setState(() => _pressed = false);
+                widget.onTap?.call();
+              }
+            : null,
+        onTapCancel: () => setState(() => _pressed = false),
+        child: AnimatedScale(
+          scale: scale,
+          duration: _pressed
+              ? AppDesignTokens.motionStateChange
+              : AppDesignTokens.motionElasticBounce,
+          curve: _pressed
+              ? AppDesignTokens.curveStateChange
+              : AppDesignTokens.curveElasticBounce,
+          child: widget.child,
+        ),
+      ),
+    );
+  }
+}
+
+/// Smooth slide+fade switcher for dynamic readouts, badges, and step cards.
+class AnimatedMetricSwitcher extends StatelessWidget {
+  final Widget child;
+  final Duration duration;
+
+  const AnimatedMetricSwitcher({
+    super.key,
+    required this.child,
+    this.duration = const Duration(milliseconds: 220),
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      return child;
+    }
+    return AnimatedSwitcher(
+      duration: duration,
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      transitionBuilder: (child, animation) {
+        final slide = Tween<Offset>(
+          begin: const Offset(0, 0.14),
+          end: Offset.zero,
+        ).animate(animation);
+        return FadeTransition(
+          opacity: animation,
+          child: SlideTransition(position: slide, child: child),
+        );
+      },
+      child: child,
+    );
+  }
+}

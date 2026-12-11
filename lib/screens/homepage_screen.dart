@@ -114,6 +114,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
                   ('Kam', 'Kamis'),
                   ('Jum', 'Jumat'),
                   ('Sab', 'Sabtu'),
+                  ('Min', 'Minggu'),
                 ])
                   _WeeklyBarPoint(
                     dayShort: day.$1,
@@ -133,6 +134,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
                   ('Kam', 'Kamis'),
                   ('Jum', 'Jumat'),
                   ('Sab', 'Sabtu'),
+                  ('Min', 'Minggu'),
                 ])
                   _WeeklyBarPoint(
                     dayShort: day.$1,
@@ -190,6 +192,13 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
               metric: '8 Titipan',
               badge: '+12%',
             ),
+            const _WeeklyBarPoint(
+              dayShort: 'Min',
+              dayFull: 'Minggu',
+              value: 11,
+              metric: '11 Titipan',
+              badge: '+16%',
+            ),
           ]
         : [
             const _WeeklyBarPoint(
@@ -233,6 +242,13 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
               value: 28,
               metric: 'Rp 28.000',
               badge: '4 Antar',
+            ),
+            const _WeeklyBarPoint(
+              dayShort: 'Min',
+              dayFull: 'Minggu',
+              value: 31,
+              metric: 'Rp 31.000',
+              badge: '5 Antar',
             ),
           ]);
 
@@ -452,32 +468,42 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
                       ),
                     ),
                     const SizedBox(height: AppDesignTokens.spaceXs),
-                    Text(
-                      selectedBar.metric,
-                      style: AppDesignTokens.display(
-                        color: AppDesignTokens.inkPrimary,
-                        letterSpacing: -0.8,
+                    AnimatedMetricSwitcher(
+                      child: Text(
+                        selectedBar.metric,
+                        key: ValueKey(
+                          'metric_${_activeAnalyticsMode}_${_selectedBarIndex}_${selectedBar.metric}',
+                        ),
+                        style: AppDesignTokens.display(
+                          color: AppDesignTokens.inkPrimary,
+                          letterSpacing: -0.8,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
               const SizedBox(width: AppDesignTokens.spaceSm),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppDesignTokens.spaceSm,
-                  vertical: AppDesignTokens.spaceXs,
-                ),
-                decoration: const BoxDecoration(
-                  color: AppDesignTokens.successBg,
-                  borderRadius: AppDesignTokens.borderRadiusPill,
-                ),
-                child: Text(
-                  selectedBar.badge,
-                  style: AppDesignTokens.mono(
-                    fontSize: AppDesignTokens.fontSizeSm,
-                    color: AppDesignTokens.successText,
-                    fontWeight: FontWeight.w700,
+              AnimatedMetricSwitcher(
+                child: Container(
+                  key: ValueKey(
+                    'badge_${_activeAnalyticsMode}_${_selectedBarIndex}_${selectedBar.badge}',
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppDesignTokens.spaceSm,
+                    vertical: AppDesignTokens.spaceXs,
+                  ),
+                  decoration: const BoxDecoration(
+                    color: AppDesignTokens.successBg,
+                    borderRadius: AppDesignTokens.borderRadiusPill,
+                  ),
+                  child: Text(
+                    selectedBar.badge,
+                    style: AppDesignTokens.mono(
+                      fontSize: AppDesignTokens.fontSizeSm,
+                      color: AppDesignTokens.successText,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
@@ -505,9 +531,10 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
                           ? 0
                           : AppDesignTokens.spaceSm,
                     ),
-                    child: InkWell(
+                    child: InteractiveHoverScale(
+                      hoverScale: 1.04,
+                      pressedScale: 0.94,
                       onTap: () => setState(() => _selectedBarIndex = index),
-                      borderRadius: AppDesignTokens.borderRadiusSm,
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -527,8 +554,8 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
                             ),
                           ),
                           const SizedBox(height: AppDesignTokens.spaceXs),
-                          Text(
-                            bar.dayShort,
+                          AnimatedDefaultTextStyle(
+                            duration: const Duration(milliseconds: 180),
                             style: AppDesignTokens.mono(
                               fontSize: AppDesignTokens.fontSizeXs,
                               color: isSelected
@@ -538,6 +565,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
                                   ? FontWeight.w700
                                   : FontWeight.w600,
                             ),
+                            child: Text(bar.dayShort),
                           ),
                         ],
                       ),
@@ -679,7 +707,9 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
                         ? 0
                         : AppDesignTokens.spaceXs,
                   ),
-                  child: GestureDetector(
+                  child: InteractiveHoverScale(
+                    hoverScale: 1.02,
+                    pressedScale: 0.96,
                     onTap: () => setState(() => _activeStepIndex = index),
                     child: AnimatedContainer(
                       duration: AppDesignTokens.motionElasticBounce,
@@ -713,8 +743,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
             }),
           ),
           const SizedBox(height: AppDesignTokens.spaceMd),
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 220),
+          AnimatedMetricSwitcher(
             child: Column(
               key: ValueKey(activeStep.stepNumber),
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -790,7 +819,9 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
               child: Semantics(
                 button: true,
                 label: '${spec.quickTitle}, ${spec.quickSubtitle}',
-                child: ElasticTapScale(
+                child: InteractiveHoverScale(
+                  hoverScale: 1.03,
+                  pressedScale: 0.95,
                   onTap: () => _openCreateErrand(spec.key),
                   child: Container(
                     padding: const EdgeInsets.symmetric(

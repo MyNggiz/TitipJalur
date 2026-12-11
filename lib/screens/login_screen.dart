@@ -167,70 +167,50 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Form(
                 key: _formKey,
                 child: isWide
-                    ? Align(
-                        alignment: Alignment.topCenter,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 1080),
-                          child: Padding(
-                            padding: EdgeInsets.fromLTRB(
-                              width >= 1024
-                                  ? AppDesignTokens.sectionSpacing
-                                  : AppDesignTokens.spaceMd,
-                              wideTopPad,
-                              width >= 1024
-                                  ? AppDesignTokens.sectionSpacing
-                                  : AppDesignTokens.spaceMd,
-                              AppDesignTokens.sectionSpacing,
-                            ),
-                            child: Container(
-                                decoration: BoxDecoration(
-                                  color: AppDesignTokens.surfaceWhite,
-                                  borderRadius: AppDesignTokens.borderRadiusLg,
-                                  border: AppDesignTokens.flatHairline(),
-                                ),
-                                child: IntrinsicHeight(
-                                  child: Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: [
-                                      Expanded(
-                                        flex: 11,
-                                        child: Container(
-                                          decoration: BoxDecoration(
-                                            borderRadius: const BorderRadius.only(
-                                              topLeft: Radius.circular(
-                                                AppDesignTokens.radiusLg,
-                                              ),
-                                              bottomLeft: Radius.circular(
-                                                AppDesignTokens.radiusLg,
-                                              ),
-                                            ),
-                                            gradient: LinearGradient(
-                                              begin: Alignment.topCenter,
-                                              end: Alignment.bottomCenter,
-                                              colors: [
-                                                AppDesignTokens.surfaceWhite,
-                                                AppDesignTokens.emeraldSoftBg
-                                                    .withValues(alpha: 0.45),
-                                              ],
-                                            ),
-                                          ),
-                                          padding: EdgeInsets.fromLTRB(
-                                            width >= 960
-                                                ? AppDesignTokens.sectionSpacing
-                                                : AppDesignTokens.spaceLg,
-                                            AppDesignTokens.spaceLg,
-                                            width >= 960
-                                                ? AppDesignTokens.sectionSpacing
-                                                : AppDesignTokens.spaceLg,
-                                            AppDesignTokens.spaceLg,
-                                          ),
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.stretch,
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.start,
-                                            children: [
+                    ? ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: constraints.maxHeight,
+                        ),
+                        child: IntrinsicHeight(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Expanded(
+                                flex: 11,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [
+                                        AppDesignTokens.surfaceWhite,
+                                        AppDesignTokens.emeraldSoftBg
+                                            .withValues(alpha: 0.48),
+                                      ],
+                                    ),
+                                  ),
+                                  padding: EdgeInsets.fromLTRB(
+                                    width >= 1024
+                                        ? AppDesignTokens.space3xl
+                                        : AppDesignTokens.sectionSpacing,
+                                    wideTopPad,
+                                    width >= 1024
+                                        ? AppDesignTokens.space3xl
+                                        : AppDesignTokens.sectionSpacing,
+                                    AppDesignTokens.sectionSpacing,
+                                  ),
+                                  child: Align(
+                                    alignment: Alignment.topCenter,
+                                    child: ConstrainedBox(
+                                      constraints: const BoxConstraints(
+                                        maxWidth: 480,
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.start,
+                                        children: [
                                               Row(
                                                 mainAxisAlignment:
                                                     MainAxisAlignment
@@ -354,27 +334,23 @@ class _LoginScreenState extends State<LoginScreen> {
                                               const SizedBox(
                                                 height: AppDesignTokens.spaceLg,
                                               ),
-                                              _buildFooter(),
-                                            ],
-                                          ),
-                                        ),
+                                          _buildFooter(),
+                                        ],
                                       ),
-                                      Expanded(
-                                        flex: 10,
-                                        child: Padding(
-                                          padding: const EdgeInsets.all(14),
-                                          child: _buildWideHeroShowcase(
-                                            theme: theme,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
+                              Expanded(
+                                flex: 10,
+                                child: _buildWideHeroShowcase(
+                                  theme: theme,
+                                ),
+                              ),
+                            ],
                           ),
-                        )
+                        ),
+                      )
                     : SizedBox(
                         width: double.infinity,
                         child: Stack(
@@ -548,7 +524,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Widget _buildWideHeroShowcase({required ThemeData theme}) {
     return ClipRRect(
-      borderRadius: AppDesignTokens.borderRadiusLg,
+      borderRadius: const BorderRadius.only(
+        topLeft: Radius.circular(28),
+        bottomLeft: Radius.circular(28),
+      ),
       child: Container(
         decoration: const BoxDecoration(
           gradient: AppDesignTokens.brandHeroGradient,

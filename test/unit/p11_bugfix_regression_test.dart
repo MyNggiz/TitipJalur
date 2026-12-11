@@ -1280,9 +1280,13 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Default callout sits on 'Kam' with '18 Titipan'
-      expect(find.byType(KineticBarGrow), findsNWidgets(6));
+      // Default callout sits on 'Kam' with '18 Titipan' across 7 days (Sen-Min)
+      expect(find.byType(KineticBarGrow), findsNWidgets(7));
       expect(find.text('18 Titipan'), findsOneWidget);
+
+      await tester.tap(find.text('Min'));
+      await tester.pumpAndSettle();
+      expect(find.text('11 Titipan'), findsOneWidget);
 
       await tester.tap(find.text('Sab'));
       await tester.pumpAndSettle();
