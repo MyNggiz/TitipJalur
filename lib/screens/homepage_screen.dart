@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
@@ -31,6 +32,47 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
   int _activeStepIndex = 0;
   int _activeAnalyticsMode = 0; // 0 = Aktivitas Titipan, 1 = Tip Komuter
   int _selectedBarIndex = 3; // Kamis (index 3)
+  final ScrollController _categoryScrollController = ScrollController();
+  Timer? _carouselTimer;
+  int _carouselIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    final isTestBinding = WidgetsBinding.instance.runtimeType
+        .toString()
+        .contains('Test');
+    if (!isTestBinding) {
+      _carouselTimer = Timer.periodic(
+        const Duration(milliseconds: 2200),
+        (_) => _advanceCategoryCarousel(),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _carouselTimer?.cancel();
+    _categoryScrollController.dispose();
+    super.dispose();
+  }
+
+  void _advanceCategoryCarousel() {
+    if (!mounted || !_categoryScrollController.hasClients) return;
+    final pos = _categoryScrollController.position;
+    if (pos.maxScrollExtent <= 0) return;
+    _carouselIndex = (_carouselIndex + 1) % 8;
+    const double itemStride = 112.0 + AppDesignTokens.spaceSm;
+    final double target = (_carouselIndex * itemStride) > pos.maxScrollExtent
+        ? 0.0
+        : (_carouselIndex * itemStride);
+    if (target == 0.0) _carouselIndex = 0;
+    _categoryScrollController.animateTo(
+      target,
+      duration: const Duration(milliseconds: 520),
+      curve: Curves.easeOutCubic,
+    );
+  }
 
   static const List<_TutorialStepData> _tutorialSteps = [
     _TutorialStepData(
@@ -531,10 +573,9 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
                           ? 0
                           : AppDesignTokens.spaceSm,
                     ),
-                    child: InteractiveHoverScale(
-                      hoverScale: 1.04,
-                      pressedScale: 0.94,
+                    child: InkWell(
                       onTap: () => setState(() => _selectedBarIndex = index),
+                      borderRadius: AppDesignTokens.borderRadiusSm,
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -707,9 +748,7 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
                         ? 0
                         : AppDesignTokens.spaceXs,
                   ),
-                  child: InteractiveHoverScale(
-                    hoverScale: 1.02,
-                    pressedScale: 0.96,
+                  child: GestureDetector(
                     onTap: () => setState(() => _activeStepIndex = index),
                     child: AnimatedContainer(
                       duration: AppDesignTokens.motionElasticBounce,
@@ -804,83 +843,83 @@ class _HomepageScreenState extends ConsumerState<HomepageScreen> {
     bool isWide = false,
   }) {
     final items = ErrandCategorySpec.presets.take(8).toList();
-    final firstRow = items.take(4).toList();
-    final secondRow = items.skip(4).take(4).toList();
-
-    Widget buildRow(List<ErrandCategorySpec> rowItems) {
-      return Row(
-        children: List.generate(rowItems.length, (idx) {
-          final spec = rowItems[idx];
-          return Expanded(
-            child: Padding(
+    return SizedBox(
+      height: 112,
+      child: SingleChildScrollView(
+        controller: _categoryScrollController,
+        scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
+        child: Row(
+          children: List.generate(items.length, (idx) {
+            final spec = items[idx];
+            return Padding(
               padding: EdgeInsets.only(
-                right: idx == rowItems.length - 1 ? 0 : AppDesignTokens.spaceSm,
+                right: idx == items.length - 1 ? 0 : AppDesignTokens.spaceSm,
               ),
-              child: Semantics(
-                button: true,
-                label: '${spec.quickTitle}, ${spec.quickSubtitle}',
-                child: InteractiveHoverScale(
-                  hoverScale: 1.03,
-                  pressedScale: 0.95,
-                  onTap: () => _openCreateErrand(spec.key),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppDesignTokens.spaceXs,
-                      vertical: AppDesignTokens.spaceSm,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppDesignTokens.surfaceWhite,
-                      borderRadius: AppDesignTokens.borderRadiusDefault,
-                      border: AppDesignTokens.flatHairline(),
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: spec.backgroundColor,
-                            shape: BoxShape.circle,
+              child: SizedBox(
+                width: 112,
+                child: Semantics(
+                  button: true,
+                  label: '${spec.quickTitle}, ${spec.quickSubtitle}',
+                  child: ElasticTapScale(
+                    onTap: () => _openCreateErrand(spec.key),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppDesignTokens.spaceSm,
+                        vertical: AppDesignTokens.spaceSm,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppDesignTokens.surfaceWhite,
+                        borderRadius: AppDesignTokens.borderRadiusDefault,
+                        border: AppDesignTokens.flatHairline(),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            width: 42,
+                            height: 42,
+                            decoration: BoxDecoration(
+                              color: spec.backgroundColor,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              spec.icon,
+                              size: 20,
+                              color: spec.foregroundColor,
+                            ),
                           ),
-                          child: Icon(
-                            spec.icon,
-                            size: 19,
-                            color: spec.foregroundColor,
+                          const SizedBox(height: AppDesignTokens.spaceXs),
+                          Text(
+                            spec.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: AppDesignTokens.xs(
+                              color: AppDesignTokens.inkPrimary,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: AppDesignTokens.spaceXs),
-                        Text(
-                          spec.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
-                          style: AppDesignTokens.xs(
-                            color: AppDesignTokens.inkPrimary,
-                            fontWeight: FontWeight.w700,
+                          Text(
+                            spec.quickSubtitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: AppDesignTokens.xs(
+                              color: AppDesignTokens.inkMuted,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          );
-        }),
-      );
-    }
-
-    if (isWide) {
-      return buildRow(items);
-    }
-
-    return Column(
-      children: [
-        buildRow(firstRow),
-        const SizedBox(height: AppDesignTokens.spaceSm),
-        if (secondRow.isNotEmpty) buildRow(secondRow),
-      ],
+            );
+          }),
+        ),
+      ),
     );
   }
 
