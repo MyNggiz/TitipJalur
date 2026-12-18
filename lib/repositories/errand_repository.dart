@@ -35,6 +35,7 @@ class ErrandRepositoryImpl implements ErrandRepository {
     ErrandLocalStorageService? localStorageService,
     ErrandApiService? apiService,
     IAppNotificationService? notificationService,
+    this.fallbackToLocalOnNetworkError = false,
   })  : _localStorageService = localStorageService,
         _apiService = apiService,
         _notificationService = notificationService,
@@ -45,6 +46,7 @@ class ErrandRepositoryImpl implements ErrandRepository {
   final ErrandLocalStorageService? _localStorageService;
   final ErrandApiService? _apiService;
   final IAppNotificationService? _notificationService;
+  final bool fallbackToLocalOnNetworkError;
   List<ErrandModel> _errands;
   bool _isLoadedFromStorage = false;
   @override
@@ -74,11 +76,14 @@ class ErrandRepositoryImpl implements ErrandRepository {
         final storage = _localStorageService;
         if (storage != null) {
           final localCached = await storage.loadErrands();
-          if (localCached.isNotEmpty) {
+          if (localCached.isNotEmpty || fallbackToLocalOnNetworkError) {
             _errands = List<ErrandModel>.from(localCached);
             _isLoadedFromStorage = true;
             return List<ErrandModel>.from(_errands);
           }
+        }
+        if (fallbackToLocalOnNetworkError) {
+          return List<ErrandModel>.from(_errands);
         }
         rethrow;
       }
@@ -112,7 +117,12 @@ class ErrandRepositoryImpl implements ErrandRepository {
 
     ErrandModel created = errand;
     if (_apiService != null) {
-      created = await _apiService!.createErrand(errand);
+      try {
+        created = await _apiService!.createErrand(errand);
+      } catch (_) {
+        if (!fallbackToLocalOnNetworkError) rethrow;
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
     } else {
       await Future<void>.delayed(const Duration(milliseconds: 10));
     }
@@ -151,11 +161,16 @@ class ErrandRepositoryImpl implements ErrandRepository {
       runnerId: runnerId,
     );
     if (_apiService != null) {
-      updated = await _apiService!.acceptErrand(id, runnerName: runnerName);
-      updated = updated.copyWith(
-        runnerName: updated.runnerName ?? runnerName,
-        runnerId: updated.runnerId ?? runnerId,
-      );
+      try {
+        updated = await _apiService!.acceptErrand(id, runnerName: runnerName);
+        updated = updated.copyWith(
+          runnerName: updated.runnerName ?? runnerName,
+          runnerId: updated.runnerId ?? runnerId,
+        );
+      } catch (_) {
+        if (!fallbackToLocalOnNetworkError) rethrow;
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
     } else {
       await Future<void>.delayed(const Duration(milliseconds: 10));
     }
@@ -192,9 +207,14 @@ class ErrandRepositoryImpl implements ErrandRepository {
       proofOfDeliveryPath: proofOfDeliveryPath ?? current.proofOfDeliveryPath,
     );
     if (_apiService != null) {
-      updated = await _apiService!.completeErrand(id);
-      if (proofOfDeliveryPath != null) {
-        updated = updated.copyWith(proofOfDeliveryPath: proofOfDeliveryPath);
+      try {
+        updated = await _apiService!.completeErrand(id);
+        if (proofOfDeliveryPath != null) {
+          updated = updated.copyWith(proofOfDeliveryPath: proofOfDeliveryPath);
+        }
+      } catch (_) {
+        if (!fallbackToLocalOnNetworkError) rethrow;
+        await Future<void>.delayed(const Duration(milliseconds: 10));
       }
     } else {
       await Future<void>.delayed(const Duration(milliseconds: 10));
@@ -224,7 +244,12 @@ class ErrandRepositoryImpl implements ErrandRepository {
     ErrandBusinessValidator.validateCancellation(current);
 
     if (_apiService != null) {
-      await _apiService!.deleteErrand(id);
+      try {
+        await _apiService!.deleteErrand(id);
+      } catch (_) {
+        if (!fallbackToLocalOnNetworkError) rethrow;
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
     } else {
       await Future<void>.delayed(const Duration(milliseconds: 10));
     }
@@ -244,10 +269,16 @@ final errandLocalStorageServiceProvider =
   return ErrandLocalStorageService();
 });
 
+const String _defaultApiBaseUrl = String.fromEnvironment(
+  'API_BASE_URL',
+  defaultValue: 'http://127.0.0.1:8082/api/v1',
+);
+
 final errandApiServiceProvider = Provider<ErrandApiService>((ref) {
   return ErrandApiService(
     client: http.Client(),
-    baseUrl: Uri.parse('https://api.titipjalur.campus/v1'),
+    baseUrl: Uri.parse(_defaultApiBaseUrl),
+    timeoutDuration: const Duration(seconds: 3),
   );
 });
 
@@ -265,9 +296,12 @@ final appNotificationServiceProvider = Provider<IAppNotificationService>((ref) {
 
 final errandRepositoryProvider = Provider<ErrandRepository>((ref) {
   final storage = ref.watch(errandLocalStorageServiceProvider);
+  final apiService = ref.watch(errandApiServiceProvider);
   final notifications = ref.watch(appNotificationServiceProvider);
   return ErrandRepositoryImpl(
     localStorageService: storage,
+    apiService: apiService,
     notificationService: notifications,
+    fallbackToLocalOnNetworkError: true,
   );
 });

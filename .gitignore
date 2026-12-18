@@ -31,3 +31,7 @@ firebase_app_check_config.json
 .vscode/
 *.swp
 .DS_Store
+
+# Backend runtime artifacts
+backend/*.db
+backend/__pycache__/
